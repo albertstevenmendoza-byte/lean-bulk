@@ -1151,6 +1151,18 @@
   html[data-style="comic"] .nav-hero{ color: var(--ink); }
   html[data-style="comic"] .hm-head, html[data-style="comic"] .hm-shaft{ stroke: var(--ink); stroke-width:2.2; }
   html[data-style="comic"] .hm-ring{ stroke-width:3; }
+
+  /* ---------- Myth-figure emblems (raven / golden apple / Atlas) ---------- */
+  .icon-myth{ display:inline-flex; width:28px; height:28px; flex:0 0 auto; }
+  .myth-svg{ width:100%; height:100%; overflow:visible; }
+  .nav-btn .icon-myth{ font-size:0; opacity:0.62; filter: saturate(0.55); transition: transform 0.25s ease, opacity 0.25s ease, filter 0.25s ease; }
+  .nav-btn.active .icon-myth{ opacity:1; filter: saturate(1) drop-shadow(0 0 7px rgba(var(--accent-rgb),0.75)); transform: scale(1.12); }
+  .qa-ic{ width:24px; height:24px; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.45)); }
+  .wg-icon .myth-svg{ width:16px; height:16px; vertical-align:-3px; }
+  .wg-gal-name .myth-svg, .wg-gal-name .hammer-svg{ width:18px; height:18px; vertical-align:-3px; }
+  html[data-style="comic"] .myth-outline{ stroke: var(--ink); stroke-width:2; }
+  html[data-style="comic"] .nav-btn .icon-myth{ opacity:0.75; }
+  html[data-style="comic"] .nav-btn.active .icon-myth{ filter: drop-shadow(2px 2px 0 var(--ink)); }
 </style>
 </head>
 <body>
@@ -1263,9 +1275,9 @@
       </div>
 
       <div class="quick-actions">
-        <button class="quick-action-btn primary" data-open="food">🍽 Log Food</button>
+        <button class="quick-action-btn primary" data-open="food"><span class="icon-myth qa-ic" data-myth="apple"></span> Log Food</button>
         <button class="quick-action-btn qa-hammer" data-open="lifts"><span class="icon-hammer"></span> Log Lift</button>
-        <button class="quick-action-btn qa-wide" data-open="weight">⚖ Log Weight</button>
+        <button class="quick-action-btn qa-wide" data-open="weight"><span class="icon-myth qa-ic" data-myth="atlas"></span> Log Weight</button>
       </div>
     </div>
 
@@ -1515,8 +1527,8 @@
 
 <nav class="bottom-nav">
   <div class="bottom-nav-inner">
-    <button class="nav-btn active" data-view="dashboard"><span class="nav-icon">🛡</span><span>Home</span></button>
-    <button class="nav-btn" data-view="food"><span class="nav-icon">🍽</span><span>Food</span></button>
+    <button class="nav-btn active" data-view="dashboard"><span class="nav-icon icon-myth" data-myth="raven"></span><span>Home</span></button>
+    <button class="nav-btn" data-view="food"><span class="nav-icon icon-myth" data-myth="apple"></span><span>Food</span></button>
     <button class="nav-btn nav-hero" data-view="lifts" aria-label="Lifts">
       <span class="nav-hero-badge">
         <span class="icon-hammer"></span>
@@ -1528,7 +1540,7 @@
       </span>
       <span>Lifts</span>
     </button>
-    <button class="nav-btn" data-view="weight"><span class="nav-icon">⚖</span><span>Weight</span></button>
+    <button class="nav-btn" data-view="weight"><span class="nav-icon icon-myth" data-myth="atlas"></span><span>Weight</span></button>
   </div>
 </nav>
 
@@ -5524,15 +5536,15 @@
   // ---------- Widgets (iPhone-style, customizable) ----------
   // Each widget renders at size "s" (square), "m" (wide) or "l" (idle screen).
   const WIDGETS = {
-    calories: { name: "Calories", icon: "🔥", desc: "Today's calories against your target", sizes: ["s","m"], nav: "food" },
-    protein:  { name: "Protein",  icon: "🥩", desc: "Protein eaten against your target", sizes: ["s","m"], nav: "food" },
-    macros:   { name: "Macros",   icon: "📊", desc: "Protein, carbs and fat bars", sizes: ["m"], nav: "food" },
-    weight:   { name: "Weight",   icon: "⚖", desc: "Latest weigh-in, 7-day average and trend line", sizes: ["s","m"], nav: "weight" },
+    calories: { name: "Calories", icon: appleSVG(), desc: "Today's calories against your target", sizes: ["s","m"], nav: "food" },
+    protein:  { name: "Protein",  icon: appleSVG(), desc: "Protein eaten against your target", sizes: ["s","m"], nav: "food" },
+    macros:   { name: "Macros",   icon: appleSVG(), desc: "Protein, carbs and fat bars", sizes: ["m"], nav: "food" },
+    weight:   { name: "Weight",   icon: atlasSVG(), desc: "Latest weigh-in, 7-day average and trend line", sizes: ["s","m"], nav: "weight" },
     training: { name: "This week", icon: hammerSVG(), desc: "Sessions this week and program completion", sizes: ["s","m"], nav: "lifts" },
     streak:   { name: "Streak",   icon: "⚡", desc: "Consecutive weeks with training", sizes: ["s"], nav: "lifts" },
     strength: { name: "Strength", icon: "📈", desc: "Strength trend and your best estimated 1-rep max", sizes: ["s","m"], nav: "lifts" },
     next:     { name: "Up next",  icon: "🎯", desc: "Training days still open this week", sizes: ["m"], nav: "lifts" },
-    level:    { name: "Hero level", icon: "🛡", desc: "Your level and progress to the next one", sizes: ["s","m"], nav: null },
+    level:    { name: "Hero level", icon: ravenSVG(), desc: "Your level and progress to the next one", sizes: ["s","m"], nav: null },
     engine:   { name: "Target engine", icon: "⚙", desc: "Maintenance, today's target and how sure it is", sizes: ["s","m"], nav: null },
     rest:     { name: "Rest timer", icon: "⏱", desc: "Live rest countdown between sets", sizes: ["s"], nav: "lifts" }
   };
@@ -5766,6 +5778,58 @@
     if(el._html !== html){ el._html = html; el.innerHTML = html; }
   }
 
+  // ---------- Myth-figure tab emblems (all original drawings) ----------
+  // Home: Huginn, Odin's raven. Food: Idun's golden apple. Lifts: Thor's
+  // hammer (hammerSVG). Weight: Atlas bearing the heavenly sphere.
+  function mythUid(){ return mythUid.n = (mythUid.n || 0) + 1; }
+  function ravenSVG(){
+    const n = mythUid(), body = `rvB${n}`, sheen = `rvS${n}`;
+    return `<svg class="myth-svg" viewBox="0 0 64 64" aria-hidden="true"><defs>` +
+      `<linearGradient id="${body}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#55657c"/><stop offset=".45" stop-color="#26303e"/><stop offset="1" stop-color="#0e131a"/></linearGradient>` +
+      `<linearGradient id="${sheen}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8fb3ff" stop-opacity=".0"/><stop offset=".5" stop-color="#8fb3ff" stop-opacity=".55"/><stop offset="1" stop-color="#8fb3ff" stop-opacity="0"/></linearGradient></defs>` +
+      `<path d="M22 60 H50" stroke="#7a5532" stroke-width="3.2" stroke-linecap="round"/>` +
+      `<path d="M33 53 L31.5 60 M39 53 L39.5 60" stroke="#c9a35a" stroke-width="1.8" stroke-linecap="round"/>` +
+      `<path class="myth-outline" d="M4 25.5 L17.5 20.5 C19.5 14.5 25 11.5 30.5 12.2 C36.5 13 40.2 18 41.2 23.4 C49.5 26.2 56 32.5 59.6 42 L63 50.5 L55.2 47.6 C51.2 51.6 44.6 54.6 36.6 54.6 C28.4 54.6 22.2 50.4 20.4 44.2 C19 39 20.2 33.6 18.4 30.4 Z" fill="url(#${body})" stroke="#0b0f14" stroke-width="1.3" stroke-linejoin="round"/>` +
+      `<path d="M4 25.5 L17.5 20.5 L18.4 30.4 Z" fill="#3a4351"/>` +
+      `<path d="M28 33 C37 34.5 46.5 39 54.5 46.5" stroke="url(#${sheen})" stroke-width="2.4" fill="none" stroke-linecap="round"/>` +
+      `<path d="M30 39.5 C37.5 41 44 44 49.5 48.5" stroke="#5d6f88" stroke-width="1.2" fill="none" stroke-linecap="round" opacity=".8"/>` +
+      `<circle cx="27.2" cy="19.6" r="2.6" style="fill:var(--accent)" stroke="#0b0f14" stroke-width=".8"/><circle cx="26.6" cy="18.9" r=".8" fill="#fff"/></svg>`;
+  }
+  function appleSVG(){
+    const n = mythUid(), gold = `apG${n}`, glow = `apL${n}`;
+    return `<svg class="myth-svg" viewBox="0 0 64 64" aria-hidden="true"><defs>` +
+      `<radialGradient id="${gold}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff6c9"/><stop offset=".35" stop-color="#ffd24a"/><stop offset=".75" stop-color="#d99a14"/><stop offset="1" stop-color="#8a5a06"/></radialGradient>` +
+      `<radialGradient id="${glow}" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe27a" stop-opacity=".55"/><stop offset="1" stop-color="#ffe27a" stop-opacity="0"/></radialGradient></defs>` +
+      `<circle cx="32" cy="36" r="28" fill="url(#${glow})"/>` +
+      `<path class="myth-outline" d="M32 20 C26 13.5 11 15 11 31.5 C11 47.5 21.5 59.5 32 57.2 C42.5 59.5 53 47.5 53 31.5 C53 15 38 13.5 32 20 Z" fill="url(#${gold})" stroke="#6b4304" stroke-width="1.4" stroke-linejoin="round"/>` +
+      `<path d="M32 20.5 C32.6 14 34.5 9.5 38 6.5" stroke="#5a3a1c" stroke-width="2.6" fill="none" stroke-linecap="round"/>` +
+      `<path class="myth-outline" d="M35 13.5 C40.5 6.5 49 7.5 52 10 C48 16.5 41 17.5 35 13.5 Z" style="fill:var(--accent)" stroke="#1d2530" stroke-width="1"/>` +
+      `<path d="M37 12.8 C42 11.2 46 10.6 50 10.4" stroke="#1d2530" stroke-width=".7" opacity=".6" fill="none"/>` +
+      `<ellipse cx="21.5" cy="29" rx="4.2" ry="7.2" transform="rotate(-18 21.5 29)" fill="#fffbe6" opacity=".7"/>` +
+      `<path d="M50 44 l1.6 3.6 3.6 1.6 -3.6 1.6 -1.6 3.6 -1.6 -3.6 -3.6 -1.6 3.6 -1.6 z" fill="#fff7cf"/></svg>`;
+  }
+  function atlasSVG(){
+    const n = mythUid(), sea = `atS${n}`, bronze = `atB${n}`;
+    return `<svg class="myth-svg" viewBox="0 0 64 64" aria-hidden="true"><defs>` +
+      `<radialGradient id="${sea}" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#bfe3ff"/><stop offset=".45" stop-color="#3f7fc4"/><stop offset="1" stop-color="#10284a"/></radialGradient>` +
+      `<linearGradient id="${bronze}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3c983"/><stop offset=".5" stop-color="#b97f38"/><stop offset="1" stop-color="#6a4116"/></linearGradient></defs>` +
+      // the figure: legs braced, arms raised to the sphere
+      `<path class="myth-outline" d="M22.5 45.5 Q32 41.5 41.5 45.5 L40 53 L44 62 H37.5 L33.6 55 H30.4 L26.5 62 H20 L24 53 Z" fill="url(#${bronze})" stroke="#4a2c0d" stroke-width="1.2" stroke-linejoin="round"/>` +
+      `<path d="M24 46.5 L17.5 30.5 M40 46.5 L46.5 30.5" stroke="#4a2c0d" stroke-width="6.4" stroke-linecap="round"/>` +
+      `<path d="M24 46.5 L17.5 30.5 M40 46.5 L46.5 30.5" stroke="url(#${bronze})" stroke-width="4.2" stroke-linecap="round"/>` +
+      `<circle class="myth-outline" cx="32" cy="38.6" r="4.4" fill="url(#${bronze})" stroke="#4a2c0d" stroke-width="1.2"/>` +
+      // the heavenly sphere he carries
+      `<circle class="myth-outline" cx="32" cy="18.5" r="15" fill="url(#${sea})" stroke="#0c1c33" stroke-width="1.3"/>` +
+      `<ellipse cx="32" cy="18.5" rx="15" ry="5.2" fill="none" stroke="#d8ecff" stroke-opacity=".55" stroke-width="1"/>` +
+      `<ellipse cx="32" cy="18.5" rx="6.2" ry="15" fill="none" stroke="#d8ecff" stroke-opacity=".45" stroke-width="1"/>` +
+      `<ellipse cx="32" cy="18.5" rx="20" ry="6.6" transform="rotate(-24 32 18.5)" fill="none" stroke="#e6b86a" stroke-width="2.3"/>` +
+      `<path d="M38.5 8.6 l1.3 2.9 2.9 1.3 -2.9 1.3 -1.3 2.9 -1.3 -2.9 -2.9 -1.3 2.9 -1.3 z" style="fill:var(--accent)"/></svg>`;
+  }
+  const MYTH_ICONS = { raven: ()=> ravenSVG(), apple: ()=> appleSVG(), hammer: ()=> hammerSVG(), atlas: ()=> atlasSVG() };
+  function initMythIcons(){
+    document.querySelectorAll("[data-myth]").forEach(el=>{ const f = MYTH_ICONS[el.dataset.myth]; if(f && !el.firstChild) el.innerHTML = f(); });
+  }
+
   // ---------- Hammer emblem (Lifts) ----------
   // Original design after the Viking-age hammer amulet. Gradient ids are
   // unique per copy so every instance renders even if another is hidden.
@@ -5823,6 +5887,7 @@
   initTtsSettings();
   initWidgets();
   initHammerIcons();
+  initMythIcons();
   document.getElementById("todayDateLabel").textContent = new Date().toLocaleDateString(undefined, { weekday:"short", month:"short", day:"numeric" });
   if(loadRestTimer()) ensureTimerPolling();
   if(isFoldOpen()) renderAllViews(); else renderDashboard();

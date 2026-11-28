@@ -48,6 +48,27 @@
   input, textarea, select{ -webkit-appearance:none; appearance:none; }
   .tabular{ font-variant-numeric: tabular-nums; }
 
+  /* ---------- Welcome screen ---------- */
+  /* Brief, skippable entrance on a real app open — not shown on view
+     switches, and never blocks interaction for more than ~2s. */
+  .welcome-screen{
+    position:fixed; inset:0; z-index:500; background: var(--bg);
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px;
+    opacity:1; transition: opacity 0.4s ease; cursor:pointer;
+  }
+  .welcome-screen.hide{ opacity:0; pointer-events:none; }
+  .welcome-screen[hidden]{ display:none; }
+  .welcome-ring{
+    width:64px; height:64px; border-radius:50%; border:3px solid var(--accent); margin-bottom:6px;
+    animation: welcomePulse 1.4s ease-in-out infinite;
+  }
+  @keyframes welcomePulse{
+    0%, 100%{ transform:scale(1); opacity:1; }
+    50%{ transform:scale(1.15); opacity:0.55; }
+  }
+  .welcome-level{ font-family: var(--font-mono); font-weight:800; font-size:22px; letter-spacing:1px; color: var(--accent); }
+  .welcome-class{ font-size:14px; color: var(--text-dim); font-weight:600; }
+  .welcome-hint{ font-size:11.5px; color: var(--muted); margin-top:18px; }
   @media (prefers-reduced-motion: reduce){
     *{ animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
   }
@@ -121,50 +142,40 @@
 
   /* ---------- Cards ---------- */
   .card{
-    position:relative; background: var(--surface); border:1px solid var(--border); border-radius: var(--radius-lg); padding:18px 18px 18px 21px; margin-bottom:16px;
-    box-shadow: 0 4px 18px rgba(0,0,0,0.3), 0 1px 0 rgba(255,255,255,0.03) inset;
-    border-left: 3px solid var(--accent);
+    background: var(--surface); border:1px solid var(--border); border-radius: var(--radius-lg); padding:18px; margin-bottom:16px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.22);
   }
-  .card-header{
-    display:flex; align-items:baseline; justify-content:space-between; gap:10px; row-gap:8px; flex-wrap:wrap;
-    font-weight:800; font-size:13.5px; letter-spacing:0.6px; text-transform:uppercase; margin-bottom:14px;
-  }
+  .card-header{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; row-gap:8px; flex-wrap:wrap; font-weight:700; font-size:15px; margin-bottom:14px; }
   .card-header-actions{ display:flex; gap:8px; flex:0 0 auto; }
   .card-header-stat{ font-family: var(--font-mono); font-size:12.5px; color: var(--text-dim); font-weight:500; }
 
   /* ---------- Hero HUD stat card ---------- */
-  /* Original comic-panel styling: no trademarked names, logos or likenesses — */
-  /* just a bold diagonal frame, halftone texture, and glowing stat bars. */
-  :root{ --hud-a: var(--accent); --hud-b: var(--accent-dim); --hud-glow: rgba(57,255,106,0.45); }
-  :root[data-theme="asgard"]{ --hud-a: #4f7fd9; --hud-b: #d9b84f; --hud-glow: rgba(79,127,217,0.45); }
-  :root[data-theme="soldier"]{ --hud-a: #3b5fa3; --hud-b: #c23b3b; --hud-glow: rgba(59,95,163,0.45); }
+  /* Original, calm styling: no trademarked names, logos or likenesses — */
+  /* just a quiet card with glowing stat bars, no heavy decoration. */
+  :root{ --hud-a: var(--accent); --hud-b: var(--accent-dim); --hud-glow: rgba(57,255,106,0.3); }
+  :root[data-theme="asgard"]{ --hud-a: #4f7fd9; --hud-b: #d9b84f; --hud-glow: rgba(79,127,217,0.3); }
+  :root[data-theme="soldier"]{ --hud-a: #3b5fa3; --hud-b: #c23b3b; --hud-glow: rgba(59,95,163,0.3); }
   .hud-card{
-    position:relative; overflow:hidden; border-radius: var(--radius-lg); margin-bottom:16px; padding:18px 20px;
-    background: linear-gradient(135deg, var(--surface-2) 0%, var(--surface) 60%);
-    border: 1px solid var(--border);
-    box-shadow: 0 0 0 1px rgba(255,255,255,0.02) inset, 0 8px 24px -10px var(--hud-glow);
-    clip-path: polygon(0 0, 100% 0, 100% 88%, 92% 100%, 0 100%);
+    border-radius: var(--radius-lg); margin-bottom:16px; padding:18px 20px;
+    background: var(--surface); border: 1px solid var(--border);
+    box-shadow: 0 2px 10px rgba(0,0,0,0.22);
   }
-  .hud-card-bg{
-    position:absolute; inset:0; opacity:0.5; pointer-events:none;
-    background-image: radial-gradient(var(--hud-a) 1px, transparent 1.4px);
-    background-size: 13px 13px; mask-image: linear-gradient(135deg, black, transparent 70%);
-  }
-  .hud-card-top{ position:relative; display:flex; align-items:center; gap:12px; margin-bottom:14px; }
+  .hud-card-bg{ display:none; }
+  .hud-card-top{ display:flex; align-items:center; gap:12px; margin-bottom:14px; }
   .hud-card-badge{
-    font-family: var(--font-mono); font-weight:800; font-size:12px; letter-spacing:0.5px;
-    color: var(--bg); background: linear-gradient(135deg, var(--hud-b), var(--hud-a));
-    padding:5px 10px; border-radius:7px; flex:0 0 auto;
+    font-family: var(--font-mono); font-weight:700; font-size:12px;
+    color: var(--bg); background: var(--hud-a);
+    padding:4px 9px; border-radius:6px; flex:0 0 auto;
   }
-  .hud-card-name{ font-weight:800; font-size:16px; letter-spacing:1px; }
-  .hud-card-class{ font-size:12px; color: var(--text-dim); font-weight:600; }
-  .hud-stat-row{ position:relative; display:flex; align-items:center; gap:10px; margin-top:8px; }
+  .hud-card-name{ font-weight:700; font-size:15px; }
+  .hud-card-class{ font-size:12px; color: var(--text-dim); font-weight:500; }
+  .hud-stat-row{ display:flex; align-items:center; gap:10px; margin-top:8px; }
   .hud-stat-label{ font-family: var(--font-mono); font-size:11px; font-weight:700; color: var(--text-dim); width:30px; flex:0 0 auto; }
-  .hud-stat-track{ flex:1; height:9px; border-radius:6px; background: var(--surface-2); overflow:hidden; }
-  .hud-stat-fill{ height:100%; border-radius:6px; width:0%; transition: width 0.4s ease; box-shadow: 0 0 10px 0 var(--hud-glow); }
-  .hud-str{ background: linear-gradient(90deg, var(--hud-b), var(--hud-a)); }
-  .hud-vit{ background: linear-gradient(90deg, var(--good), #2ea86b); }
-  .hud-pwr{ background: linear-gradient(90deg, var(--hud-a), var(--hud-b)); }
+  .hud-stat-track{ flex:1; height:8px; border-radius:6px; background: var(--surface-2); overflow:hidden; }
+  .hud-stat-fill{ height:100%; border-radius:6px; width:0%; transition: width 0.4s ease; }
+  .hud-str{ background: var(--hud-a); }
+  .hud-vit{ background: var(--good); }
+  .hud-pwr{ background: var(--hud-a); }
   .hud-stat-pct{ font-size:11.5px; color: var(--text-dim); width:40px; text-align:right; flex:0 0 auto; }
   .empty-hint{ font-size:13.5px; color: var(--muted); padding: 10px 2px; }
   .history-day-card{ background: var(--surface); border:1px solid var(--border); border-radius: var(--radius-lg); padding:16px 18px; margin-bottom:12px; }
@@ -222,27 +233,9 @@
 
   .food-chip-row{ display:inline-block; }
   .chip-scroll{ display:flex; gap:8px; overflow-x:auto; padding-bottom:2px; -webkit-overflow-scrolling:touch; }
-  .recipe-item{ border-top:1px solid var(--border); padding:13px 0; }
-  .recipe-item:first-child{ border-top:none; padding-top:2px; }
-  .recipe-item-head{ display:flex; justify-content:space-between; align-items:baseline; gap:10px; font-weight:700; font-size:14.5px; }
-  .recipe-item-macros{ font-family: var(--font-mono); font-size:11.5px; color: var(--text-dim); white-space:nowrap; }
-  .recipe-item-desc{ font-size:13px; color: var(--text-dim); margin:5px 0 7px; line-height:1.4; }
-  .recipe-item-ings{ font-family: var(--font-mono); font-size:11px; color: var(--muted); margin-bottom:9px; }
-  .recipe-item-tag{ display:inline-block; font-family: var(--font-mono); font-size:9.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.04em; color: var(--carb); border:1px solid var(--carb); border-radius:5px; padding:1px 5px; margin-left:6px; vertical-align:middle; }
-  .fits-tag{ display:inline-block; font-family: var(--font-mono); font-size:9.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.04em; color: var(--good); border:1px solid var(--good); border-radius:5px; padding:1px 5px; margin-left:6px; vertical-align:middle; }
-  .have-tag{ display:inline-block; font-family: var(--font-mono); font-size:9.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.04em; color: var(--protein); border:1px solid var(--protein); border-radius:5px; padding:1px 5px; margin-left:6px; vertical-align:middle; }
-  .recipe-item-missing{ font-size:11.5px; color: var(--muted); margin:-3px 0 9px; line-height:1.4; }
   .seg-toggle{ display:flex; gap:6px; background: var(--surface-2); border-radius:10px; padding:3px; margin-bottom:14px; }
   .seg-btn{ flex:1; border:none; background:none; color: var(--text-dim); font-weight:700; font-size:13px; padding:8px 0; border-radius:8px; font-family: inherit; }
   .seg-btn.active{ background: var(--surface); color: var(--text); }
-  .pantry-actions{ display:flex; gap:8px; margin-bottom:16px; }
-  .pantry-actions .btn-secondary{ flex:1; }
-  .pantry-group{ margin-bottom:16px; }
-  .pantry-group-title{ font-size:12.5px; font-weight:700; color: var(--text-dim); margin-bottom:8px; }
-  .pantry-chips{ display:flex; flex-wrap:wrap; gap:7px; }
-  .pantry-chip{ font-family: inherit; font-size:12.5px; font-weight:600; color: var(--text-dim); background: var(--surface-2); border:1px solid var(--border); border-radius:999px; padding:7px 13px; }
-  .pantry-chip.on{ background: var(--surface-2); color: var(--protein); border-color: var(--protein); }
-  .food-chip.fits{ border-color: var(--good); }
   .food-chip{
     flex:0 0 auto; background: var(--surface-2); border:1px solid var(--border); border-radius:999px;
     padding:10px 14px; display:flex; flex-direction:column; align-items:flex-start; gap:2px; min-width:110px;
@@ -482,7 +475,6 @@
     #view-lifts #dayDetailWrap, #view-lifts #gymModeWrap, #view-lifts #historyWrap, #view-lifts #weeklyWrap{ flex:1; min-width:0; }
     #view-food, #view-food.active{ flex: 0 0 360px; max-width:360px; margin:0; }
     #view-weight, #view-weight.active{ flex: 0 0 300px; max-width:300px; margin:0; }
-    .hud-card{ clip-path: polygon(0 0, 100% 0, 100% 92%, 95% 100%, 0 100%); }
   }
 
   /* ---------- StandBy-style glanceable view ---------- */
@@ -512,6 +504,13 @@
 </style>
 </head>
 <body>
+
+<div class="welcome-screen" id="welcomeScreen">
+  <div class="welcome-ring"></div>
+  <div class="welcome-level" id="welcomeLevel">LV 1</div>
+  <div class="welcome-class" id="welcomeClass">Welcome back</div>
+  <div class="welcome-hint">Tap to continue</div>
+</div>
 
 <header class="topbar">
   <div class="topbar-inner">
@@ -695,27 +694,6 @@
         <input type="text" id="builderMealName" class="field-input" placeholder="Meal name (optional)">
         <button class="btn-primary" id="builderLogBtn">Log this meal</button>
       </div>
-    </div>
-
-    <div class="card" id="suggestionsCard">
-      <div class="card-header">
-        <span>Suggestions</span>
-        <div class="card-header-actions">
-          <button class="btn-secondary small" id="pantryBtn" type="button">🧺 Pantry</button>
-        </div>
-      </div>
-      <div class="card-header-stat" id="suggestionsSubtitle" style="margin:-8px 0 12px;">fits what's left today, first</div>
-      <div class="seg-toggle" id="suggestionPhaseToggle">
-        <button class="seg-btn" data-suggestion-phase="cut" type="button">Cutting</button>
-        <button class="seg-btn" data-suggestion-phase="bulk" type="button">Bulking</button>
-      </div>
-      <div class="seg-toggle" id="suggestionTypeToggle">
-        <button class="seg-btn" data-suggestion-tab="foods" type="button">Foods</button>
-        <button class="seg-btn active" data-suggestion-tab="meals" type="button">Meals</button>
-      </div>
-      <div class="chip-scroll" id="cuttingPicksChips" hidden></div>
-      <div id="cuttingRecipesList"></div>
-      <button class="btn-secondary small" id="showMoreRecipesBtn" type="button" hidden style="width:100%; margin-top:4px;"></button>
     </div>
 
     <div class="card" id="quickLogCard">
@@ -1007,21 +985,6 @@
   </div>
 </div>
 
-<div class="modal-backdrop" id="pantryModal" hidden>
-  <div class="modal-sheet">
-    <div class="modal-header">
-      <span class="modal-title">Pantry</span>
-      <button class="icon-btn" id="pantryClose" aria-label="Close">✕</button>
-    </div>
-    <p class="settings-hint">Mark what you've actually got. Meal ideas you can make right now move to the top of Suggestions — leave this empty and suggestions just sort by what fits your calories, like normal.</p>
-    <div class="pantry-actions">
-      <button class="btn-secondary small" id="pantrySelectAllBtn" type="button">Select all</button>
-      <button class="btn-secondary small" id="pantryClearAllBtn" type="button">Clear all</button>
-    </div>
-    <div id="pantryGroups"></div>
-  </div>
-</div>
-
 <div class="modal-backdrop" id="mixDaysModal" hidden>
   <div class="modal-sheet">
     <div class="modal-header">
@@ -1157,335 +1120,6 @@
     const [kcal, protein, carbs, fat] = FOOD_DB_100G[name];
     FOOD_DATABASE[name] = { kcal: kcal/100, protein: protein/100, carbs: carbs/100, fat: fat/100 };
   });
-  // Curated low-cost grocery staples -- ordinary supermarket items only.
-  // No salmon, shrimp, steak, specialty nuts/cheese, or packaged snack
-  // foods. Every suggested food and recipe below is built exclusively
-  // from this pool, and it's also the checklist Albert can mark up in
-  // the Pantry so suggestions can tell what he actually has on hand.
-  const LOW_COST_STAPLES = {
-    "Protein": ["Egg (whole)","Egg White","Chicken Breast (cooked)","Chicken Thigh (cooked)",
-      "Ground Beef 85% (cooked)","Ground Beef 93% (cooked)","Tuna (canned, water)","Turkey Breast (cooked)",
-      "Deli Turkey","Deli Ham","Tofu (firm)","Cottage Cheese (low-fat)","Greek Yogurt (nonfat)",
-      "Black Beans (cooked)","Lentils (cooked)","Chickpeas (cooked)","Kidney Beans (cooked)",
-      "Pinto Beans (cooked)","Peanut Butter","Whey Protein Powder"],
-    "Carbs": ["White Rice (cooked)","Brown Rice (cooked)","Oats (dry)","Pasta (cooked)","White Bread",
-      "Whole Wheat Bread","Sourdough Bread","Corn Tortilla","Flour Tortilla","Bagel","Granola","Banana",
-      "Potato (baked)","Sweet Potato (cooked)","Honey"],
-    "Veggies & Fruit": ["Broccoli","Spinach","Carrot","Tomato","Bell Pepper","Cucumber","Lettuce","Onion",
-      "Mushrooms","Zucchini","Green Beans","Cauliflower","Corn","Peas","Mixed Green Salad (no dressing)",
-      "Apple","Orange","Blueberries","Strawberries","Grapes"],
-    "Dairy & Milk Alternatives": ["Whole Milk","Skim Milk","Almond Milk (unsweetened)","Oat Milk",
-      "Cheddar Cheese","Butter","Olive Oil","Chia Seeds"]
-  };
-  const STAPLE_LIST = Object.values(LOW_COST_STAPLES).flat();
-  const CUTTING_PICKS = [
-    { name: "Egg White", grams: 150 },
-    { name: "Greek Yogurt (nonfat)", grams: 200 },
-    { name: "Chicken Breast (cooked)", grams: 170 },
-    { name: "Turkey Breast (cooked)", grams: 170 },
-    { name: "Tuna (canned, water)", grams: 140 },
-    { name: "Cottage Cheese (low-fat)", grams: 170 },
-    { name: "Tofu (firm)", grams: 200 },
-    { name: "Black Beans (cooked)", grams: 150 },
-    { name: "Broccoli", grams: 200 },
-    { name: "Mixed Green Salad (no dressing)", grams: 200 },
-    { name: "Zucchini", grams: 200 },
-    { name: "Cucumber", grams: 200 },
-    { name: "Green Beans", grams: 200 },
-    { name: "Cauliflower", grams: 200 }
-  ];
-  function logCuttingPick(name, grams){
-    const perG = FOOD_DATABASE[name];
-    if(!perG) return;
-    addMeal({ name: `${name} (${grams}g)`, kcal: perG.kcal*grams, protein: perG.protein*grams, carbs: perG.carbs*grams, fat: perG.fat*grams });
-    showToast(`Logged ${name}`);
-    renderFoodView();
-    renderDashboard();
-  }
-  // What's left of today's calorie target right now -- used to put foods
-  // and recipes that still fit ahead of ones that would blow past it.
-  function remainingCalories(){
-    return effectiveTarget() - dailyTotals(todaysMeals()).kcal;
-  }
-  // Sorts anything with a kcal cost so items that fit within what's left
-  // come first (biggest/most-filling fitting option first), then items
-  // that would go over, smallest overage first.
-  // tieBreakOf is optional: a lower number sorts first WITHIN the fits /
-  // doesn't-fit groups, before falling back to the kcal ordering. Used to
-  // bring pantry-matching items ahead of ones Albert doesn't have on hand,
-  // without ever overriding the calorie-fit-first requirement.
-  function sortByCalorieFit(items, kcalOf, tieBreakOf){
-    const remaining = remainingCalories();
-    return items.map((item,i)=> ({ item, kcal: kcalOf(item), tie: tieBreakOf ? tieBreakOf(item) : 0, i }))
-      .sort((a,b)=>{
-        const aFits = a.kcal <= remaining, bFits = b.kcal <= remaining;
-        if(aFits !== bFits) return aFits ? -1 : 1;
-        if(a.tie !== b.tie) return a.tie - b.tie;
-        return aFits ? (b.kcal - a.kcal) : (a.kcal - b.kcal);
-      })
-      .map(x=> x.item);
-  }
-  // Pantry: a simple "do I have this" checklist over the low-cost staple
-  // list. Empty/unused pantry means every suggestion is treated as
-  // equally available (no penalty) so this never gets in the way for
-  // someone who hasn't set it up yet.
-  function pantryHasAny(){
-    return Object.keys(state.pantry).some(k=> state.pantry[k]);
-  }
-  function missingIngredients(recipe){
-    if(!pantryHasAny()) return [];
-    return recipe.ingredients.map(([name])=> name).filter(name=> !state.pantry[name]);
-  }
-  function renderCuttingPicks(){
-    const wrap = document.getElementById("cuttingPicksChips");
-    wrap.innerHTML = "";
-    const remaining = remainingCalories();
-    const haveAny = pantryHasAny();
-    const sorted = sortByCalorieFit(PICKS_BY_PHASE[mealPhaseTab],
-      p=> (FOOD_DATABASE[p.name] ? FOOD_DATABASE[p.name].kcal * p.grams : 0),
-      p=> (haveAny && !state.pantry[p.name]) ? 1 : 0);
-    sorted.forEach(pick=>{
-      const perG = FOOD_DATABASE[pick.name];
-      if(!perG) return;
-      const kcal = Math.round(perG.kcal * pick.grams);
-      const protein = Math.round(perG.protein * pick.grams);
-      const fits = kcal <= remaining;
-      const have = haveAny && state.pantry[pick.name];
-      const chip = document.createElement("button");
-      chip.className = "food-chip" + (fits ? " fits" : "");
-      chip.innerHTML = `<span class="fc-name">${pick.name} · ${pick.grams}g${fits ? ` <span class="fits-tag">fits</span>` : ""}${have ? ` <span class="have-tag">have it</span>` : ""}</span><span class="fc-kcal tabular">${kcal} kcal / ${protein}p</span>`;
-      chip.addEventListener("click", ()=> logCuttingPick(pick.name, pick.grams));
-      wrap.appendChild(chip);
-    });
-  }
-
-  // Real meal combinations, not just single ingredients -- built from
-  // pairings that consistently show up in high-protein / low-calorie meal
-  // prep write-ups (egg-white scrambles, cottage cheese bowls, tuna salads,
-  // protein smoothies). Macros are computed from the same per-gram food
-  // database the rest of the app uses, so the numbers stay accurate and
-  // consistent rather than hand-typed guesses.
-  const CUTTING_RECIPES = [
-    { name: "Loaded Egg White Scramble", tag: null,
-      desc: "A huge-volume scramble that eats like way more food than its calorie count suggests.",
-      ingredients: [["Egg White",300],["Spinach",60],["Mushrooms",70],["Bell Pepper",50],["Cheddar Cheese",20]] },
-    { name: "Veggie Egg & Black Bean Burrito", tag: null,
-      desc: "A hearty breakfast burrito built on whole eggs, black beans, and melted cheddar.",
-      ingredients: [["Egg (whole)",150],["Black Beans (cooked)",100],["Cheddar Cheese",20],["Flour Tortilla",50],["Tomato",50]] },
-    { name: "Cottage Cheese & Berry Bowl", tag: null,
-      desc: "Cottage cheese is one of the highest-protein-per-calorie foods around; berries and a touch of honey make it taste like dessert.",
-      ingredients: [["Cottage Cheese (low-fat)",226],["Blueberries",75],["Honey",10]] },
-    { name: "Greek Yogurt Berry Parfait", tag: null,
-      desc: "Greek yogurt, fruit, and a little crunch -- simple, fast, and genuinely craveable.",
-      ingredients: [["Greek Yogurt (nonfat)",250],["Strawberries",100],["Chia Seeds",10],["Honey",10]] },
-    { name: "Overnight Oats with Peanut Butter & Banana", tag: null,
-      desc: "No-cook fridge prep -- mix it the night before and it's ready the second you wake up.",
-      ingredients: [["Oats (dry)",50],["Skim Milk",150],["Peanut Butter",16],["Banana",100],["Honey",5]] },
-    { name: "Peanut Butter Banana Toast", tag: null,
-      desc: "A two-minute breakfast that still brings real protein and fiber to the table.",
-      ingredients: [["Whole Wheat Bread",56],["Peanut Butter",32],["Banana",100]] },
-    { name: "Peanut Butter Protein Oatmeal", tag: null,
-      desc: "Oats plus a scoop of whey and peanut butter -- dessert-like, and it'll actually keep you full for hours.",
-      ingredients: [["Oats (dry)",50],["Whey Protein Powder",30],["Banana",100],["Peanut Butter",16]] },
-    { name: "Tuna Power Salad", tag: null,
-      desc: "Canned tuna and chickpeas turn a plain salad into a serious protein meal.",
-      ingredients: [["Tuna (canned, water)",140],["Mixed Green Salad (no dressing)",150],["Chickpeas (cooked)",100],["Olive Oil",8]] },
-    { name: "Turkey & Broccoli Rice Bowl", tag: null,
-      desc: "A classic meal-prep bowl -- lean turkey, a mountain of broccoli, and just enough rice to feel like a real meal.",
-      ingredients: [["Turkey Breast (cooked)",170],["Broccoli",150],["Bell Pepper",80],["Brown Rice (cooked)",120]] },
-    { name: "Chicken & Veggie Stir-Fry Bowl", tag: null,
-      desc: "A fast skillet stir-fry -- chicken and three vegetables over rice, all cheap, all filling.",
-      ingredients: [["Chicken Breast (cooked)",170],["Broccoli",150],["Carrot",80],["Bell Pepper",80],["White Rice (cooked)",150],["Olive Oil",8]] },
-    { name: "Southwest Chicken & Black Bean Bowl", tag: null,
-      desc: "Chicken, black beans, corn, and rice with a little cheddar -- big, filling, and genuinely tasty.",
-      ingredients: [["Chicken Breast (cooked)",170],["Black Beans (cooked)",130],["Corn",80],["White Rice (cooked)",120],["Cheddar Cheese",20]] },
-    { name: "Turkey & Bean Burrito", tag: null,
-      desc: "A hand-held meal with lean turkey and beans doing the heavy lifting on protein.",
-      ingredients: [["Turkey Breast (cooked)",140],["Black Beans (cooked)",100],["Cheddar Cheese",20],["Flour Tortilla",50],["Lettuce",30],["Tomato",40]] },
-    { name: "Lentil & Brown Rice Power Bowl", tag: null,
-      desc: "An all-plant bowl -- lentils bring as much protein per calorie as most meats, for a fraction of the cost.",
-      ingredients: [["Lentils (cooked)",200],["Brown Rice (cooked)",120],["Spinach",60],["Onion",40],["Olive Oil",8]] },
-    { name: "Chickpea & Veggie Salad", tag: null,
-      desc: "A cold, no-cook lunch that still hits a real protein number thanks to the chickpeas.",
-      ingredients: [["Chickpeas (cooked)",150],["Cucumber",100],["Tomato",80],["Mixed Green Salad (no dressing)",80],["Onion",20],["Olive Oil",10]] },
-    { name: "Egg & Potato Hash", tag: null,
-      desc: "A diner-style hash -- whole eggs over pan-fried potato, onion, and bell pepper.",
-      ingredients: [["Egg (whole)",150],["Potato (baked)",200],["Onion",40],["Bell Pepper",50]] },
-    { name: "Tofu & Veggie Stir-Fry", tag: null,
-      desc: "A cheap, plant-based stir-fry that's just as filling as a meat-based one.",
-      ingredients: [["Tofu (firm)",200],["Broccoli",150],["Carrot",80],["Brown Rice (cooked)",120],["Olive Oil",8]] },
-    { name: "Ground Beef & Rice Skillet", tag: null,
-      desc: "One-pan comfort food -- lean ground beef with onion, pepper, and tomato over rice.",
-      ingredients: [["Ground Beef 93% (cooked)",170],["White Rice (cooked)",150],["Onion",50],["Bell Pepper",50],["Tomato",60]] },
-    { name: "Pinto Bean & Cheese Tacos", tag: null,
-      desc: "Street-taco style -- pinto beans and melted cheddar in corn tortillas with lettuce and tomato.",
-      ingredients: [["Pinto Beans (cooked)",150],["Corn Tortilla",100],["Cheddar Cheese",25],["Lettuce",30],["Tomato",40]] },
-    { name: "Chicken & Greens Salad", tag: null,
-      desc: "A big, simple salad built around a full chicken breast so it actually fills you up.",
-      ingredients: [["Chicken Breast (cooked)",170],["Mixed Green Salad (no dressing)",150],["Carrot",50],["Olive Oil",10]] },
-    { name: "Turkey & Egg White Breakfast Bowl", tag: null,
-      desc: "A savory, high-protein breakfast bowl built on turkey, egg whites, and sweet potato.",
-      ingredients: [["Turkey Breast (cooked)",100],["Egg White",150],["Spinach",50],["Sweet Potato (cooked)",150]] },
-    { name: "Kidney Bean & Beef Chili Bowl", tag: null,
-      desc: "A simple chili -- kidney beans stretch the ground beef further without losing the protein.",
-      ingredients: [["Kidney Beans (cooked)",200],["Ground Beef 93% (cooked)",100],["Tomato",100],["Onion",50],["Corn",60]] },
-    { name: "High-Protein Banana Oat Pancakes", tag: null,
-      desc: "Blended oats, egg, and banana cooked like pancakes -- tastes far better than the ingredient list suggests.",
-      ingredients: [["Oats (dry)",60],["Egg (whole)",100],["Banana",100],["Honey",10]] },
-    { name: "Chocolate Peanut Butter Protein Smoothie", tag: "smoothie",
-      desc: "Tastes like a milkshake. Whey, peanut butter, banana, and skim milk blended cold.",
-      ingredients: [["Whey Protein Powder",30],["Peanut Butter",16],["Banana",100],["Skim Milk",250]] },
-    { name: "Berry Greek Yogurt Smoothie", tag: "smoothie",
-      desc: "Lighter and fruitier than the chocolate one, with Greek yogurt adding extra protein on top of the whey.",
-      ingredients: [["Greek Yogurt (nonfat)",150],["Blueberries",100],["Strawberries",100],["Skim Milk",150],["Whey Protein Powder",15]] },
-    { name: "Green Protein Smoothie", tag: "smoothie",
-      desc: "You won't taste the spinach -- banana and chia seeds carry all the flavor.",
-      ingredients: [["Spinach",50],["Banana",100],["Whey Protein Powder",30],["Skim Milk",200],["Chia Seeds",10]] },
-    { name: "Peanut Butter Oat Protein Smoothie", tag: "smoothie",
-      desc: "Thicker and more filling than the others -- oats blend right in and add real staying power.",
-      ingredients: [["Whey Protein Powder",30],["Oats (dry)",30],["Peanut Butter",16],["Banana",100],["Skim Milk",200]] },
-    { name: "Almond Milk Berry Protein Smoothie", tag: "smoothie",
-      desc: "Almond milk has almost no calories of its own, so this is mostly protein and berries -- huge volume for very little cost.",
-      ingredients: [["Almond Milk (unsweetened)",300],["Whey Protein Powder",30],["Strawberries",100],["Chia Seeds",10]] }
-  ];
-
-  // Bulking-phase single foods: the opposite design goal from the cutting
-  // picks above -- calorie-dense staples so hitting a surplus doesn't mean
-  // forcing down huge volumes of food, while still leaning on real protein
-  // sources rather than empty calories (a "lean bulk", not a dirty one).
-  const BULKING_PICKS = [
-    { name: "Peanut Butter", grams: 32 },
-    { name: "Whole Milk", grams: 400 },
-    { name: "Oats (dry)", grams: 100 },
-    { name: "Granola", grams: 80 },
-    { name: "White Rice (cooked)", grams: 300 },
-    { name: "Banana", grams: 200 },
-    { name: "Sourdough Bread", grams: 100 },
-    { name: "Honey", grams: 30 },
-    { name: "Ground Beef 85% (cooked)", grams: 200 },
-    { name: "Cheddar Cheese", grams: 50 },
-    { name: "Olive Oil", grams: 15 },
-    { name: "Potato (baked)", grams: 300 },
-    { name: "Whey Protein Powder", grams: 60 },
-    { name: "Oat Milk", grams: 300 }
-  ];
-  // Bulking-phase meal combinations -- bigger portions and denser
-  // carb/fat pairings than the cutting recipes, built from the same
-  // staple-only ingredient pool (plus sourdough bread and oat milk).
-  const BULKING_RECIPES = [
-    { name: "Sourdough PB & Honey Toast", tag: null,
-      desc: "A fast, dense breakfast -- toasted sourdough with peanut butter and a honey drizzle.",
-      ingredients: [["Sourdough Bread",100],["Peanut Butter",32],["Honey",15]] },
-    { name: "Oat Milk Peanut Butter Protein Shake", tag: "smoothie",
-      desc: "Oat milk is creamier and more calorie-dense than skim milk, which is exactly what a bulk shake wants.",
-      ingredients: [["Oat Milk",300],["Whey Protein Powder",30],["Peanut Butter",16],["Banana",100]] },
-    { name: "Granola Yogurt Power Bowl", tag: null,
-      desc: "Greek yogurt for protein, granola and banana for easy, cheap bulk calories.",
-      ingredients: [["Granola",80],["Greek Yogurt (nonfat)",200],["Banana",100],["Honey",10]] },
-    { name: "Loaded Oatmeal Bulk Bowl", tag: null,
-      desc: "Oats cooked in whole milk instead of water, with peanut butter and banana stirred in.",
-      ingredients: [["Oats (dry)",80],["Whole Milk",250],["Peanut Butter",20],["Banana",100],["Honey",10]] },
-    { name: "Ground Beef & Rice Bulk Bowl", tag: null,
-      desc: "85% beef brings more fat and calories per bite than the leaner 93% used in the cutting version.",
-      ingredients: [["Ground Beef 85% (cooked)",200],["White Rice (cooked)",250],["Cheddar Cheese",30],["Olive Oil",8]] },
-    { name: "Chicken, Rice & Olive Oil Bulk Bowl", tag: null,
-      desc: "A simple trick for adding calories without adding volume -- a real glug of olive oil over chicken and rice.",
-      ingredients: [["Chicken Breast (cooked)",200],["White Rice (cooked)",300],["Olive Oil",15],["Cheddar Cheese",20]] },
-    { name: "Peanut Butter Banana Mass Shake", tag: "smoothie",
-      desc: "A heavier version of the cutting smoothie -- whole milk and extra oats make this a real calorie bomb.",
-      ingredients: [["Whey Protein Powder",30],["Oats (dry)",50],["Peanut Butter",24],["Banana",150],["Whole Milk",300]] },
-    { name: "Turkey, Sweet Potato & Cheddar Bowl", tag: null,
-      desc: "Lean turkey keeps the protein high while sweet potato and cheddar bring the bulk calories.",
-      ingredients: [["Turkey Breast (cooked)",200],["Sweet Potato (cooked)",250],["Cheddar Cheese",30],["Olive Oil",10]] },
-    { name: "Egg & Sourdough Breakfast Plate", tag: null,
-      desc: "Three whole eggs, buttered sourdough, and melted cheddar -- a real breakfast built for a surplus.",
-      ingredients: [["Egg (whole)",200],["Sourdough Bread",100],["Butter",10],["Cheddar Cheese",20]] },
-    { name: "Pasta & Ground Beef Bulk Skillet", tag: null,
-      desc: "A big-portion pasta skillet -- easy to make in bulk and reheat all week.",
-      ingredients: [["Pasta (cooked)",300],["Ground Beef 93% (cooked)",170],["Tomato",100],["Cheddar Cheese",25],["Olive Oil",8]] },
-    { name: "Peanut Butter Oat Milk Overnight Oats", tag: null,
-      desc: "Oat milk makes this creamier and more calorie-dense than the cutting version made with skim milk.",
-      ingredients: [["Oats (dry)",80],["Oat Milk",250],["Peanut Butter",20],["Honey",10],["Banana",100]] },
-    { name: "Bean & Cheese Burrito Bulk Wrap", tag: null,
-      desc: "Two tortillas, beans, rice, and cheese -- a cheap, filling wrap built for a surplus.",
-      ingredients: [["Black Beans (cooked)",200],["Flour Tortilla",100],["Cheddar Cheese",40],["White Rice (cooked)",150]] },
-    { name: "Tuna, Pasta & Olive Oil Bowl", tag: null,
-      desc: "Canned tuna over pasta with a real pour of olive oil -- cheap, dense, and still protein-forward.",
-      ingredients: [["Tuna (canned, water)",170],["Pasta (cooked)",250],["Olive Oil",15],["Bell Pepper",60]] },
-    { name: "Chocolate Peanut Butter Mass Gainer Smoothie", tag: "smoothie",
-      desc: "The biggest smoothie on the list -- whole milk and oats on top of whey and peanut butter.",
-      ingredients: [["Whey Protein Powder",40],["Peanut Butter",32],["Banana",150],["Whole Milk",350],["Oats (dry)",40]] },
-    { name: "Lentil, Rice & Olive Oil Bulk Bowl", tag: null,
-      desc: "The plant-based bulk option -- lentils and rice with olive oil for easy extra calories.",
-      ingredients: [["Lentils (cooked)",250],["Brown Rice (cooked)",200],["Olive Oil",12],["Onion",40]] },
-    { name: "Turkey & Cheddar Sourdough Sandwich", tag: null,
-      desc: "A thick deli sandwich on sourdough -- easy to make ahead and eat on the way to the gym.",
-      ingredients: [["Deli Turkey",120],["Sourdough Bread",100],["Cheddar Cheese",30],["Lettuce",20]] },
-    { name: "Potato, Egg & Cheese Hash (Bulk)", tag: null,
-      desc: "The cutting hash's bigger, richer cousin -- more potato, more eggs, melted cheese, butter.",
-      ingredients: [["Potato (baked)",300],["Egg (whole)",150],["Cheddar Cheese",30],["Butter",10]] },
-    { name: "Banana Oat Pancakes with Honey (Bulk)", tag: null,
-      desc: "The same pancake batter as the cutting version, but a bigger batch finished with milk and honey.",
-      ingredients: [["Oats (dry)",90],["Egg (whole)",100],["Banana",150],["Honey",20],["Whole Milk",100]] }
-  ];
-  const PICKS_BY_PHASE = { cut: CUTTING_PICKS, bulk: BULKING_PICKS };
-  const RECIPES_BY_PHASE = { cut: CUTTING_RECIPES, bulk: BULKING_RECIPES };
-  function recipeTotals(recipe){
-    const t = { kcal:0, protein:0, carbs:0, fat:0 };
-    recipe.ingredients.forEach(([name, grams])=>{
-      const perG = FOOD_DATABASE[name];
-      if(!perG) return;
-      t.kcal += perG.kcal*grams; t.protein += perG.protein*grams; t.carbs += perG.carbs*grams; t.fat += perG.fat*grams;
-    });
-    return t;
-  }
-  function logCuttingRecipe(recipe){
-    const t = recipeTotals(recipe);
-    addMeal({ name: recipe.name, kcal: t.kcal, protein: t.protein, carbs: t.carbs, fat: t.fat });
-    showToast(`Logged ${recipe.name}`);
-    renderFoodView();
-    renderDashboard();
-  }
-  const RECIPES_COLLAPSED_COUNT = 6;
-  let showAllRecipes = false; // resets to collapsed each time the app loads -- keeps the tab short by default
-  function renderCuttingRecipes(){
-    const wrap = document.getElementById("cuttingRecipesList");
-    wrap.innerHTML = "";
-    const remaining = remainingCalories();
-    const haveAny = pantryHasAny();
-    const sorted = sortByCalorieFit(RECIPES_BY_PHASE[mealPhaseTab],
-      r=> recipeTotals(r).kcal,
-      r=> haveAny ? missingIngredients(r).length : 0);
-    const visible = showAllRecipes ? sorted : sorted.slice(0, RECIPES_COLLAPSED_COUNT);
-    visible.forEach(recipe=>{
-      const t = recipeTotals(recipe);
-      const fits = t.kcal <= remaining;
-      const missing = missingIngredients(recipe);
-      const ingText = recipe.ingredients.map(([name, grams])=> `${name} ${grams}g`).join(" + ");
-      const smoothieTag = recipe.tag === "smoothie" ? `<span class="recipe-item-tag">smoothie</span>` : "";
-      const fitsTag = fits ? `<span class="fits-tag">fits</span>` : "";
-      const haveTag = haveAny && !missing.length ? `<span class="have-tag">have it all</span>` : "";
-      const missingHint = haveAny && missing.length ? `<div class="recipe-item-missing">Missing from pantry: ${missing.join(", ")}</div>` : "";
-      const item = document.createElement("div");
-      item.className = "recipe-item";
-      item.innerHTML = `
-        <div class="recipe-item-head"><span>${recipe.name}${smoothieTag}${fitsTag}${haveTag}</span><span class="recipe-item-macros tabular">${Math.round(t.kcal)} kcal · ${Math.round(t.protein)}P / ${Math.round(t.carbs)}C / ${Math.round(t.fat)}F</span></div>
-        <div class="recipe-item-desc">${recipe.desc}</div>
-        <div class="recipe-item-ings">${ingText}</div>
-        ${missingHint}
-        <button class="btn-primary small" data-log-recipe>Log it</button>
-      `;
-      item.querySelector("[data-log-recipe]").addEventListener("click", ()=> logCuttingRecipe(recipe));
-      wrap.appendChild(item);
-    });
-    const moreBtn = document.getElementById("showMoreRecipesBtn");
-    if(sorted.length > RECIPES_COLLAPSED_COUNT){
-      moreBtn.hidden = false;
-      moreBtn.textContent = showAllRecipes ? "Show fewer" : `Show all ${sorted.length} meal ideas`;
-    } else {
-      moreBtn.hidden = true;
-    }
-  }
   // Splits into lowercase words and naively singularizes ("eggs"->"egg") so
   // plain substring matching doesn't miss close, natural phrasing.
   function tokenize(s){
@@ -1645,8 +1279,7 @@
       goals: {},        // { [exerciseName]: targetWeight }
       goalCelebrations: {}, // { [exerciseName]: lastCelebratedDate } — once-per-day "goal reached" toast
       steps: {},       // { [YYYY-MM-DD]: stepCount }
-      plannedSteps: {}, // { [YYYY-MM-DD]: expected stepCount, used until real steps are logged }
-      pantry: {}       // { [foodName]: true } — staples Albert has on hand right now
+      plannedSteps: {} // { [YYYY-MM-DD]: expected stepCount, used until real steps are logged }
     };
   }
   function loadState(){
@@ -2691,29 +2324,7 @@
       wrap.appendChild(chip);
     });
   }
-  let suggestionTab = "meals"; // "foods" | "meals" -- which panel of the Suggestions card is visible
-  // Defaults to whatever the real Cutting phase setting is, but can be
-  // flipped independently so Albert can browse the other phase's ideas
-  // without actually switching his targets.
-  let mealPhaseTab = state.settings.cutMode ? "cut" : "bulk";
-  function applySuggestionTab(){
-    document.querySelectorAll("#suggestionTypeToggle .seg-btn").forEach(btn=>{
-      btn.classList.toggle("active", btn.dataset.suggestionTab === suggestionTab);
-    });
-    document.querySelectorAll("#suggestionPhaseToggle .seg-btn").forEach(btn=>{
-      btn.classList.toggle("active", btn.dataset.suggestionPhase === mealPhaseTab);
-    });
-    const isMeals = suggestionTab === "meals";
-    document.getElementById("cuttingPicksChips").hidden = isMeals;
-    document.getElementById("cuttingRecipesList").hidden = !isMeals;
-    const moreBtn = document.getElementById("showMoreRecipesBtn");
-    if(!isMeals) moreBtn.hidden = true;
-    else renderCuttingRecipes(); // re-run so the show-more button's hidden state is correct for this tab
-  }
   function renderFoodView(){
-    renderCuttingPicks();
-    renderCuttingRecipes();
-    applySuggestionTab();
     renderQuickLogChips();
 
     const logWrap = document.getElementById("foodLogList");
@@ -3782,8 +3393,6 @@
     btn.addEventListener("click", ()=>{
       setGoalMode(btn.dataset.goalMode);
       saveState();
-      mealPhaseTab = state.settings.cutMode ? "cut" : "bulk";
-      showAllRecipes = false;
       renderGoalModeUI();
       renderCutPreview();
       const labels = { bulk: "Lean bulk", recomp: "Recomposition", cut: "Cutting phase" };
@@ -3851,75 +3460,6 @@
     showToast("Targets updated");
     renderDashboard();
     renderFoodView();
-  });
-
-  // ---------- Suggestions tab toggle + show more ----------
-  document.querySelectorAll("#suggestionTypeToggle .seg-btn").forEach(btn=>{
-    btn.addEventListener("click", ()=>{
-      suggestionTab = btn.dataset.suggestionTab;
-      applySuggestionTab();
-    });
-  });
-  document.querySelectorAll("#suggestionPhaseToggle .seg-btn").forEach(btn=>{
-    btn.addEventListener("click", ()=>{
-      mealPhaseTab = btn.dataset.suggestionPhase;
-      showAllRecipes = false; // new phase, start collapsed again
-      renderFoodView();
-    });
-  });
-  document.getElementById("showMoreRecipesBtn").addEventListener("click", ()=>{
-    showAllRecipes = !showAllRecipes;
-    renderCuttingRecipes();
-  });
-
-  // ---------- Pantry ----------
-  function renderPantryModal(){
-    const wrap = document.getElementById("pantryGroups");
-    wrap.innerHTML = "";
-    Object.keys(LOW_COST_STAPLES).forEach(group=>{
-      const section = document.createElement("div");
-      section.className = "pantry-group";
-      const chips = LOW_COST_STAPLES[group].map(name=>{
-        const on = !!state.pantry[name];
-        return `<button class="pantry-chip${on ? " on" : ""}" data-pantry-item="${name}" type="button">${name}</button>`;
-      }).join("");
-      section.innerHTML = `<div class="pantry-group-title">${group}</div><div class="pantry-chips">${chips}</div>`;
-      wrap.appendChild(section);
-    });
-    wrap.querySelectorAll("[data-pantry-item]").forEach(chip=>{
-      chip.addEventListener("click", ()=>{
-        const name = chip.dataset.pantryItem;
-        state.pantry[name] = !state.pantry[name];
-        if(!state.pantry[name]) delete state.pantry[name];
-        saveState();
-        chip.classList.toggle("on", !!state.pantry[name]);
-        renderFoodView();
-      });
-    });
-  }
-  document.getElementById("pantryBtn").addEventListener("click", ()=>{
-    renderPantryModal();
-    document.getElementById("pantryModal").hidden = false;
-  });
-  document.getElementById("pantryClose").addEventListener("click", ()=>{
-    document.getElementById("pantryModal").hidden = true;
-  });
-  document.getElementById("pantryModal").addEventListener("click", e=>{
-    if(e.target.id === "pantryModal") document.getElementById("pantryModal").hidden = true;
-  });
-  document.getElementById("pantrySelectAllBtn").addEventListener("click", ()=>{
-    STAPLE_LIST.forEach(name=> state.pantry[name] = true);
-    saveState();
-    renderPantryModal();
-    renderFoodView();
-    showToast("Pantry: all staples marked");
-  });
-  document.getElementById("pantryClearAllBtn").addEventListener("click", ()=>{
-    state.pantry = {};
-    saveState();
-    renderPantryModal();
-    renderFoodView();
-    showToast("Pantry cleared");
   });
 
   window.addEventListener("resize", ()=>{
@@ -4205,6 +3745,24 @@
   if(loadRestTimer()) ensureTimerPolling();
   if(isFoldOpen()) renderAllViews(); else renderDashboard();
   renderStandby();
+
+  // ---------- Welcome screen ----------
+  // Brief entrance on a real app open only (page load) -- auto-dismisses
+  // quickly and a tap skips it immediately, so it never blocks the app.
+  (function initWelcomeScreen(){
+    const el = document.getElementById("welcomeScreen");
+    document.getElementById("welcomeLevel").textContent = `LV ${heroLevel()}`;
+    document.getElementById("welcomeClass").textContent = HERO_CLASS_BY_MODE[goalMode()] || HERO_CLASS_BY_MODE.bulk;
+    let dismissed = false;
+    function dismiss(){
+      if(dismissed) return;
+      dismissed = true;
+      el.classList.add("hide");
+      setTimeout(()=>{ el.hidden = true; }, 420);
+    }
+    el.addEventListener("click", dismiss);
+    setTimeout(dismiss, 1600);
+  })();
 })();
 </script>
 </body>

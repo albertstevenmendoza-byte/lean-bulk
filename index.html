@@ -1182,6 +1182,7 @@
     .nav-btn:not(.nav-hero) .icon-myth{ width:30px; height:30px; padding:3px; }
     .nav-btn:not(.nav-hero).active .icon-myth{ transform: scale(1.06); animation:none; }
   }
+  #ttsEngineToggle .seg-btn{ font-size:12px; padding:8px 0; }
 </style>
 </head>
 <body>
@@ -1700,11 +1701,18 @@
     <div class="settings-field">
       <label>Voice engine</label>
       <div class="seg-toggle" id="ttsEngineToggle">
-        <button class="seg-btn" data-engine="device" type="button">Phone (free)</button>
+        <button class="seg-btn" data-engine="device" type="button">Phone</button>
+        <button class="seg-btn" data-engine="kokoro" type="button">Free AI</button>
         <button class="seg-btn" data-engine="openai" type="button">OpenAI</button>
         <button class="seg-btn" data-engine="elevenlabs" type="button">ElevenLabs</button>
       </div>
       <p class="settings-hint" id="ttsEngineHint"></p>
+    </div>
+    <div class="settings-field" id="kokoroField" hidden>
+      <label>Free AI voice</label>
+      <select id="kokoroVoice" class="field-input"></select>
+      <p class="settings-hint" id="kokoroStatus"></p>
+      <button class="btn-secondary" id="kokoroDownloadBtn" type="button" style="width:100%;">Download voice (about 90 MB, one time)</button>
     </div>
     <div class="settings-field" id="ttsKeyField" hidden>
       <label id="ttsKeyLabel">API key</label>
@@ -2051,7 +2059,7 @@
   // ---------- State ----------
   function blankState(){
     return {
-      settings: { calorieTarget: 2450, proteinTarget: 180, carbTarget: 250, fatTarget: 70, soundEnabled: true, heightIn: 66, age: 33, sex: "male", surplus: 300, autoTarget: false, cutMode: false, cutStartDate: null, cutStartWeightLbs: null, cutWeeks: 3, cutDeficitPct: 0.20, goalMode: "bulk", bodyFatPct: null, neckIn: null, waistIn: null, hipIn: null, heroTheme: "standard", accentColor: null, uiStyle: "movie", assistantName: "ORION", assistantVoice: true, assistantVoiceURI: "", assistantAddress: "sir", ttsEngine: "device", ttsOpenAIVoice: "cedar", ttsElevenVoice: "JBFqnCBsd6RMkjVDRZzb", widgets: null, idleWidgets: null },
+      settings: { calorieTarget: 2450, proteinTarget: 180, carbTarget: 250, fatTarget: 70, soundEnabled: true, heightIn: 66, age: 33, sex: "male", surplus: 300, autoTarget: false, cutMode: false, cutStartDate: null, cutStartWeightLbs: null, cutWeeks: 3, cutDeficitPct: 0.20, goalMode: "bulk", bodyFatPct: null, neckIn: null, waistIn: null, hipIn: null, heroTheme: "standard", accentColor: null, uiStyle: "movie", assistantName: "ORION", assistantVoice: true, assistantVoiceURI: "", assistantAddress: "sir", ttsEngine: "device", ttsOpenAIVoice: "cedar", ttsElevenVoice: "JBFqnCBsd6RMkjVDRZzb", ttsKokoroVoice: "bm_george", widgets: null, idleWidgets: null },
       weight: [],      // {date, lbs}
       meals: [],       // {id, date, name, kcal, protein, carbs, fat}
       favorites: [],   // {id, name, kcal, protein, carbs, fat}
@@ -2603,7 +2611,7 @@
     const [slotA, slotB] = idleWidgets();
     fillIdleSlot(document.getElementById("sbSlotA"), slotA);
     renderStandbyClock();
-    const t = loadRestTimer();
+    const t = activeRestTimer();
     const timerCol = document.getElementById("standbyTimerCol");
     const slotBEl = document.getElementById("sbSlotB");
     if(t){
@@ -2626,7 +2634,7 @@
     }
   }
   // Keeps the clock and timer ticking only while the idle screen is showing.
-  setInterval(()=>{ if(!document.hidden && standbyVisible()){ renderStandbyClock(); if(loadRestTimer()) renderStandby(); } }, 1000);
+  setInterval(()=>{ if(!document.hidden && standbyVisible()){ renderStandbyClock(); if(loadRestTimer()) renderStandby(); } }, 1000); // re-renders once more when a timer expires, which hides it
 
   // ---------- Weight ----------
   function sortedWeight(){ return state.weight.slice().sort((a,b)=> a.date.localeCompare(b.date)); }
@@ -3785,6 +3793,14 @@
     sec = Math.max(0, Math.round(sec));
     const m = Math.floor(sec/60), s = sec%60;
     return `${m}:${String(s).padStart(2,"0")}`;
+  }
+  // A finished countdown stays saved until it's dismissed on the Lifts screen;
+  // glanceable places (idle screen, widgets) only show it while you're actually
+  // resting, plus one minute after it ends.
+  function activeRestTimer(){
+    const t = loadRestTimer();
+    if(!t || !t.duration) return null;
+    return (Date.now() - t.startedAt)/1000 < t.duration + 60 ? t : null;
   }
   function loadRestTimer(){
     try{ const raw = localStorage.getItem(REST_KEY); return raw ? JSON.parse(raw) : null; }catch(e){ return null; }
@@ -5192,6 +5208,7 @@
   // Routes speech to the chosen engine: neural cloud voice, or the phone's own.
   function aiSpeak(text, isTest){
     if(!state.settings.assistantVoice && !isTest) return;
+    if(ttsEngine() === "kokoro") return aiSpeakKokoro(text, isTest);
     if(ttsEngine() !== "device" && aiAudio) return aiSpeakCloud(text, isTest);
     return aiSpeakDevice(text, isTest);
   }
@@ -5251,6 +5268,98 @@
     if(synth.speaking || synth.pending){ try{ synth.cancel(); }catch(e){} setTimeout(go, 150); }
     else go();
   }
+  // ---------- Free neural voice: Kokoro (runs on the phone, no account) ----------
+  // Open-source (Apache-2.0) 82M-parameter speech model. Downloads once
+  // (~90 MB), then the browser keeps it and it works offline. Speech is
+  // generated sentence by sentence and scheduled back-to-back through Web
+  // Audio, so playback is continuous while the next sentence is prepared.
+  const KOKORO_URL = "https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/dist/kokoro.web.js";
+  const KOKORO_MODEL = "onnx-community/Kokoro-82M-v1.0-ONNX";
+  const KOKORO_VOICES = [["bm_george","George (British, male)"],["bm_fable","Fable (British, male)"],["bm_lewis","Lewis (British, male, deeper)"],["bm_daniel","Daniel (British, male)"],["am_michael","Michael (American, male)"],["am_fenrir","Fenrir (American, male)"],["bf_emma","Emma (British, female)"],["af_heart","Heart (American, female)"]];
+  const KOKORO_PAUSE = 0.14; // seconds between sentences, like a natural breath
+  let kokoroTTS = null, kokoroLoading = null, kokoroSources = [], kokoroStatusMsg = "";
+  function setKokoroStatus(msg){ kokoroStatusMsg = msg; const el = document.getElementById("kokoroStatus"); if(el) el.textContent = msg; }
+  function kokoroLoad(){
+    if(kokoroTTS) return Promise.resolve(kokoroTTS);
+    if(kokoroLoading) return kokoroLoading;
+    const files = {};
+    setKokoroStatus("Downloading the free voice (about 90 MB, one time; Wi-Fi recommended)…");
+    const btn = document.getElementById("kokoroDownloadBtn"); if(btn) btn.disabled = true;
+    kokoroLoading = (async ()=>{
+      const mod = window.__kokoroTestModule || await import(KOKORO_URL);
+      const tts = await mod.KokoroTTS.from_pretrained(KOKORO_MODEL, { dtype: "q8", device: "wasm", progress_callback: p=>{
+        if(!p || p.status !== "progress" || !p.file || !p.total) return;
+        files[p.file] = [p.loaded || 0, p.total];
+        const sum = Object.values(files).reduce((acc, [l, t])=> [acc[0] + l, acc[1] + t], [0, 0]);
+        if(sum[1] > 1e6) setKokoroStatus(`Downloading the free voice… ${Math.min(100, Math.round(sum[0] / sum[1] * 100))}%`);
+      }});
+      kokoroTTS = tts;
+      setKokoroStatus("Ready. The voice is stored on this phone and works offline.");
+      const b = document.getElementById("kokoroDownloadBtn"); if(b){ b.disabled = false; b.hidden = true; }
+      return tts;
+    })().catch(err=>{
+      kokoroLoading = null;
+      setKokoroStatus("Couldn't download the voice. Check your connection, then tap Download voice.");
+      const b = document.getElementById("kokoroDownloadBtn"); if(b){ b.disabled = false; b.hidden = false; }
+      throw err;
+    });
+    return kokoroLoading;
+  }
+  // Sentences grouped into chunks: a short first chunk so speech starts fast,
+  // then longer ones so there are fewer seams.
+  function kokoroParts(spoken){
+    const sentences = spoken.replace(/([.!?])\s+(?=[A-Z0-9])/g, "$1\u0001").split("\u0001").map(x=> x.trim()).filter(Boolean);
+    const parts = [];
+    sentences.forEach(sn=>{
+      const i = parts.length - 1;
+      const limit = parts.length <= 1 ? 90 : 220;
+      if(i >= 0 && (parts[i].length < 40 || (parts[i] + " " + sn).length <= limit)) parts[i] += " " + sn;
+      else parts.push(sn);
+    });
+    return parts;
+  }
+  function kokoroStop(){
+    kokoroSources.forEach(s=>{ try{ s.onended = null; s.stop(); }catch(e){} });
+    kokoroSources = [];
+  }
+  function aiSpeakKokoro(text, isTest){
+    const seq = ++aiCloudSeq;
+    kokoroStop();
+    if(aiAudio) try{ aiAudio.pause(); }catch(e){}
+    if(window.speechSynthesis) try{ if(window.speechSynthesis.speaking || window.speechSynthesis.pending) window.speechSynthesis.cancel(); }catch(e){}
+    setOrbState("thinking");
+    const parts = kokoroParts(aiSpokenText(text));
+    (async ()=>{
+      const tts = await kokoroLoad();
+      await ensureAudio();
+      if(!audioCtx) throw new Error("noaudio");
+      const ctx = audioCtx;
+      const voice = state.settings.ttsKokoroVoice || "bm_george";
+      let next = 0;
+      for(let i = 0; i < parts.length; i++){
+        const out = await tts.generate(parts[i], { voice, speed: 1 });
+        if(seq !== aiCloudSeq) return;
+        const data = out.audio, rate = out.sampling_rate || 24000;
+        const buf = ctx.createBuffer(1, data.length, rate);
+        if(buf.copyToChannel) buf.copyToChannel(data, 0); else buf.getChannelData(0).set(data);
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        src.connect(ctx.destination);
+        const start = Math.max(ctx.currentTime + 0.05, next);
+        src.start(start);
+        next = start + buf.duration + KOKORO_PAUSE;
+        kokoroSources.push(src);
+        if(i === 0) setOrbState("speaking");
+        const isLast = i === parts.length - 1;
+        src.onended = ()=>{ kokoroSources = kokoroSources.filter(s=> s !== src); if(isLast && seq === aiCloudSeq) setOrbState(""); };
+      }
+    })().catch(()=>{
+      if(seq !== aiCloudSeq) return;
+      setOrbState("");
+      aiVoiceProblem(kokoroTTS ? "The free voice hit a problem on that reply, so I used the phone's voice." : "The free voice isn't downloaded yet (it needs a connection the first time). Using the phone's voice for now.", isTest);
+      aiSpeakDevice(text, isTest);
+    });
+  }
   // ---------- Neural cloud voice (optional; your own API key) ----------
   // Phone voices available to web pages are limited and often robotic. A
   // neural voice service sounds human. The key lives only in this browser's
@@ -5260,7 +5369,7 @@
   const ELEVEN_VOICES = [["JBFqnCBsd6RMkjVDRZzb","George (British, warm)"],["onwK4e9ZLuTAKqWW03F9","Daniel (British, authoritative)"],["N2lVS1w4EtoT3dr4eOWO","Callum (transatlantic, intense)"],["nPczCjzI2devNBz1zQrb","Brian (American, deep)"]];
   // Delivery direction for OpenAI's voice model: an original butler-style persona.
   const AI_VOICE_DIRECTION = "Voice: a composed, refined British male AI assistant with a received-pronunciation English accent. Tone: calm, warm and quietly confident, polite and understated like an impeccable butler, with a subtle dry wit. Pace: measured and unhurried, crisp diction, natural pauses between sentences. Delivery: human and conversational, never robotic or monotone.";
-  function ttsEngine(){ const e = state.settings.ttsEngine; return e === "openai" || e === "elevenlabs" ? e : "device"; }
+  function ttsEngine(){ const e = state.settings.ttsEngine; return e === "openai" || e === "elevenlabs" || e === "kokoro" ? e : "device"; }
   function getTtsKey(engine){ try{ return (localStorage.getItem(TTS_KEY_STORE[engine]) || "").trim(); }catch(e){ return ""; } }
   function setTtsKey(engine, val){ try{ if(val) localStorage.setItem(TTS_KEY_STORE[engine], val.trim()); else localStorage.removeItem(TTS_KEY_STORE[engine]); }catch(e){} }
   const aiAudio = (typeof Audio !== "undefined") ? new Audio() : null;
@@ -5315,12 +5424,14 @@
   let aiCloudSeq = 0;
   function aiStopAllSpeech(){
     aiCloudSeq++;
+    kokoroStop();
     if(aiAudio) try{ aiAudio.pause(); }catch(e){}
     if(window.speechSynthesis) try{ if(window.speechSynthesis.speaking || window.speechSynthesis.pending) window.speechSynthesis.cancel(); }catch(e){}
     setOrbState("");
   }
   function aiSpeakCloud(text, isTest){
     const seq = ++aiCloudSeq;
+    kokoroStop();
     if(aiAudio) try{ aiAudio.pause(); }catch(e){}
     if(window.speechSynthesis) try{ if(window.speechSynthesis.speaking || window.speechSynthesis.pending) window.speechSynthesis.cancel(); }catch(e){}
     setOrbState("thinking");
@@ -5349,9 +5460,19 @@
     const eng = ttsEngine();
     document.querySelectorAll("#ttsEngineToggle .seg-btn").forEach(b=> b.classList.toggle("active", b.dataset.engine === eng));
     document.getElementById("deviceVoiceField").hidden = eng !== "device";
-    document.getElementById("ttsKeyField").hidden = eng === "device";
-    document.getElementById("ttsCloudVoiceField").hidden = eng === "device";
+    document.getElementById("kokoroField").hidden = eng !== "kokoro";
+    document.getElementById("ttsKeyField").hidden = eng === "device" || eng === "kokoro";
+    document.getElementById("ttsCloudVoiceField").hidden = eng === "device" || eng === "kokoro";
     const hint = document.getElementById("ttsEngineHint");
+    if(eng === "kokoro"){
+      hint.textContent = "Free, natural-sounding neural voice that runs on your phone: no account, no key, nothing sent anywhere. It downloads once (about 90 MB), then works offline. The ring/silent switch mutes it, so flip it to ring.";
+      const sel = document.getElementById("kokoroVoice");
+      if(!sel.options.length) KOKORO_VOICES.forEach(([id, label])=>{ const o = document.createElement("option"); o.value = id; o.textContent = label; sel.appendChild(o); });
+      sel.value = state.settings.ttsKokoroVoice || "bm_george";
+      setKokoroStatus(kokoroTTS ? "Ready. The voice is stored on this phone and works offline." : (kokoroStatusMsg || "Not downloaded yet."));
+      document.getElementById("kokoroDownloadBtn").hidden = !!kokoroTTS;
+      return;
+    }
     if(eng === "device"){
       hint.textContent = "Free and fully on your phone, but web pages only get the phone's basic voices, which can sound robotic.";
       return;
@@ -5375,8 +5496,18 @@
         state.settings.ttsEngine = btn.dataset.engine;
         saveState();
         renderTtsSettings();
+        if(btn.dataset.engine === "kokoro") kokoroLoad().catch(()=>{});
       });
     });
+    document.getElementById("kokoroDownloadBtn").addEventListener("click", ()=>{ kokoroLoad().catch(()=>{}); });
+    document.getElementById("kokoroVoice").addEventListener("change", e=>{
+      state.settings.ttsKokoroVoice = e.target.value;
+      saveState();
+      aiUnlockSpeech(); ensureAudio();
+      aiSpeak(`${aiGreeting()}, ${aiAddr()}. How does this voice sound?`, true);
+    });
+    // Already chosen: get the voice ready in the background so the first reply is quick.
+    if(ttsEngine() === "kokoro") setTimeout(()=> kokoroLoad().catch(()=>{}), 2500);
     document.getElementById("ttsKeyInput").addEventListener("change", e=>{
       setTtsKey(ttsEngine(), e.target.value);
       showToast(e.target.value.trim() ? "Key saved on this device" : "Key removed");
@@ -5488,8 +5619,9 @@
     document.getElementById("aiModal").addEventListener("click", e=>{ if(e.target.id === "aiModal") document.getElementById("aiModal").hidden = true; });
     document.getElementById("aiSendBtn").addEventListener("click", aiSubmit);
     document.getElementById("aiInput").addEventListener("keydown", e=>{ if(e.key === "Enter"){ e.preventDefault(); aiSubmit(); } });
-    document.addEventListener("touchend", ()=>{ aiUnlockSpeech(); aiUnlockAudio(); }, { passive: true });
-    document.addEventListener("click", ()=>{ aiUnlockSpeech(); aiUnlockAudio(); });
+    const unlockAll = ()=>{ aiUnlockSpeech(); aiUnlockAudio(); if(ttsEngine() === "kokoro" && (!audioCtx || audioCtx.state !== "running")) ensureAudio(); };
+    document.addEventListener("touchend", unlockAll, { passive: true });
+    document.addEventListener("click", unlockAll);
     document.getElementById("aiVoiceTestBtn").addEventListener("click", ()=>{
       aiUnlockSpeech(); aiUnlockAudio();
       if(!state.settings.assistantVoice){ showToast("Turn the assistant voice on first"); return; }
@@ -5685,7 +5817,7 @@
           (big ? `<div class="wg-sub">${m.observed !== null ? `Learned · ${Math.round(m.confidence*100)}% sure` : "Estimating from formula"}</div>` : "");
       }
       case "rest": {
-        const t = loadRestTimer();
+        const t = activeRestTimer();
         if(!t) return `<div class="wg-big">Ready</div><div class="wg-sub">Starts when you log a set</div>`;
         const remaining = Math.max(0, t.duration - (Date.now() - t.startedAt)/1000);
         return wRing(t.duration ? remaining / t.duration : 0, remaining > 0 ? "var(--accent)" : "var(--good)", remaining > 0 ? fmtTime(remaining) : "Go", remaining > 0 ? "rest" : "next set");

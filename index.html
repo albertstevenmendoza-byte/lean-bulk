@@ -34,7 +34,7 @@
     --radius-sm: 4px;
     --radius-md: 6px;
     --radius-lg: 8px;
-    --nav-h: 66px;
+    --nav-h: 76px;
     --font: 'Inter', -apple-system, "Segoe UI", system-ui, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, "SF Mono", monospace;
     --font-display: 'Rajdhani', var(--font);
@@ -1163,6 +1163,25 @@
   html[data-style="comic"] .myth-outline{ stroke: var(--ink); stroke-width:2; }
   html[data-style="comic"] .nav-btn .icon-myth{ opacity:0.75; }
   html[data-style="comic"] .nav-btn.active .icon-myth{ filter: drop-shadow(2px 2px 0 var(--ink)); }
+
+  /* ---------- Emphasized tab emblems ---------- */
+  .nav-btn:not(.nav-hero) .icon-myth{ width:44px; height:44px; padding:5px; border-radius:50%;
+    background: radial-gradient(circle at 50% 40%, rgba(var(--accent-rgb),0.16), rgba(var(--accent-rgb),0.04) 70%);
+    box-shadow: 0 0 0 1px rgba(var(--accent-rgb),0.28); opacity:0.85; filter: saturate(0.8); }
+  .nav-btn:not(.nav-hero).active .icon-myth{ opacity:1; filter: saturate(1.1);
+    background: radial-gradient(circle at 50% 40%, rgba(var(--accent-rgb),0.45), rgba(var(--accent-rgb),0.12) 72%);
+    box-shadow: 0 0 0 2px var(--accent), 0 0 18px rgba(var(--accent-rgb),0.75), inset 0 0 10px rgba(var(--accent-rgb),0.4);
+    transform: translateY(-4px) scale(1.14); animation: tabPop 0.42s cubic-bezier(.3,1.6,.5,1); }
+  @keyframes tabPop{ 0%{ transform: translateY(0) scale(0.9); } 60%{ transform: translateY(-6px) scale(1.22); } 100%{ transform: translateY(-4px) scale(1.14); } }
+  .nav-btn:not(.nav-hero):active .icon-myth{ transform: scale(0.92); }
+  .nav-btn:not(.nav-hero)::before{ display:none; } /* the glowing plate is the indicator now */
+  .nav-btn{ gap:3px; }
+  html[data-style="comic"] .nav-btn:not(.nav-hero) .icon-myth{ background:#fff; box-shadow: 0 0 0 2px var(--ink); filter:none; opacity:0.9; }
+  html[data-style="comic"] .nav-btn:not(.nav-hero).active .icon-myth{ background: var(--accent); box-shadow: 0 0 0 3px var(--ink), 3px 3px 0 3px var(--ink); }
+  @media (min-width: 1000px){
+    .nav-btn:not(.nav-hero) .icon-myth{ width:30px; height:30px; padding:3px; }
+    .nav-btn:not(.nav-hero).active .icon-myth{ transform: scale(1.06); animation:none; }
+  }
 </style>
 </head>
 <body>

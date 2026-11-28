@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Orbitron:wght@500;700;800&family=Rajdhani:wght@500;600;700&family=Bangers&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Orbitron:wght@500;700;800&family=Rajdhani:wght@500;600;700&family=Bangers&family=Cinzel:wght@700;900&display=swap" rel="stylesheet">
 <style>
   :root{
     color-scheme: dark;
@@ -1016,7 +1016,7 @@
   .widgets-head{ display:flex; align-items:center; justify-content:space-between; margin: 2px 2px 10px; }
   .widgets-title{ font-family: var(--font-display); font-weight:700; font-size:14px; letter-spacing:0.16em; text-transform:uppercase; }
   .widgets-edit{ font-family: var(--font-display); font-weight:700; font-size:13px; letter-spacing:0.1em; text-transform:uppercase; color: var(--accent-text); padding:6px 14px; border-radius:999px; border:1px solid var(--border-strong); }
-  .widget-grid{ display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); grid-auto-rows: 160px; gap:12px; margin-bottom:22px; }
+  .widget-grid{ display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); grid-auto-rows: 160px; grid-auto-flow: row dense; gap:12px; margin-bottom:22px; }
   .wg{ position:relative; min-width:0; border-radius:22px; padding:13px 14px; background: var(--surface); border:1px solid var(--border-strong); overflow:hidden;
     display:flex; flex-direction:column; gap:6px; text-align:left; color: var(--text); box-shadow: 0 6px 18px rgba(0,0,0,0.22);
     -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; cursor:pointer; }
@@ -1183,6 +1183,55 @@
     .nav-btn:not(.nav-hero).active .icon-myth{ transform: scale(1.06); animation:none; }
   }
   #ttsEngineToggle .seg-btn{ font-size:12px; padding:8px 0; }
+
+  /* =====================================================================
+     DOOMSDAY — original end-of-the-world look: scorched iron, embers, ash,
+     a red threat pulse and distant lightning. Contrast kept high.
+     ===================================================================== */
+  html[data-style="doom"]{
+    --bg: #2a201f; --surface: #3b2d2b; --surface-solid: #3b2d2b; --surface-2: #4b3a37;
+    --text: #fff8f4; --text-dim: #efdcd5; --muted: #c9b0a8; --chart-dot: rgba(255,230,220,0.3);
+    --font-doom: 'Cinzel', 'Rajdhani', serif;
+  }
+  html[data-style="doom"] body{
+    background-color: var(--bg);
+    background-image:
+      radial-gradient(ellipse 130% 50% at 50% 115%, rgba(255,72,20,0.42), transparent 62%),
+      radial-gradient(ellipse 100% 40% at 50% -12%, rgba(140,12,12,0.38), transparent 70%),
+      repeating-linear-gradient(115deg, transparent 0 26px, rgba(0,0,0,0.08) 26px 27px);
+    background-attachment: fixed;
+  }
+  html[data-style="doom"] body::after{ content:""; position:fixed; inset:0; pointer-events:none; z-index:15;
+    box-shadow: inset 0 0 110px 18px rgba(210,24,12,0.38); animation: threatPulse 4.5s ease-in-out infinite; }
+  @keyframes threatPulse{ 0%, 100%{ opacity:0.4; } 50%{ opacity:1; } }
+  html[data-style="doom"] body::before{ content:""; position:fixed; inset:0; pointer-events:none; z-index:16;
+    background: radial-gradient(ellipse 80% 60% at 72% -5%, rgba(255,240,230,0.6), transparent 62%); opacity:0; animation: farLightning 11s steps(1) infinite; }
+  @keyframes farLightning{ 0%, 92%, 100%{ opacity:0; } 92.6%{ opacity:0.55; } 93.1%{ opacity:0.1; } 93.8%{ opacity:0.4; } 94.4%{ opacity:0; } }
+  html[data-style="doom"] .topbar{ background: rgba(40,28,26,0.94); }
+  html[data-style="doom"] .bottom-nav{ background: #30231f; }
+  html[data-style="doom"] .topbar-title{ font-family: var(--font-doom); font-weight:900; letter-spacing: clamp(0.04em, 0.4vw, 0.12em);
+    text-shadow: 0 0 14px rgba(255,90,30,0.55); animation: smolder 3.2s ease-in-out infinite; }
+  @keyframes smolder{ 50%{ text-shadow: 0 0 22px rgba(255,120,40,0.9), 0 0 2px rgba(255,200,150,0.9); } }
+  html[data-style="doom"] .topbar-kicker{ color:#ff9a62; letter-spacing:0.3em; }
+  html[data-style="doom"] .card{ background: linear-gradient(180deg, rgba(255,255,255,0.05), transparent 40%), var(--surface); }
+  html[data-style="doom"] .card-header, html[data-style="doom"] .widgets-title, html[data-style="doom"] .modal-title{ font-family: var(--font-doom); font-weight:700; letter-spacing:0.1em; }
+  html[data-style="doom"] .hud-card{ background: linear-gradient(160deg, rgba(255,80,20,0.24), transparent 58%), var(--surface); }
+  html[data-style="doom"] .hud-card-name{ font-family: var(--font-doom); font-weight:900; letter-spacing:0.08em; }
+  html[data-style="doom"] .hud-card-badge{ animation: badgePulse 2.6s ease-in-out infinite; }
+  html[data-style="doom"] .ring-fill{ animation: ringBreathe 3s ease-in-out infinite; }
+  html[data-style="doom"] .ring-ticks{ transform-origin:100px 100px; animation: spin 40s linear infinite reverse; }
+  html[data-style="doom"] .view.active .card, html[data-style="doom"] .view.active .hud-card{ animation: materialize 0.55s cubic-bezier(.22,1,.36,1) backwards; }
+  html[data-style="doom"] .wg{ background: linear-gradient(180deg, rgba(255,255,255,0.05), transparent 45%), var(--surface); }
+  html[data-style="doom"] .wg[data-wid="countdown"]{ background: radial-gradient(circle at 50% 120%, rgba(255,70,20,0.45), transparent 70%), var(--surface); }
+  html[data-style="doom"] .wg[data-wid="countdown"] .wg-big{ font-family: var(--font-doom); font-weight:900; text-shadow: 0 0 18px rgba(255,90,30,0.7); }
+  .wg[data-wid="countdown"] .wg-body{ align-items:center; text-align:center; }
+  html[data-style="doom"] .welcome-screen{ background: radial-gradient(ellipse 120% 60% at 50% 120%, rgba(255,72,20,0.5), transparent 65%), #231a19; }
+  html[data-style="doom"] .welcome-level, html[data-style="doom"] .welcome-app{ font-family: var(--font-doom); }
+  html[data-style="doom"] .celebrate{ background: radial-gradient(circle at 50% 50%, rgba(255,80,20,0.45), rgba(30,14,12,0.95) 62%); }
+  html[data-style="doom"] .cel-title{ font-family: var(--font-doom); font-weight:900; text-shadow: 0 0 18px rgba(255,90,30,0.95), 0 0 42px rgba(255,40,10,0.7); }
+  html[data-style="doom"] .sb-clock{ font-family: var(--font-doom); font-weight:900; }
+  html[data-style="doom"] .sb-frame{ opacity:0.9; }
+  html[data-style="doom"] .nav-hero-badge{ background: radial-gradient(circle at 50% 32%, rgba(255,90,30,0.45), #3b2d2b 72%); }
 </style>
 </head>
 <body>
@@ -1200,9 +1249,9 @@
   <div class="welcome-level" id="welcomeLevel">LV 1</div>
   <div class="welcome-class" id="welcomeClass">Welcome back</div>
   <div class="boot-lines" aria-hidden="true">
-    <div>BIOMETRICS <span>OK</span></div>
-    <div>FUEL TARGETS <span>OK</span></div>
-    <div>TRAINING LOG <span>OK</span></div>
+    <div id="bootL1">BIOMETRICS <span>OK</span></div>
+    <div id="bootL2">FUEL TARGETS <span>OK</span></div>
+    <div id="bootL3">TRAINING LOG <span>OK</span></div>
     <div id="bootLastLine">ALL SYSTEMS ONLINE</div>
   </div>
   <div class="welcome-hint">Tap to skip</div>
@@ -1669,13 +1718,21 @@
         <select id="idleSlotB" class="field-input" aria-label="Right widget"></select>
       </div>
     </div>
+    <div class="settings-field">
+      <label>Countdown widget</label>
+      <div style="display:flex; gap:8px;">
+        <input type="text" id="setCountdownLabel" class="field-input" maxlength="24" placeholder="Doomsday" aria-label="Countdown name">
+        <input type="date" id="setCountdownDate" class="field-input" aria-label="Countdown date">
+      </div>
+    </div>
     <div class="settings-divider"></div>
     <div class="settings-field">
       <label>Look</label>
-      <p class="settings-hint">Movie is a glowing hologram HUD. Comic is inked panels on newsprint. Both are original designs.</p>
+      <p class="settings-hint">Movie is a glowing hologram HUD. Comic is inked panels on newsprint. Doomsday is an end-of-the-world mood: scorched iron, embers and ash. All original designs.</p>
       <div class="seg-toggle" id="uiStyleToggle">
         <button class="seg-btn" data-ui-style="movie" type="button">🎬 Movie</button>
         <button class="seg-btn" data-ui-style="comic" type="button">💥 Comic</button>
+        <button class="seg-btn" data-ui-style="doom" type="button">☄ Doomsday</button>
       </div>
     </div>
     <div class="settings-field">
@@ -2059,7 +2116,7 @@
   // ---------- State ----------
   function blankState(){
     return {
-      settings: { calorieTarget: 2450, proteinTarget: 180, carbTarget: 250, fatTarget: 70, soundEnabled: true, heightIn: 66, age: 33, sex: "male", surplus: 300, autoTarget: false, cutMode: false, cutStartDate: null, cutStartWeightLbs: null, cutWeeks: 3, cutDeficitPct: 0.20, goalMode: "bulk", bodyFatPct: null, neckIn: null, waistIn: null, hipIn: null, heroTheme: "standard", accentColor: null, uiStyle: "movie", assistantName: "ORION", assistantVoice: true, assistantVoiceURI: "", assistantAddress: "sir", ttsEngine: "device", ttsOpenAIVoice: "cedar", ttsElevenVoice: "JBFqnCBsd6RMkjVDRZzb", ttsKokoroVoice: "bm_george", widgets: null, idleWidgets: null },
+      settings: { calorieTarget: 2450, proteinTarget: 180, carbTarget: 250, fatTarget: 70, soundEnabled: true, heightIn: 66, age: 33, sex: "male", surplus: 300, autoTarget: false, cutMode: false, cutStartDate: null, cutStartWeightLbs: null, cutWeeks: 3, cutDeficitPct: 0.20, goalMode: "bulk", bodyFatPct: null, neckIn: null, waistIn: null, hipIn: null, heroTheme: "standard", accentColor: null, uiStyle: "movie", assistantName: "ORION", assistantVoice: true, assistantVoiceURI: "", assistantAddress: "sir", ttsEngine: "device", ttsOpenAIVoice: "cedar", ttsElevenVoice: "JBFqnCBsd6RMkjVDRZzb", ttsKokoroVoice: "bm_george", countdownLabel: "Doomsday", countdownDate: "2026-12-18", widgets: null, idleWidgets: null },
       weight: [],      // {date, lbs}
       meals: [],       // {id, date, name, kcal, protein, carbs, fat}
       favorites: [],   // {id, name, kcal, protein, carbs, fat}
@@ -4574,7 +4631,7 @@
     const c = state.settings.accentColor || LEGACY_THEME_ACCENT[state.settings.heroTheme] || "#39ff6a";
     return /^#[0-9a-f]{6}$/i.test(c) ? c : "#39ff6a";
   }
-  function currentStyle(){ return state.settings.uiStyle === "comic" ? "comic" : "movie"; }
+  function currentStyle(){ const s = state.settings.uiStyle; return s === "comic" || s === "doom" ? s : "movie"; }
   function prefersReducedMotion(){
     try{ return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }catch(e){ return false; }
   }
@@ -4601,7 +4658,8 @@
     const textRgb = (style === "comic" && lum > 0.2) ? mixRgb(rgb, [0,0,0], Math.min(0.62, 0.3 + lum*0.45)) : rgb;
     root.style.setProperty("--accent-text", rgbCss(textRgb));
     const meta = document.querySelector('meta[name="theme-color"]');
-    if(meta) meta.setAttribute("content", style === "comic" ? "#f3e9d2" : "#1b2739");
+    if(meta) meta.setAttribute("content", style === "comic" ? "#f3e9d2" : style === "doom" ? "#2a201f" : "#1b2739");
+    document.querySelectorAll(".topbar-kicker, .sb-kicker").forEach(el=>{ el.textContent = style === "doom" ? "Doomsday Protocol" : (el.classList.contains("sb-kicker") ? "Superhero Training Center" : "Superhero"); });
     fx.rgb = rgb.join(",");
     fxConfigure();
   }
@@ -4654,11 +4712,18 @@
     document.querySelectorAll("#uiStyleToggle .seg-btn").forEach(btn=>{
       btn.addEventListener("click", ()=>{
         state.settings.uiStyle = btn.dataset.uiStyle;
+        if(btn.dataset.uiStyle === "doom"){
+          // First time into Doomsday: switch the default green to ember and add the countdown widget.
+          if(currentAccent().toLowerCase() === "#39ff6a") state.settings.accentColor = "#ff7a1a";
+          const list = userWidgets();
+          if(!state.settings.doomSetupDone && !list.some(w=> w.id === "countdown")){ list.unshift({ id: "countdown", size: "s" }); state.settings.widgets = list; }
+          state.settings.doomSetupDone = true;
+        }
         saveState();
         applyLook();
         renderLookUI();
         refreshAfterLook();
-        showToast(currentStyle() === "comic" ? "Comic mode — POW!" : "Movie mode online");
+        showToast(currentStyle() === "comic" ? "Comic mode — POW!" : currentStyle() === "doom" ? "Doomsday protocol engaged" : "Movie mode online");
       });
     });
   }
@@ -4695,13 +4760,19 @@
     [fx.ambCtx, fx.topCtx].forEach(ctx=>{ if(ctx) ctx.setTransform(fx.dpr, 0, 0, fx.dpr, 0, 0); });
   }
   function newMote(anywhere){
+    if(currentStyle() === "doom"){
+      if(Math.random() < 0.35) return { kind: "ash", x: Math.random()*fx.w, y: anywhere ? Math.random()*fx.h : -10, r: 0.8 + Math.random()*1.7,
+        vy: 0.15 + Math.random()*0.35, vx: (Math.random()-0.5)*0.3, tw: Math.random()*6 };
+      return { kind: "ember", x: Math.random()*fx.w, y: anywhere ? Math.random()*fx.h : fx.h + 10, r: 0.7 + Math.random()*1.7,
+        vy: -(0.3 + Math.random()*0.8), vx: (Math.random()-0.5)*0.4, tw: Math.random()*6, hue: 12 + Math.random()*30 };
+    }
     return { x: Math.random()*fx.w, y: anywhere ? Math.random()*fx.h : fx.h + 10, r: 0.6 + Math.random()*1.8,
       vy: -(0.1 + Math.random()*0.4), vx: (Math.random()-0.5)*0.15, tw: Math.random()*Math.PI*2 };
   }
   function fxConfigure(){
     fxInitCanvases();
     if(!fx.ambCtx) return;
-    const n = (currentStyle() === "movie" && !prefersReducedMotion()) ? Math.round(Math.min(70, Math.max(30, fx.w*fx.h/9000))) : 0;
+    const n = (currentStyle() !== "comic" && !prefersReducedMotion()) ? Math.round(Math.min(70, Math.max(30, fx.w*fx.h/9000))) : 0;
     fx.motes = Array.from({ length: n }, ()=> newMote(true));
     fx.ambCtx.clearRect(0, 0, fx.w, fx.h);
     fxStart();
@@ -4731,7 +4802,21 @@
     if(a){
       a.clearRect(0, 0, fx.w, fx.h);
       const ms = fx.motes;
-      for(const m of ms){ m.x += m.vx*dt; m.y += m.vy*dt; m.tw += 0.05*dt; if(m.y < -10) Object.assign(m, newMote(false)); }
+      const doom = currentStyle() === "doom";
+      for(const m of ms){
+        m.x += m.vx*dt + (doom ? Math.sin(m.tw)*0.25*dt : 0); m.y += m.vy*dt; m.tw += 0.05*dt;
+        if(m.y < -10 || m.y > fx.h + 12) Object.assign(m, newMote(false));
+      }
+      if(doom){
+        // Rising embers (flickering, glowing) and slowly falling ash.
+        for(const m of ms){
+          if(m.kind === "ash"){ a.shadowBlur = 0; a.fillStyle = `rgba(215,200,195,${0.22 + 0.12*Math.sin(m.tw)})`; }
+          else { a.shadowColor = `hsla(${m.hue},100%,55%,0.9)`; a.shadowBlur = 8; a.fillStyle = `hsla(${m.hue},100%,${58 + 10*Math.sin(m.tw*2)}%,${0.55 + 0.35*Math.sin(m.tw*3)})`; }
+          a.beginPath(); a.arc(m.x, m.y, m.r, 0, Math.PI*2); a.fill();
+        }
+        a.shadowBlur = 0;
+      }
+      else {
       a.lineWidth = 0.6;
       for(let i=0;i<ms.length;i++){
         for(let j=i+1;j<ms.length;j++){
@@ -4742,6 +4827,7 @@
       a.shadowColor = `rgba(${rgb},0.9)`; a.shadowBlur = 6;
       for(const m of ms){ a.fillStyle = `rgba(${rgb},${0.35 + 0.35*Math.sin(m.tw)})`; a.beginPath(); a.arc(m.x, m.y, m.r, 0, Math.PI*2); a.fill(); }
       a.shadowBlur = 0;
+      }
     }
     const b = fx.topCtx;
     if(b){
@@ -4767,7 +4853,7 @@
     if(prefersReducedMotion() || !fx.topCtx) return;
     const rgb = fx.rgb;
     const comic = currentStyle() === "comic";
-    const palette = comic ? [`rgb(${rgb})`, "#ffe14d", "#ffffff", "#ff4f5e", "#3d8bff"] : [`rgb(${rgb})`, `rgba(${rgb},0.75)`, "#ffffff"];
+    const palette = comic ? [`rgb(${rgb})`, "#ffe14d", "#ffffff", "#ff4f5e", "#3d8bff"] : currentStyle() === "doom" ? ["#ffb347", "#ff5a1f", "#ffd98a", `rgb(${rgb})`] : [`rgb(${rgb})`, `rgba(${rgb},0.75)`, "#ffffff"];
     for(let i=0;i<count;i++){
       const ang = Math.random()*Math.PI*2, sp = (0.5 + Math.random())*power, max = 40 + Math.random()*35;
       fx.sparks.push({ x, y, vx: Math.cos(ang)*sp, vy: Math.sin(ang)*sp - power*0.3, g: comic ? 0.14 : 0.05,
@@ -5697,10 +5783,19 @@
     next:     { name: "Up next",  icon: "🎯", desc: "Training days still open this week", sizes: ["m"], nav: "lifts" },
     level:    { name: "Hero level", icon: ravenSVG(), desc: "Your level and progress to the next one", sizes: ["s","m"], nav: null },
     engine:   { name: "Target engine", icon: "⚙", desc: "Maintenance, today's target and how sure it is", sizes: ["s","m"], nav: null },
-    rest:     { name: "Rest timer", icon: "⏱", desc: "Live rest countdown between sets", sizes: ["s"], nav: "lifts" }
+    rest:     { name: "Rest timer", icon: "⏱", desc: "Live rest countdown between sets", sizes: ["s"], nav: "lifts" },
+    countdown:{ name: "Countdown", icon: "☄", desc: "Days left to a date you choose (set it in Settings)", sizes: ["s","m"], nav: null }
   };
   const DEFAULT_WIDGETS = [ { id: "calories", size: "s" }, { id: "protein", size: "s" }, { id: "weight", size: "m" }, { id: "training", size: "s" }, { id: "streak", size: "s" } ];
   const DEFAULT_IDLE = ["calories", "macros"];
+  function countdownInfo(){
+    const label = (state.settings.countdownLabel || "Doomsday").trim() || "Doomsday";
+    const date = state.settings.countdownDate || "2026-12-18";
+    const target = new Date(date + "T00:00:00");
+    if(isNaN(target)) return null;
+    const days = Math.ceil((target - new Date()) / 864e5);
+    return { label, days, dateText: target.toLocaleDateString(undefined, { month: "short", day: "numeric" }) };
+  }
   function wEsc(t){ return String(t).replace(/[&<>"']/g, c=> ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c])); }
   function userWidgets(){
     const list = Array.isArray(state.settings.widgets) ? state.settings.widgets : DEFAULT_WIDGETS;
@@ -5816,6 +5911,13 @@
         return `<div class="wg-big tabular">${aiR(m.kcal)}</div><div class="wg-sub">target · ${GOAL_LABEL[m.mode]}</div><div class="wg-sub">maint. ${aiR(m.maintenance)}</div>` +
           (big ? `<div class="wg-sub">${m.observed !== null ? `Learned · ${Math.round(m.confidence*100)}% sure` : "Estimating from formula"}</div>` : "");
       }
+      case "countdown": {
+        const cd = countdownInfo();
+        if(!cd) return `<div class="wg-big">–</div><div class="wg-sub">Set a date in Settings</div>`;
+        if(cd.days <= 0) return `<div class="wg-big">${cd.days === 0 ? "Today" : "Arrived"}</div><div class="wg-sub">${wEsc(cd.label)}</div>`;
+        return `<div class="wg-big huge tabular">${cd.days}</div><div class="wg-sub">day${cd.days === 1 ? "" : "s"} to ${wEsc(cd.label)}</div>` +
+          (big ? `<div class="wg-sub">${cd.dateText} · ${Math.floor(cd.days/7)} wk ${cd.days % 7} d of training left</div>` : "");
+      }
       case "rest": {
         const t = activeRestTimer();
         if(!t) return `<div class="wg-big">Ready</div><div class="wg-sub">Starts when you log a set</div>`;
@@ -5916,8 +6018,18 @@
       });
     });
     setInterval(()=>{ if(!document.hidden && loadRestTimer()) refreshLiveWidgets(); }, 1000);
+    const cdSave = ()=>{
+      state.settings.countdownLabel = document.getElementById("setCountdownLabel").value.trim() || "Doomsday";
+      state.settings.countdownDate = document.getElementById("setCountdownDate").value || "2026-12-18";
+      saveState(); renderWidgets();
+      document.getElementById("sbSlotA")._html = null; document.getElementById("sbSlotB")._html = null; renderStandby();
+    };
+    document.getElementById("setCountdownLabel").addEventListener("change", cdSave);
+    document.getElementById("setCountdownDate").addEventListener("change", cdSave);
   }
   function renderIdleSettings(){
+    document.getElementById("setCountdownLabel").value = state.settings.countdownLabel || "Doomsday";
+    document.getElementById("setCountdownDate").value = state.settings.countdownDate || "2026-12-18";
     const v = idleWidgets();
     document.getElementById("idleSlotA").value = v[0];
     document.getElementById("idleSlotB").value = v[1];
@@ -6052,6 +6164,12 @@
     document.getElementById("welcomeLevel").textContent = `LV ${heroLevel()}`;
     document.getElementById("welcomeClass").textContent = HERO_CLASS_BY_MODE[goalMode()] || HERO_CLASS_BY_MODE.bulk;
     document.getElementById("bootLastLine").textContent = `${aiName()} ONLINE`;
+    if(currentStyle() === "doom"){
+      const cd = countdownInfo();
+      document.getElementById("bootL1").innerHTML = "THREAT LEVEL <span>RISING</span>";
+      document.getElementById("bootL2").innerHTML = "DEFENSES <span>ARMED</span>";
+      document.getElementById("bootL3").innerHTML = cd && cd.days > 0 ? `COUNTDOWN <span>${cd.days} DAY${cd.days === 1 ? "" : "S"}</span>` : "COUNTDOWN <span>NOW</span>";
+    }
     let dismissed = false;
     function dismiss(){
       if(dismissed) return;

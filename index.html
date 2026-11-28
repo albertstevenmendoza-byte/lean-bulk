@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Superhero Training Center</title>
 <meta name="apple-mobile-web-app-title" content="Training Center">
 <meta name="application-name" content="Training Center">
@@ -47,6 +47,10 @@
      height of the screen. Nothing is pinned with position:fixed, so iOS can't
      strand the nav mid-screen after a fold, rotation or keyboard close. */
   html{ height:100%; }
+  /* No zoom: kill double-tap zoom and text auto-inflation on rotate. */
+  html, body{ touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  /* iPhone auto-zooms into any text box under 16px; keep every box at 16px+. */
+  input, select, textarea{ font-size: 16px; }
   body{
     background-color: var(--bg);
     background-image:
@@ -309,7 +313,7 @@
   .quick-add-grid input[type="text"]{ grid-column: 1 / -1; }
   .field-input{
     width:100%; background: var(--surface-2); border:1px solid var(--border); color: var(--text);
-    border-radius: var(--radius-sm); padding: 12px 13px; font-size:14.5px;
+    border-radius: var(--radius-sm); padding: 12px 13px; font-size:16px;
   }
   .field-input::placeholder{ color: var(--muted); }
   select.field-input{ padding-right:40px; background-image: linear-gradient(45deg, transparent 50%, var(--text-dim) 50%), linear-gradient(135deg, var(--text-dim) 50%, transparent 50%);
@@ -550,20 +554,57 @@
   @media (orientation: landscape) and (max-height: 500px){
     .topbar, main, .bottom-nav{ display:none; }
     .standby-view{
-      display:flex; position:fixed; inset:0; background: var(--bg); z-index:500;
-      align-items:center; justify-content:center; gap:60px;
-      padding: 16px calc(env(safe-area-inset-right, 0px) + 20px) 16px calc(env(safe-area-inset-left, 0px) + 20px);
+      display:grid; grid-template-columns: 1.05fr 1fr 1.05fr; align-items:center; gap: clamp(14px, 4vw, 40px);
+      position:fixed; inset:0; z-index:500; background: transparent; /* grid + particles show through */
+      padding: 18px calc(env(safe-area-inset-right, 0px) + 28px) 18px calc(env(safe-area-inset-left, 0px) + 28px);
+      animation: sbDrift 240s steps(4) infinite; /* tiny periodic shift so a propped-up OLED screen doesn't burn in */
     }
-    .standby-col{ display:flex; flex-direction:column; align-items:center; text-align:center; }
-    .standby-cal-value{ font-family: var(--font-display); font-size: clamp(40px, 11vh, 72px); font-weight:800; line-height:1; }
-    .standby-cal-label{ font-family: var(--font-mono); font-size:13px; color: var(--text-dim); margin-top:6px; }
-    .standby-macros{ font-family: var(--font-mono); font-size:12.5px; color: var(--text-dim); margin-top:10px; }
-    .standby-timer-col{ border-left:1px solid var(--border); padding-left:60px; }
-    .standby-timer-label{ font-size:11px; color: var(--text-dim); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:8px; }
-    .standby-timer-value{
-      font-family: var(--font-display); font-size: clamp(40px, 11vh, 72px); font-weight:700; color: var(--accent-text); line-height:1;
-      filter: drop-shadow(0 0 10px rgba(var(--accent-rgb),0.5));
-    }
+    @keyframes sbDrift{ 0%{ transform:translate(0,0); } 25%{ transform:translate(3px,-2px); } 50%{ transform:translate(-2px,3px); } 75%{ transform:translate(-3px,-2px); } }
+    .sb-frame{ position:fixed; inset:10px; pointer-events:none;
+      background:
+        linear-gradient(var(--accent),var(--accent)) top left / 26px 2px no-repeat, linear-gradient(var(--accent),var(--accent)) top left / 2px 26px no-repeat,
+        linear-gradient(var(--accent),var(--accent)) top right / 26px 2px no-repeat, linear-gradient(var(--accent),var(--accent)) top right / 2px 26px no-repeat,
+        linear-gradient(var(--accent),var(--accent)) bottom left / 26px 2px no-repeat, linear-gradient(var(--accent),var(--accent)) bottom left / 2px 26px no-repeat,
+        linear-gradient(var(--accent),var(--accent)) bottom right / 26px 2px no-repeat, linear-gradient(var(--accent),var(--accent)) bottom right / 2px 26px no-repeat;
+      opacity:0.7; }
+    .sb-col{ min-width:0; display:flex; flex-direction:column; }
+    .sb-left{ align-items:flex-start; }
+    .sb-center{ align-items:center; }
+    .sb-kicker{ font-family: var(--font-display); font-weight:700; font-size:11px; letter-spacing:0.32em; text-transform:uppercase; color: var(--accent-text); }
+    .sb-clock{ font-family: var(--font-hud); font-weight:800; font-size: clamp(46px, 17vh, 86px); line-height:1; letter-spacing:0.02em; margin-top:6px;
+      text-shadow: 0 0 24px rgba(var(--accent-rgb),0.35); }
+    .sb-clock .sb-colon{ animation: statusPulse 2s steps(1) infinite; }
+    .sb-date{ font-family: var(--font-mono); font-size:12.5px; letter-spacing:0.14em; text-transform:uppercase; color: var(--text-dim); margin-top:8px; }
+    .sb-ai{ display:flex; align-items:center; gap:10px; margin-top:16px; padding:8px 12px; border:1px solid var(--border-strong); border-radius: var(--radius-md);
+      background: rgba(var(--accent-rgb),0.08); max-width:100%; }
+    .sb-ai-text{ font-family: var(--font-display); font-weight:600; font-size:14px; line-height:1.25; color: var(--text); }
+    .sb-gauge{ position:relative; width: min(30vw, 72vh); aspect-ratio:1; }
+    .sb-gauge svg{ width:100%; height:100%; transform: rotate(-90deg); overflow:visible; }
+    .sb-gauge-center{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+    .sb-gauge-kicker{ font-family: var(--font-display); font-weight:700; font-size:11px; letter-spacing:0.28em; text-transform:uppercase; color: var(--accent-text); margin-bottom:4px; }
+    .standby-cal-value{ font-family: var(--font-display); font-size: clamp(34px, 12vh, 60px); font-weight:700; line-height:0.95; }
+    .standby-cal-label{ font-family: var(--font-mono); font-size:12px; color: var(--text-dim); margin-top:4px; }
+    .sb-panel{ border:1px solid var(--border-strong); border-radius: var(--radius-lg); background: var(--surface); padding:14px 16px; position:relative; }
+    .sb-level{ display:flex; align-items:center; gap:10px; margin-bottom:12px; }
+    .sb-level .hud-card-badge{ font-size:11px; padding:7px 12px; }
+    .sb-level-class{ font-family: var(--font-mono); font-size:11px; letter-spacing:0.08em; text-transform:uppercase; color: var(--accent-text); }
+    .sb-macro{ display:grid; grid-template-columns: 62px 1fr auto; align-items:center; gap:10px; margin-top:8px; }
+    .sb-macro-label{ font-family: var(--font-display); font-weight:700; font-size:12.5px; letter-spacing:0.12em; text-transform:uppercase; color: var(--text-dim); }
+    .sb-macro-track{ height:7px; background: rgba(255,255,255,0.2); overflow:hidden; border-radius:1px; }
+    .sb-macro-fill{ height:100%; width:0%; transition: width 0.6s ease; }
+    .sb-macro-val{ font-family: var(--font-mono); font-size:12px; color: var(--text); }
+    .standby-timer-col{ align-items:center; display:flex; flex-direction:column; }
+    .standby-timer-col[hidden]{ display:none; }
+    .sb-timer{ position:relative; width: min(24vw, 58vh); aspect-ratio:1; }
+    .sb-timer svg{ width:100%; height:100%; transform: rotate(-90deg); }
+    .sb-timer-track{ fill:none; stroke: rgba(var(--accent-rgb),0.2); stroke-width:10; }
+    .sb-timer-fill{ fill:none; stroke: var(--accent); stroke-width:10; stroke-linecap:round; transition: stroke-dashoffset 1s linear; filter: drop-shadow(0 0 10px rgba(var(--accent-rgb),0.7)); }
+    .sb-timer-center{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+    .standby-timer-label{ font-family: var(--font-display); font-weight:700; font-size:11px; letter-spacing:0.28em; text-transform:uppercase; color: var(--accent-text); }
+    .standby-timer-value{ font-family: var(--font-hud); font-weight:800; font-size: clamp(30px, 10vh, 52px); line-height:1; margin-top:2px; }
+    .sb-timer.done .sb-timer-fill{ stroke: var(--good); }
+    .sb-timer.done{ animation: corePulse 1s ease-in-out infinite; }
+    #sbMacros[hidden]{ display:none; }
   }
 
   /* =====================================================================
@@ -923,6 +964,36 @@
   }
   @media (min-width: 1000px){
     main{ max-width:none; overflow:auto; padding-left: max(20px, calc((100% - 1360px) / 2)); padding-right: max(20px, calc((100% - 1360px) / 2)); }
+  }
+
+  /* Comic idle screen: a three-panel splash page */
+  @media (orientation: landscape) and (max-height: 500px){
+    html[data-style="comic"] .sb-frame{ background:none; inset:8px; border:4px solid var(--ink); box-shadow: inset 0 0 0 4px #fff, inset 0 0 0 7px var(--ink); opacity:1; }
+    html[data-style="comic"] .sb-kicker{ display:inline-block; font-family: var(--font-comic); font-weight:400; font-size:15px; letter-spacing:0.1em; color: var(--on-accent);
+      background: var(--accent); border:2px solid var(--ink); padding:1px 8px; transform: rotate(-2deg); }
+    html[data-style="comic"] .sb-clock{ font-family: var(--font-comic); font-weight:400; font-size: clamp(56px, 22vh, 110px); color:#fff; -webkit-text-stroke: 2.5px var(--ink); paint-order: stroke fill; text-shadow: 5px 5px 0 var(--ink); }
+    html[data-style="comic"] .sb-date{ font-family: var(--font-comic); font-size:17px; letter-spacing:0.08em; color: var(--ink); }
+    html[data-style="comic"] .sb-ai{ background:#fff; border:3px solid var(--ink); border-radius:16px; box-shadow: 3px 3px 0 var(--ink); }
+    html[data-style="comic"] .sb-ai-text{ font-family: var(--font); color: var(--ink); }
+    html[data-style="comic"] .sb-gauge::before{ content:""; position:absolute; inset:-26%; border-radius:50%; z-index:0;
+      background: repeating-conic-gradient(from 0deg, rgba(11,13,18,0.85) 0deg 1.6deg, transparent 1.6deg 11deg);
+      -webkit-mask: radial-gradient(circle, transparent 44%, #000 50%, transparent 71%); mask: radial-gradient(circle, transparent 44%, #000 50%, transparent 71%); animation: spin 30s linear infinite; }
+    html[data-style="comic"] .sb-gauge::after{ content:""; position:absolute; inset:11%; border-radius:50%; background: var(--surface); z-index:0; }
+    html[data-style="comic"] .sb-gauge svg{ position:relative; z-index:1; }
+    html[data-style="comic"] .sb-gauge-center{ z-index:2; }
+    html[data-style="comic"] .sb-gauge .ring-ticks, html[data-style="comic"] .sb-gauge .ring-scan{ display:none; }
+    html[data-style="comic"] .sb-gauge-kicker{ font-family: var(--font-comic); font-weight:400; font-size:14px; color: var(--on-accent); background: var(--accent); border:2px solid var(--ink); padding:0 6px; }
+    html[data-style="comic"] .standby-cal-value{ font-family: var(--font-comic); font-weight:400; color: var(--ink); text-shadow: 3px 3px 0 var(--accent); }
+    html[data-style="comic"] .sb-panel{ background:#fff; border:3px solid var(--ink); border-radius:4px; box-shadow: 5px 5px 0 var(--ink); transform: rotate(0.6deg); }
+    html[data-style="comic"] .sb-macro-label{ font-family: var(--font-comic); font-weight:400; font-size:16px; color: var(--ink); }
+    html[data-style="comic"] .sb-macro-track{ height:12px; background:#fff; border:2px solid var(--ink); }
+    html[data-style="comic"] .sb-macro-fill{ background-image: repeating-linear-gradient(45deg, rgba(11,13,18,0.22) 0 3px, transparent 3px 8px); }
+    html[data-style="comic"] .sb-macro-val{ color: var(--ink); font-weight:600; }
+    html[data-style="comic"] .sb-level-class{ background: var(--ink); color:#fff; font-family: var(--font-comic); font-size:14px; padding:1px 6px; }
+    html[data-style="comic"] .sb-timer-track{ stroke: var(--ink); stroke-width:16; }
+    html[data-style="comic"] .sb-timer-fill{ filter:none; }
+    html[data-style="comic"] .standby-timer-value{ font-family: var(--font-comic); font-weight:400; color: var(--ink); font-size: clamp(40px, 14vh, 70px); text-shadow: 3px 3px 0 var(--accent); }
+    html[data-style="comic"] .standby-timer-label{ font-family: var(--font-comic); font-weight:400; font-size:16px; color: var(--ink); }
   }
 </style>
 </head>
@@ -1294,14 +1365,41 @@
 </nav>
 
 <div class="standby-view" id="standbyView">
-  <div class="standby-col">
-    <div class="standby-cal-value tabular" id="standbyCalValue">0</div>
-    <div class="standby-cal-label">of <span id="standbyCalTarget" class="tabular">2,450</span> kcal</div>
-    <div class="standby-macros tabular" id="standbyMacros"></div>
+  <div class="sb-frame" aria-hidden="true"></div>
+  <div class="sb-col sb-left">
+    <div class="sb-kicker">Superhero Training Center</div>
+    <div class="sb-clock tabular" id="sbClock">0:00</div>
+    <div class="sb-date" id="sbDate"></div>
+    <div class="sb-ai"><span class="ai-orb small" aria-hidden="true"><span class="ai-orb-core"></span></span><span class="sb-ai-text" id="sbAiLine"></span></div>
   </div>
-  <div class="standby-col standby-timer-col" id="standbyTimerCol" hidden>
-    <div class="standby-timer-label">Rest</div>
-    <div class="standby-timer-value tabular" id="standbyTimerValue">0:00</div>
+  <div class="sb-col sb-center">
+    <div class="sb-gauge">
+      <svg viewBox="0 0 200 200" aria-hidden="true">
+        <circle class="ring-ticks" cx="100" cy="100" r="98"/>
+        <circle class="ring-scan" cx="100" cy="100" r="104"/>
+        <circle class="ring-track" cx="100" cy="100" r="88"/>
+        <circle class="ring-fill" id="sbCalFill" cx="100" cy="100" r="88"/>
+      </svg>
+      <div class="sb-gauge-center">
+        <div class="sb-gauge-kicker">Fuel</div>
+        <div class="standby-cal-value tabular" id="standbyCalValue">0</div>
+        <div class="standby-cal-label">of <span id="standbyCalTarget" class="tabular">2,450</span> kcal</div>
+      </div>
+    </div>
+  </div>
+  <div class="sb-col sb-right">
+    <div class="sb-panel" id="sbMacros">
+      <div class="sb-level"><span class="hud-card-badge" id="sbLevel">LV 1</span><span class="sb-level-class" id="sbClass"></span></div>
+      <div class="sb-macro"><span class="sb-macro-label">Protein</span><div class="sb-macro-track"><div class="sb-macro-fill" id="sbProtFill" style="background:var(--protein)"></div></div><span class="sb-macro-val tabular" id="sbProtVal"></span></div>
+      <div class="sb-macro"><span class="sb-macro-label">Carbs</span><div class="sb-macro-track"><div class="sb-macro-fill" id="sbCarbFill" style="background:var(--carb)"></div></div><span class="sb-macro-val tabular" id="sbCarbVal"></span></div>
+      <div class="sb-macro"><span class="sb-macro-label">Fat</span><div class="sb-macro-track"><div class="sb-macro-fill" id="sbFatFill" style="background:var(--fat)"></div></div><span class="sb-macro-val tabular" id="sbFatVal"></span></div>
+    </div>
+    <div class="standby-timer-col" id="standbyTimerCol" hidden>
+      <div class="sb-timer" id="sbTimer">
+        <svg viewBox="0 0 200 200" aria-hidden="true"><circle class="sb-timer-track" cx="100" cy="100" r="88"/><circle class="sb-timer-fill" id="sbTimerFill" cx="100" cy="100" r="88"/></svg>
+        <div class="sb-timer-center"><div class="standby-timer-label" id="sbTimerLabel">Rest</div><div class="standby-timer-value tabular" id="standbyTimerValue">0:00</div></div>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -1398,10 +1496,28 @@
         <button class="btn-secondary" id="aiVoiceBtn" style="flex:1;">On</button>
         <button class="btn-secondary" id="aiVoiceTestBtn" style="flex:1;">Test voice</button>
       </div>
-      <p class="settings-hint">Spoken replies use your phone's built-in voices, and everything runs on your device. On iPhone the ring/silent switch mutes web voices, so flip it to ring.</p>
+      <p class="settings-hint">With the free phone voice, iPhone's ring/silent switch mutes speech, so flip it to ring.</p>
     </div>
     <div class="settings-field">
-      <label>Voice</label>
+      <label>Voice engine</label>
+      <div class="seg-toggle" id="ttsEngineToggle">
+        <button class="seg-btn" data-engine="device" type="button">Phone (free)</button>
+        <button class="seg-btn" data-engine="openai" type="button">OpenAI</button>
+        <button class="seg-btn" data-engine="elevenlabs" type="button">ElevenLabs</button>
+      </div>
+      <p class="settings-hint" id="ttsEngineHint"></p>
+    </div>
+    <div class="settings-field" id="ttsKeyField" hidden>
+      <label id="ttsKeyLabel">API key</label>
+      <input type="password" id="ttsKeyInput" class="field-input" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <p class="settings-hint">Stored only on this device. It's never included in backups.</p>
+    </div>
+    <div class="settings-field" id="ttsCloudVoiceField" hidden>
+      <label>Neural voice</label>
+      <select id="ttsCloudVoice" class="field-input"></select>
+    </div>
+    <div class="settings-field" id="deviceVoiceField">
+      <label>Phone voice</label>
       <select id="aiVoiceSelect" class="field-input"></select>
       <p class="settings-hint" id="aiVoiceHint"></p>
     </div>
@@ -1736,7 +1852,7 @@
   // ---------- State ----------
   function blankState(){
     return {
-      settings: { calorieTarget: 2450, proteinTarget: 180, carbTarget: 250, fatTarget: 70, soundEnabled: true, heightIn: 66, age: 33, sex: "male", surplus: 300, autoTarget: false, cutMode: false, cutStartDate: null, cutStartWeightLbs: null, cutWeeks: 3, cutDeficitPct: 0.20, goalMode: "bulk", bodyFatPct: null, neckIn: null, waistIn: null, hipIn: null, heroTheme: "standard", accentColor: null, uiStyle: "movie", assistantName: "ORION", assistantVoice: true, assistantVoiceURI: "", assistantAddress: "sir" },
+      settings: { calorieTarget: 2450, proteinTarget: 180, carbTarget: 250, fatTarget: 70, soundEnabled: true, heightIn: 66, age: 33, sex: "male", surplus: 300, autoTarget: false, cutMode: false, cutStartDate: null, cutStartWeightLbs: null, cutWeeks: 3, cutDeficitPct: 0.20, goalMode: "bulk", bodyFatPct: null, neckIn: null, waistIn: null, hipIn: null, heroTheme: "standard", accentColor: null, uiStyle: "movie", assistantName: "ORION", assistantVoice: true, assistantVoiceURI: "", assistantAddress: "sir", ttsEngine: "device", ttsOpenAIVoice: "cedar", ttsElevenVoice: "JBFqnCBsd6RMkjVDRZzb" },
       weight: [],      // {date, lbs}
       meals: [],       // {id, date, name, kcal, protein, carbs, fat}
       favorites: [],   // {id, name, kcal, protein, carbs, fat}
@@ -2267,22 +2383,59 @@
   // the phone is landscape and propped up) current. Called from both the
   // dashboard render and the rest-timer tick so it's live whichever one
   // last touched the data, without a dedicated always-on interval.
+  function standbyVisible(){
+    const el = document.getElementById("standbyView");
+    try{ return !!el && getComputedStyle(el).display !== "none"; }catch(e){ return false; }
+  }
+  function renderStandbyClock(){
+    const now = new Date();
+    let h = now.getHours();
+    const m = String(now.getMinutes()).padStart(2, "0");
+    const ampm = h >= 12 ? "PM" : "AM";
+    h = h % 12 || 12;
+    document.getElementById("sbClock").innerHTML = `${h}<span class="sb-colon">:</span>${m}`;
+    document.getElementById("sbDate").textContent = `${now.toLocaleDateString(undefined, { weekday:"short", month:"short", day:"numeric" })} · ${ampm}`;
+  }
   function renderStandby(){
     const totals = dailyTotals(todaysMeals());
+    const target = effectiveTarget();
+    const mt = effectiveMacroTargets();
     document.getElementById("standbyCalValue").textContent = Math.round(totals.kcal).toLocaleString();
-    document.getElementById("standbyCalTarget").textContent = effectiveTarget().toLocaleString();
-    document.getElementById("standbyMacros").textContent = `${Math.round(totals.protein)}P · ${Math.round(totals.carbs)}C · ${Math.round(totals.fat)}F`;
+    document.getElementById("standbyCalTarget").textContent = target.toLocaleString();
+    const fill = document.getElementById("sbCalFill");
+    fill.style.strokeDasharray = String(RING_CIRC);
+    fill.style.strokeDashoffset = String(RING_CIRC * (1 - Math.min(1, totals.kcal / target)));
+    [["Prot", totals.protein, mt.protein], ["Carb", totals.carbs, mt.carbs], ["Fat", totals.fat, mt.fat]].forEach(([k, v, t])=>{
+      document.getElementById(`sb${k}Fill`).style.width = (t > 0 ? Math.min(100, v/t*100) : 0) + "%";
+      document.getElementById(`sb${k}Val`).textContent = `${Math.round(v)}/${t}g`;
+    });
+    document.getElementById("sbLevel").textContent = `LV ${heroLevel()}`;
+    document.getElementById("sbClass").textContent = HERO_CLASS_BY_MODE[goalMode()] || "";
+    renderStandbyClock();
 
     const t = loadRestTimer();
     const timerCol = document.getElementById("standbyTimerCol");
+    const macros = document.getElementById("sbMacros");
     if(t){
-      timerCol.hidden = false;
-      const remaining = t.duration - (Date.now()-t.startedAt)/1000;
-      document.getElementById("standbyTimerValue").textContent = fmtTime(Math.max(0, remaining));
+      timerCol.hidden = false; macros.hidden = true;
+      const remaining = Math.max(0, t.duration - (Date.now()-t.startedAt)/1000);
+      document.getElementById("standbyTimerValue").textContent = fmtTime(remaining);
+      const tf = document.getElementById("sbTimerFill");
+      tf.style.strokeDasharray = String(RING_CIRC);
+      tf.style.strokeDashoffset = String(RING_CIRC * (1 - (t.duration > 0 ? remaining / t.duration : 0)));
+      document.getElementById("sbTimer").classList.toggle("done", remaining <= 0);
+      document.getElementById("sbTimerLabel").textContent = remaining <= 0 ? "Go" : "Rest";
+      document.getElementById("sbAiLine").textContent = remaining <= 0 ? `${aiName()}: rest's over, ${aiAddr()}. Next set.` : `${aiName()}: recovering. Next set in ${fmtTime(remaining)}.`;
     } else {
-      timerCol.hidden = true;
+      timerCol.hidden = true; macros.hidden = false;
+      const rem = target - totals.kcal, pRem = mt.protein - totals.protein;
+      document.getElementById("sbAiLine").textContent = rem < 0 ? `${aiName()}: you're ${Math.round(-rem).toLocaleString()} kcal over today.`
+        : pRem > 0.5 ? `${aiName()}: ${Math.round(rem).toLocaleString()} kcal and ${Math.round(pRem)} g protein to go.`
+        : `${aiName()}: protein secured. ${Math.round(rem).toLocaleString()} kcal left.`;
     }
   }
+  // Keeps the clock and timer ticking only while the idle screen is showing.
+  setInterval(()=>{ if(!document.hidden && standbyVisible()){ renderStandbyClock(); if(loadRestTimer()) renderStandby(); } }, 1000);
 
   // ---------- Weight ----------
   function sortedWeight(){ return state.weight.slice().sort((a,b)=> a.date.localeCompare(b.date)); }
@@ -3818,6 +3971,7 @@
     document.getElementById("setAssistantName").value = state.settings.assistantName || "ORION";
     document.getElementById("aiVoiceBtn").textContent = state.settings.assistantVoice ? "On" : "Off";
     renderVoicePicker();
+    renderTtsSettings();
     document.querySelectorAll("#aiAddressToggle .seg-btn").forEach(b=> b.classList.toggle("active", b.dataset.address === (state.settings.assistantAddress === "name" ? "name" : "sir")));
     document.getElementById("setHeightIn").value = state.settings.heightIn;
     document.getElementById("setAge").value = state.settings.age;
@@ -4834,7 +4988,13 @@
     aiVoiceWarned = true;
     if(!document.getElementById("aiModal").hidden) aiAddMsg("bot", msg); else showToast(msg);
   }
+  // Routes speech to the chosen engine: neural cloud voice, or the phone's own.
   function aiSpeak(text, isTest){
+    if(!state.settings.assistantVoice && !isTest) return;
+    if(ttsEngine() !== "device" && aiAudio) return aiSpeakCloud(text, isTest);
+    return aiSpeakDevice(text, isTest);
+  }
+  function aiSpeakDevice(text, isTest){
     if(!state.settings.assistantVoice && !isTest) return;
     const synth = window.speechSynthesis;
     if(!synth || !window.SpeechSynthesisUtterance){ aiVoiceProblem("This browser has no speech engine, so I can only reply in text.", isTest); return; }
@@ -4846,7 +5006,7 @@
       sentences.forEach((sent, i)=>{
         const u = new SpeechSynthesisUtterance(sent);
         if(v){ u.voice = v; u.lang = v.lang; } else u.lang = "en-GB";
-        u.rate = 0.98; u.pitch = 0.96; u.volume = 1;
+        u.rate = 1.0; u.pitch = 1.0; u.volume = 1; // any pitch shift makes iOS voices sound more synthetic
         u.onstart = ()=>{ started = true; setOrbState("speaking"); };
         if(i === sentences.length - 1) u.onend = ()=> setOrbState("");
         u.onerror = e=>{
@@ -4877,6 +5037,143 @@
     };
     if(synth.speaking || synth.pending){ try{ synth.cancel(); }catch(e){} setTimeout(go, 150); }
     else go();
+  }
+  // ---------- Neural cloud voice (optional; your own API key) ----------
+  // Phone voices available to web pages are limited and often robotic. A
+  // neural voice service sounds human. The key lives only in this browser's
+  // storage (never in exported backups) and only the reply text is sent.
+  const TTS_KEY_STORE = { openai: "trainingCenter.key.openai", elevenlabs: "trainingCenter.key.elevenlabs" };
+  const OPENAI_VOICES = [["cedar","Cedar (male, recommended)"],["onyx","Onyx (deep male)"],["ash","Ash (male)"],["echo","Echo (male)"],["verse","Verse (male)"],["fable","Fable"],["ballad","Ballad"],["marin","Marin (female, recommended)"],["sage","Sage (female)"],["coral","Coral (female)"]];
+  const ELEVEN_VOICES = [["JBFqnCBsd6RMkjVDRZzb","George (British, warm)"],["onwK4e9ZLuTAKqWW03F9","Daniel (British, authoritative)"],["N2lVS1w4EtoT3dr4eOWO","Callum (transatlantic, intense)"],["nPczCjzI2devNBz1zQrb","Brian (American, deep)"]];
+  // Delivery direction for OpenAI's voice model: an original butler-style persona.
+  const AI_VOICE_DIRECTION = "Voice: a composed, refined British male AI assistant with a received-pronunciation English accent. Tone: calm, warm and quietly confident, polite and understated like an impeccable butler, with a subtle dry wit. Pace: measured and unhurried, crisp diction, natural pauses between sentences. Delivery: human and conversational, never robotic or monotone.";
+  function ttsEngine(){ const e = state.settings.ttsEngine; return e === "openai" || e === "elevenlabs" ? e : "device"; }
+  function getTtsKey(engine){ try{ return (localStorage.getItem(TTS_KEY_STORE[engine]) || "").trim(); }catch(e){ return ""; } }
+  function setTtsKey(engine, val){ try{ if(val) localStorage.setItem(TTS_KEY_STORE[engine], val.trim()); else localStorage.removeItem(TTS_KEY_STORE[engine]); }catch(e){} }
+  const aiAudio = (typeof Audio !== "undefined") ? new Audio() : null;
+  if(aiAudio){ aiAudio.preload = "auto"; try{ aiAudio.setAttribute("playsinline", ""); }catch(e){} }
+  let aiAudioUnlocked = false, aiSilentUrl = null;
+  function silentWavUrl(){
+    if(aiSilentUrl) return aiSilentUrl;
+    const n = 800, buf = new ArrayBuffer(44 + n*2), dv = new DataView(buf);
+    const str = (o, s)=>{ for(let i=0;i<s.length;i++) dv.setUint8(o+i, s.charCodeAt(i)); };
+    str(0,"RIFF"); dv.setUint32(4, 36 + n*2, true); str(8,"WAVE"); str(12,"fmt ");
+    dv.setUint32(16,16,true); dv.setUint16(20,1,true); dv.setUint16(22,1,true); dv.setUint32(24,8000,true); dv.setUint32(28,16000,true); dv.setUint16(32,2,true); dv.setUint16(34,16,true);
+    str(36,"data"); dv.setUint32(40, n*2, true);
+    try{ aiSilentUrl = URL.createObjectURL(new Blob([buf], { type: "audio/wav" })); }catch(e){ aiSilentUrl = ""; }
+    return aiSilentUrl;
+  }
+  // iPhone only lets an audio element play on its own after it has played once from a tap.
+  function aiUnlockAudio(){
+    if(aiAudioUnlocked || !aiAudio) return;
+    const url = silentWavUrl();
+    if(!url) return;
+    aiAudioUnlocked = true;
+    try{ aiAudio.src = url; const p = aiAudio.play(); if(p && p.catch) p.catch(()=>{ aiAudioUnlocked = false; }); }catch(e){ aiAudioUnlocked = false; }
+  }
+  const ttsCache = new Map();
+  async function cloudTTS(text){
+    const eng = ttsEngine();
+    const key = getTtsKey(eng);
+    if(!key){ const e = new Error("nokey"); throw e; }
+    const voice = eng === "openai" ? (state.settings.ttsOpenAIVoice || "cedar") : (state.settings.ttsElevenVoice || ELEVEN_VOICES[0][0]);
+    const cacheKey = `${eng}|${voice}|${text}`;
+    if(ttsCache.has(cacheKey)) return ttsCache.get(cacheKey);
+    let res;
+    if(eng === "openai"){
+      res = await fetch("https://api.openai.com/v1/audio/speech", {
+        method: "POST",
+        headers: { "Authorization": `Bearer ${key}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ model: "gpt-4o-mini-tts", voice, input: text, instructions: AI_VOICE_DIRECTION, response_format: "mp3" })
+      });
+    } else {
+      res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voice)}?output_format=mp3_44100_128`, {
+        method: "POST",
+        headers: { "xi-api-key": key, "Content-Type": "application/json", "Accept": "audio/mpeg" },
+        body: JSON.stringify({ text, model_id: "eleven_turbo_v2_5", voice_settings: { stability: 0.5, similarity_boost: 0.8, style: 0.15, use_speaker_boost: true } })
+      });
+    }
+    if(!res.ok){ const e = new Error("http"); e.status = res.status; throw e; }
+    const url = URL.createObjectURL(await res.blob());
+    ttsCache.set(cacheKey, url);
+    if(ttsCache.size > 40){ const k = ttsCache.keys().next().value; try{ URL.revokeObjectURL(ttsCache.get(k)); }catch(e){} ttsCache.delete(k); }
+    return url;
+  }
+  let aiCloudSeq = 0;
+  function aiStopAllSpeech(){
+    aiCloudSeq++;
+    if(aiAudio) try{ aiAudio.pause(); }catch(e){}
+    if(window.speechSynthesis) try{ if(window.speechSynthesis.speaking || window.speechSynthesis.pending) window.speechSynthesis.cancel(); }catch(e){}
+    setOrbState("");
+  }
+  function aiSpeakCloud(text, isTest){
+    const seq = ++aiCloudSeq;
+    if(aiAudio) try{ aiAudio.pause(); }catch(e){}
+    if(window.speechSynthesis) try{ if(window.speechSynthesis.speaking || window.speechSynthesis.pending) window.speechSynthesis.cancel(); }catch(e){}
+    setOrbState("thinking");
+    const service = ttsEngine() === "openai" ? "OpenAI" : "ElevenLabs";
+    cloudTTS(aiSpokenText(text)).then(url=>{
+      if(seq !== aiCloudSeq) return;
+      aiAudio.onplaying = ()=>{ if(seq === aiCloudSeq) setOrbState("speaking"); };
+      aiAudio.onended = ()=>{ if(seq === aiCloudSeq) setOrbState(""); };
+      aiAudio.src = url;
+      const p = aiAudio.play();
+      return p && p.then ? p : undefined;
+    }).catch(err=>{
+      if(seq !== aiCloudSeq) return;
+      setOrbState("");
+      const st = err && err.status;
+      const msg = err && err.message === "nokey" ? `Add your ${service} API key in Settings to use the neural voice. Using the phone's voice for now.`
+        : st === 401 ? `${service} rejected the API key. Check it in Settings. Using the phone's voice for now.`
+        : st === 402 || st === 429 ? `${service} says the account is out of credit or over its limit. Using the phone's voice for now.`
+        : err && err.name === "NotAllowedError" ? "Your iPhone blocked playback. Tap “Test voice” in Settings once to allow it."
+        : `I couldn't reach ${service}${st ? ` (error ${st})` : ""}. Using the phone's voice for now.`;
+      aiVoiceProblem(msg, isTest);
+      if(!(err && err.name === "NotAllowedError")) aiSpeakDevice(text, isTest);
+    });
+  }
+  function renderTtsSettings(){
+    const eng = ttsEngine();
+    document.querySelectorAll("#ttsEngineToggle .seg-btn").forEach(b=> b.classList.toggle("active", b.dataset.engine === eng));
+    document.getElementById("deviceVoiceField").hidden = eng !== "device";
+    document.getElementById("ttsKeyField").hidden = eng === "device";
+    document.getElementById("ttsCloudVoiceField").hidden = eng === "device";
+    const hint = document.getElementById("ttsEngineHint");
+    if(eng === "device"){
+      hint.textContent = "Free and fully on your phone, but web pages only get the phone's basic voices, which can sound robotic.";
+      return;
+    }
+    const isOpenAI = eng === "openai";
+    hint.textContent = isOpenAI
+      ? "Human-sounding neural voice, directed to speak as a refined British butler. Needs an OpenAI API key (platform.openai.com › API keys). It's billed per use, a small fraction of a cent per reply. Only the reply text is sent to OpenAI."
+      : "Very human neural voices; George and Daniel are British. Needs an ElevenLabs API key (elevenlabs.io › Developers › API Keys). It has a free monthly allowance. Only the reply text is sent to ElevenLabs.";
+    document.getElementById("ttsKeyLabel").textContent = isOpenAI ? "OpenAI API key" : "ElevenLabs API key";
+    const keyInput = document.getElementById("ttsKeyInput");
+    keyInput.value = getTtsKey(eng);
+    keyInput.placeholder = isOpenAI ? "sk-…" : "Paste your key";
+    const sel = document.getElementById("ttsCloudVoice");
+    sel.innerHTML = "";
+    (isOpenAI ? OPENAI_VOICES : ELEVEN_VOICES).forEach(([id, label])=>{ const o = document.createElement("option"); o.value = id; o.textContent = label; sel.appendChild(o); });
+    sel.value = isOpenAI ? (state.settings.ttsOpenAIVoice || "cedar") : (state.settings.ttsElevenVoice || ELEVEN_VOICES[0][0]);
+  }
+  function initTtsSettings(){
+    document.querySelectorAll("#ttsEngineToggle .seg-btn").forEach(btn=>{
+      btn.addEventListener("click", ()=>{
+        state.settings.ttsEngine = btn.dataset.engine;
+        saveState();
+        renderTtsSettings();
+      });
+    });
+    document.getElementById("ttsKeyInput").addEventListener("change", e=>{
+      setTtsKey(ttsEngine(), e.target.value);
+      showToast(e.target.value.trim() ? "Key saved on this device" : "Key removed");
+    });
+    document.getElementById("ttsCloudVoice").addEventListener("change", e=>{
+      if(ttsEngine() === "openai") state.settings.ttsOpenAIVoice = e.target.value; else state.settings.ttsElevenVoice = e.target.value;
+      saveState();
+      aiUnlockSpeech(); aiUnlockAudio();
+      aiSpeak(`${aiGreeting()}, ${aiAddr()}. How does this voice sound?`, true);
+    });
   }
   function aiTypeInto(el, text, onTick){
     clearTimeout(el._typeTimer);
@@ -4974,14 +5271,14 @@
     });
     document.getElementById("aiStrip").addEventListener("click", aiOpen);
     document.getElementById("aiTopBtn").addEventListener("click", aiOpen);
-    document.getElementById("aiClose").addEventListener("click", ()=>{ document.getElementById("aiModal").hidden = true; if(window.speechSynthesis) try{ window.speechSynthesis.cancel(); }catch(e){} });
+    document.getElementById("aiClose").addEventListener("click", ()=>{ document.getElementById("aiModal").hidden = true; aiStopAllSpeech(); });
     document.getElementById("aiModal").addEventListener("click", e=>{ if(e.target.id === "aiModal") document.getElementById("aiModal").hidden = true; });
     document.getElementById("aiSendBtn").addEventListener("click", aiSubmit);
     document.getElementById("aiInput").addEventListener("keydown", e=>{ if(e.key === "Enter"){ e.preventDefault(); aiSubmit(); } });
-    document.addEventListener("touchend", aiUnlockSpeech, { passive: true });
-    document.addEventListener("click", aiUnlockSpeech);
+    document.addEventListener("touchend", ()=>{ aiUnlockSpeech(); aiUnlockAudio(); }, { passive: true });
+    document.addEventListener("click", ()=>{ aiUnlockSpeech(); aiUnlockAudio(); });
     document.getElementById("aiVoiceTestBtn").addEventListener("click", ()=>{
-      aiUnlockSpeech();
+      aiUnlockSpeech(); aiUnlockAudio();
       if(!state.settings.assistantVoice){ showToast("Turn the assistant voice on first"); return; }
       aiSpeak(`${aiGreeting()}, ${aiAddr()}. ${aiName()} online and at your service.`, true);
       showToast("Speaking… check your volume");
@@ -5027,6 +5324,21 @@
     aiTypeInto(textEl, line);
   }
 
+  // ---------- No zoom ----------
+  // iOS Safari ignores user-scalable=no, so block pinch gestures directly and
+  // snap back to 1x if anything still leaves the page zoomed.
+  ["gesturestart", "gesturechange", "gestureend"].forEach(ev=> document.addEventListener(ev, e=> e.preventDefault(), { passive: false }));
+  document.addEventListener("touchmove", e=>{ if(e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
+  function resetZoom(){
+    if(!window.visualViewport || window.visualViewport.scale <= 1.01) return;
+    const meta = document.querySelector('meta[name="viewport"]');
+    if(!meta) return;
+    const c = meta.getAttribute("content");
+    meta.setAttribute("content", c + ", width=device-width");
+    setTimeout(()=> meta.setAttribute("content", c), 50);
+  }
+  if(window.visualViewport) window.visualViewport.addEventListener("resize", ()=> setTimeout(resetZoom, 300));
+
   // ---------- App-shell height ----------
   // Size the shell from the live window height (and re-check after folds and
   // rotations, which iOS sometimes reports late). After the keyboard closes,
@@ -5041,6 +5353,7 @@
       const a = document.activeElement;
       if(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
       if(window.scrollY || window.pageYOffset){ try{ window.scrollTo(0, 0); }catch(e){} }
+      resetZoom();
       syncAppHeight();
     }, 120);
   });
@@ -5052,6 +5365,7 @@
   buildSwatches();
   applyLook();
   initAssistant();
+  initTtsSettings();
   document.getElementById("todayDateLabel").textContent = new Date().toLocaleDateString(undefined, { weekday:"short", month:"short", day:"numeric" });
   if(loadRestTimer()) ensureTimerPolling();
   if(isFoldOpen()) renderAllViews(); else renderDashboard();

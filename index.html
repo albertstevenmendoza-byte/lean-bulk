@@ -20,8 +20,8 @@
     --text: #f0ece8;
     --text-dim: #9b98ab;
     --muted: #6d6a82;
-    --accent: #a8323f;
-    --accent-dim: #7e2530;
+    --accent: #39ff6a;
+    --accent-dim: #1f9c4c;
     --protein: #e8b4b8;
     --carb: #e8a855;
     --fat: #9d7fc4;
@@ -78,7 +78,7 @@
   .ring-fill{
     fill:none; stroke: var(--accent); stroke-width:12; stroke-linecap:round;
     transition: stroke-dashoffset 0.6s cubic-bezier(.22,1,.36,1);
-    filter: drop-shadow(0 0 10px rgba(168,50,63,0.55));
+    filter: drop-shadow(0 0 10px rgba(57,255,106,0.55));
   }
   .ring-center{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
   .ring-value{ font-family: var(--font-mono); font-size:38px; font-weight:700; line-height:1; }
@@ -115,23 +115,27 @@
     padding:16px 12px; font-size:14px; font-weight:600; display:flex; align-items:center; justify-content:center; gap:8px;
     box-shadow: 0 2px 8px rgba(0,0,0,0.3);
   }
-  .quick-action-btn.primary{ background: var(--accent); color: var(--text); border-color: var(--accent); box-shadow: 0 4px 16px rgba(168,50,63,0.4); }
+  .quick-action-btn.primary{ background: var(--accent); color: var(--bg); border-color: var(--accent); box-shadow: 0 4px 16px rgba(57,255,106,0.4); }
   .quick-action-btn:active{ background: var(--surface-2); box-shadow: 0 1px 4px rgba(0,0,0,0.3); }
-  .quick-action-btn.primary:active{ background: var(--accent-dim); box-shadow: 0 2px 8px rgba(168,50,63,0.3); }
+  .quick-action-btn.primary:active{ background: var(--accent-dim); box-shadow: 0 2px 8px rgba(57,255,106,0.3); }
 
   /* ---------- Cards ---------- */
   .card{
-    background: var(--surface); border:1px solid var(--border); border-radius: var(--radius-lg); padding:18px; margin-bottom:16px;
+    position:relative; background: var(--surface); border:1px solid var(--border); border-radius: var(--radius-lg); padding:18px 18px 18px 21px; margin-bottom:16px;
     box-shadow: 0 4px 18px rgba(0,0,0,0.3), 0 1px 0 rgba(255,255,255,0.03) inset;
+    border-left: 3px solid var(--accent);
   }
-  .card-header{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; row-gap:8px; flex-wrap:wrap; font-weight:700; font-size:15px; margin-bottom:14px; }
+  .card-header{
+    display:flex; align-items:baseline; justify-content:space-between; gap:10px; row-gap:8px; flex-wrap:wrap;
+    font-weight:800; font-size:13.5px; letter-spacing:0.6px; text-transform:uppercase; margin-bottom:14px;
+  }
   .card-header-actions{ display:flex; gap:8px; flex:0 0 auto; }
   .card-header-stat{ font-family: var(--font-mono); font-size:12.5px; color: var(--text-dim); font-weight:500; }
 
   /* ---------- Hero HUD stat card ---------- */
   /* Original comic-panel styling: no trademarked names, logos or likenesses — */
   /* just a bold diagonal frame, halftone texture, and glowing stat bars. */
-  :root{ --hud-a: var(--accent); --hud-b: var(--accent-dim); --hud-glow: rgba(168,50,63,0.45); }
+  :root{ --hud-a: var(--accent); --hud-b: var(--accent-dim); --hud-glow: rgba(57,255,106,0.45); }
   :root[data-theme="asgard"]{ --hud-a: #4f7fd9; --hud-b: #d9b84f; --hud-glow: rgba(79,127,217,0.45); }
   :root[data-theme="soldier"]{ --hud-a: #3b5fa3; --hud-b: #c23b3b; --hud-glow: rgba(59,95,163,0.45); }
   .hud-card{
@@ -258,11 +262,11 @@
   .field-input::placeholder{ color: var(--muted); }
   .field-input:focus{ border-color: var(--accent); outline:none; }
   .btn-primary{
-    width:100%; background: var(--accent); color: var(--text); font-weight:700; border:none;
+    width:100%; background: var(--accent); color: var(--bg); font-weight:800; border:none;
     border-radius: var(--radius-md); padding:14px; font-size:14.5px;
-    box-shadow: 0 4px 16px rgba(168,50,63,0.4);
+    box-shadow: 0 4px 16px rgba(57,255,106,0.4);
   }
-  .btn-primary:active{ background: var(--accent-dim); box-shadow: 0 2px 8px rgba(168,50,63,0.3); }
+  .btn-primary:active{ background: var(--accent-dim); box-shadow: 0 2px 8px rgba(57,255,106,0.3); }
   .btn-primary.small{ width:auto; padding:12px 18px; flex:0 0 auto; }
   .btn-secondary{
     background: var(--surface-2); border:1px solid var(--border); color: var(--text); font-weight:600;
@@ -395,7 +399,7 @@
   }
   .nav-btn .nav-icon{ font-size:20px; line-height:1; }
   .nav-btn.active{ color: var(--accent); }
-  .nav-btn.active .nav-icon{ filter: drop-shadow(0 0 6px rgba(168,50,63,0.6)); }
+  .nav-btn.active .nav-icon{ filter: drop-shadow(0 0 6px rgba(57,255,106,0.6)); }
 
   /* ---------- Modal ---------- */
   .modal-backdrop{ position:fixed; inset:0; background: rgba(0,0,0,0.6); z-index:100; display:flex; align-items:flex-end; justify-content:center; }
@@ -424,9 +428,11 @@
   .toast.show{ opacity:1; pointer-events:auto; }
   .toast-undo-btn{ color: var(--protein); font-weight:700; margin-left:8px; text-decoration:underline; }
 
-  /* ---------- Wide layout (iPhone Duo unfolded, ~640px+) ---------- */
+  /* ---------- Half-folded layout (book/tent mode, ~640-999px) ----------
+     Single view at a time (nav still switches between them) but each view
+     reflows into its own internal two-column split to use the extra width. */
   .lifts-placeholder{ display:none; }
-  @media (min-width: 640px){
+  @media (min-width: 640px) and (max-width: 999px){
     main, .topbar-inner, .bottom-nav-inner{ max-width: 900px; }
     .modal-sheet{ max-width: 560px; }
 
@@ -453,6 +459,32 @@
     #view-food.active, #view-weight.active{ max-width: 560px; margin: 0 auto; }
   }
 
+  /* ---------- Fully-open layout (iPhone Duo fully unfolded, 1000px+) ----------
+     All four sections visible at once as columns instead of one at a time —
+     this is the actual payoff of the extra screen real estate. The bottom
+     nav switches from a show/hide toggle to a "jump to column" control:
+     tapping it scrolls that column into view and still re-renders it, it
+     just no longer hides the others. */
+  @media (min-width: 1000px){
+    body{ padding-bottom: 20px; }
+    .bottom-nav{ position: static; background: none; border: none; box-shadow: none; padding-top: 4px; }
+    .bottom-nav-inner{ max-width: 1400px; justify-content: flex-start; gap: 6px; }
+    .nav-btn{ flex: 0 0 auto; flex-direction: row; gap: 6px; padding: 8px 14px; background: var(--surface); border:1px solid var(--border); border-radius: 999px; }
+    main, .topbar-inner{ max-width: 1400px; }
+    main{
+      display:flex; align-items:flex-start; gap:20px; overflow-x:auto; padding-bottom: 24px;
+    }
+    /* Every view renders simultaneously — override the single-active toggle. */
+    .view, .view.active{ display:block !important; animation:none; }
+    #view-dashboard, #view-dashboard.active{ flex: 0 0 360px; display:flex !important; flex-direction:column; gap:0; }
+    #view-lifts, #view-lifts.active{ flex: 1 1 460px; min-width: 420px; display:flex !important; align-items:flex-start; gap:28px; }
+    #view-lifts #dayListWrap{ flex:0 0 260px; display:block !important; }
+    #view-lifts #dayDetailWrap, #view-lifts #gymModeWrap, #view-lifts #historyWrap, #view-lifts #weeklyWrap{ flex:1; min-width:0; }
+    #view-food, #view-food.active{ flex: 0 0 360px; max-width:360px; margin:0; }
+    #view-weight, #view-weight.active{ flex: 0 0 300px; max-width:300px; margin:0; }
+    .hud-card{ clip-path: polygon(0 0, 100% 0, 100% 92%, 95% 100%, 0 100%); }
+  }
+
   /* ---------- StandBy-style glanceable view ---------- */
   /* Landscape + short height = phone propped on its side (or the Duo's
      outer screen rotated). The Duo unfolded in landscape is ~626pt tall —
@@ -474,7 +506,7 @@
     .standby-timer-label{ font-size:11px; color: var(--text-dim); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:8px; }
     .standby-timer-value{
       font-family: var(--font-mono); font-size: clamp(40px, 11vh, 72px); font-weight:800; color: var(--accent); line-height:1;
-      filter: drop-shadow(0 0 10px rgba(168,50,63,0.5));
+      filter: drop-shadow(0 0 10px rgba(57,255,106,0.5));
     }
   }
 </style>
@@ -911,7 +943,7 @@
       <label>Hero theme</label>
       <p class="settings-hint">Reskins your dashboard's Hero Stat Card — colors and callsign flavor only, nothing tied to any real character or brand.</p>
       <div class="seg-toggle" id="heroThemeToggle">
-        <button class="seg-btn" data-hero-theme="standard" type="button">Standard</button>
+        <button class="seg-btn" data-hero-theme="standard" type="button">Verdant</button>
         <button class="seg-btn" data-hero-theme="asgard" type="button">Asgard</button>
         <button class="seg-btn" data-hero-theme="soldier" type="button">Soldier</button>
       </div>
@@ -2172,8 +2204,8 @@
 
     if(avg.length >= 2){
       const grad = ctx.createLinearGradient(0,0,0,h);
-      grad.addColorStop(0, "rgba(168,50,63,0.28)");
-      grad.addColorStop(1, "rgba(168,50,63,0)");
+      grad.addColorStop(0, "rgba(57,255,106,0.28)");
+      grad.addColorStop(1, "rgba(57,255,106,0)");
       ctx.beginPath();
       smoothPath(avg, avgX);
       const last = avg.length-1;
@@ -3083,8 +3115,8 @@
     }
 
     const grad = ctx.createLinearGradient(0,0,0,h);
-    grad.addColorStop(0, "rgba(168,50,63,0.28)");
-    grad.addColorStop(1, "rgba(168,50,63,0)");
+    grad.addColorStop(0, "rgba(57,255,106,0.28)");
+    grad.addColorStop(1, "rgba(57,255,106,0)");
     ctx.beginPath();
     smoothPath();
     ctx.lineTo(xFor(n-1), h-padY);
@@ -3334,6 +3366,32 @@
   }
 
   // ---------- View switching ----------
+  // Three fold states, told apart by viewport width (a real posture/fold-angle
+  // API isn't reliably available on this device): folded = one view at a
+  // time (today's phone layout); half-folded = one view at a time but each
+  // reflows into its own wider internal split (640-999px CSS); fully open =
+  // every view rendered as its own simultaneous column (1000px+ CSS).
+  function createFoldQuery(){
+    if(typeof window.matchMedia === "function") return window.matchMedia("(min-width: 1000px)");
+    // Minimal shim for environments without matchMedia (shouldn't happen in
+    // a real browser, but keeps this from hard-failing anywhere it's missing).
+    const listeners = [];
+    const q = {
+      get matches(){ return window.innerWidth >= 1000; },
+      addEventListener(type, fn){ listeners.push(fn); },
+      removeEventListener(type, fn){ const i = listeners.indexOf(fn); if(i>-1) listeners.splice(i,1); }
+    };
+    window.addEventListener("resize", ()=> listeners.forEach(fn=> fn(q)));
+    return q;
+  }
+  const foldOpenQuery = createFoldQuery();
+  function isFoldOpen(){ return foldOpenQuery.matches; }
+  function renderAllViews(){
+    renderDashboard();
+    renderFoodView();
+    renderActiveLiftsLevel();
+    renderWeightView();
+  }
   function switchView(name){
     const alreadyActive = document.getElementById(`view-${name}`).classList.contains("active");
     document.querySelectorAll(".view").forEach(v=> v.classList.remove("active"));
@@ -3344,7 +3402,19 @@
     if(name === "food") renderFoodView();
     if(name === "lifts") renderActiveLiftsLevel();
     if(name === "weight") renderWeightView();
+    // Fully open: every column is already visible, so a nav tap just scrolls
+    // that column into view and refreshes it (handled above) instead of
+    // hiding the others.
+    if(isFoldOpen()){
+      const target = document.getElementById(`view-${name}`);
+      if(typeof target.scrollIntoView === "function"){
+        target.scrollIntoView({ behavior:"smooth", inline:"nearest", block:"nearest" });
+      }
+    }
   }
+  // Re-render every column the moment the device crosses into (or out of)
+  // the fully-open tier, so previously-hidden columns aren't left stale.
+  foldOpenQuery.addEventListener("change", (e)=>{ if(e.matches) renderAllViews(); });
   function renderActiveLiftsLevel(){
     if(currentExercise) renderGymMode();
     else if(activeDayId || mixedDayExercises) renderDayDetail();
@@ -4133,7 +4203,7 @@
   document.documentElement.dataset.theme = state.settings.heroTheme || "standard";
   document.getElementById("todayDateLabel").textContent = new Date().toLocaleDateString(undefined, { weekday:"short", month:"short", day:"numeric" });
   if(loadRestTimer()) ensureTimerPolling();
-  renderDashboard();
+  if(isFoldOpen()) renderAllViews(); else renderDashboard();
   renderStandby();
 })();
 </script>

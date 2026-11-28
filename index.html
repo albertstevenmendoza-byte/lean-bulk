@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Anton&display=swap" rel="stylesheet">
 <style>
   :root{
     color-scheme: dark;
@@ -33,6 +33,7 @@
     --nav-h: 66px;
     --font: 'Inter', -apple-system, "Segoe UI", system-ui, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, "SF Mono", monospace;
+    --font-display: 'Anton', var(--font);
   }
   *{ box-sizing: border-box; }
   html,body{ margin:0; padding:0; background:var(--bg); color:var(--text); font-family:var(--font); -webkit-font-smoothing:antialiased; overflow-x:hidden; }
@@ -66,7 +67,7 @@
     0%, 100%{ transform:scale(1); opacity:1; }
     50%{ transform:scale(1.15); opacity:0.55; }
   }
-  .welcome-level{ font-family: var(--font-mono); font-weight:800; font-size:22px; letter-spacing:1px; color: var(--accent); }
+  .welcome-level{ font-family: var(--font-display); font-weight:400; font-size:30px; letter-spacing:1px; color: var(--accent); text-shadow: 2px 2px 0 rgba(0,0,0,0.5); }
   .welcome-class{ font-size:14px; color: var(--text-dim); font-weight:600; }
   .welcome-hint{ font-size:11.5px; color: var(--muted); margin-top:18px; }
   @media (prefers-reduced-motion: reduce){
@@ -79,7 +80,7 @@
     display:flex; justify-content:center; box-shadow: 0 8px 16px -8px rgba(0,0,0,0.5);
   }
   .topbar-inner{ width:100%; max-width:520px; display:flex; align-items:center; justify-content:space-between; }
-  .topbar-title{ font-weight:800; font-size:19px; letter-spacing:-0.01em; }
+  .topbar-title{ font-family: var(--font-display); font-weight:400; font-size:23px; letter-spacing:0.02em; text-transform:uppercase; }
   .topbar-date{ font-family: var(--font-mono); font-size:12.5px; color: var(--text-dim); }
   .topbar-streak{ font-family: var(--font-mono); font-size:12.5px; font-weight:700; color: var(--carb); margin-right:4px; white-space:nowrap; }
   .icon-btn{ width:36px; height:36px; display:flex; align-items:center; justify-content:center; font-size:18px; color: var(--text-dim); border-radius:50%; }
@@ -102,7 +103,7 @@
     filter: drop-shadow(0 0 10px rgba(57,255,106,0.55));
   }
   .ring-center{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
-  .ring-value{ font-family: var(--font-mono); font-size:38px; font-weight:700; line-height:1; }
+  .ring-value{ font-family: var(--font-display); font-size:44px; font-weight:400; line-height:1; letter-spacing:0.5px; }
   .ring-label{ font-family: var(--font-mono); font-size:12.5px; color: var(--text-dim); margin-top:6px; }
   .ring-remaining{ font-size:12.5px; color: var(--accent); margin-top:14px; font-weight:600; }
 
@@ -120,7 +121,7 @@
   .burn-grid{ display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-bottom:14px; }
   .burn-cell{ background: var(--surface-2, rgba(255,255,255,0.04)); border:1px solid var(--border); border-radius: var(--radius-md); padding:10px 12px; min-width:0; }
   .burn-cell-label{ font-size:11.5px; color: var(--text-dim); font-weight:600; margin-bottom:4px; }
-  .burn-cell-value{ font-size:19px; font-weight:700; }
+  .burn-cell-value{ font-family: var(--font-display); font-size:22px; font-weight:400; letter-spacing:0.3px; }
   .burn-row{ display:flex; gap:8px; align-items:center; }
   .burn-row .field-input{ flex:1 1 auto; min-width:0; }
   .burn-row .btn-secondary{ flex:0 0 auto; width:auto; padding-left:16px; padding-right:16px; }
@@ -133,10 +134,14 @@
   .quick-actions .qa-wide{ grid-column: 1 / -1; }
   .quick-action-btn{
     background: var(--surface); border:1px solid var(--border); border-radius: var(--radius-md);
-    padding:16px 12px; font-size:14px; font-weight:600; display:flex; align-items:center; justify-content:center; gap:8px;
+    padding:16px 12px; font-size:14.5px; display:flex; align-items:center; justify-content:center; gap:8px;
     box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    font-family: var(--font-display); font-weight:400; letter-spacing:0.5px; text-transform:uppercase; color: var(--text);
   }
-  .quick-action-btn.primary{ background: var(--accent); color: var(--bg); border-color: var(--accent); box-shadow: 0 4px 16px rgba(57,255,106,0.4); }
+  .quick-action-btn.primary{
+    background: var(--accent); color: var(--bg); border-color: var(--accent); box-shadow: 0 4px 16px rgba(57,255,106,0.4);
+    font-family: var(--font-display); font-weight:400; letter-spacing:0.5px; text-transform:uppercase; font-size:14.5px;
+  }
   .quick-action-btn:active{ background: var(--surface-2); box-shadow: 0 1px 4px rgba(0,0,0,0.3); }
   .quick-action-btn.primary:active{ background: var(--accent-dim); box-shadow: 0 2px 8px rgba(57,255,106,0.3); }
 
@@ -150,25 +155,28 @@
   .card-header-stat{ font-family: var(--font-mono); font-size:12.5px; color: var(--text-dim); font-weight:500; }
 
   /* ---------- Hero HUD stat card ---------- */
-  /* Original, calm styling: no trademarked names, logos or likenesses — */
-  /* just a quiet card with glowing stat bars, no heavy decoration. */
+  /* Original styling only: no trademarked names, logos or likenesses.
+     The "hero feel" here comes from confident display type, an ink-style
+     outline, and a shield-shaped level badge — kept to this one card so
+     the rest of the app stays calm and legible. */
   :root{ --hud-a: var(--accent); --hud-b: var(--accent-dim); --hud-glow: rgba(57,255,106,0.3); }
   :root[data-theme="asgard"]{ --hud-a: #4f7fd9; --hud-b: #d9b84f; --hud-glow: rgba(79,127,217,0.3); }
   :root[data-theme="soldier"]{ --hud-a: #3b5fa3; --hud-b: #c23b3b; --hud-glow: rgba(59,95,163,0.3); }
   .hud-card{
     border-radius: var(--radius-lg); margin-bottom:16px; padding:18px 20px;
-    background: var(--surface); border: 1px solid var(--border);
-    box-shadow: 0 2px 10px rgba(0,0,0,0.22);
+    background: var(--surface); border: 2px solid var(--hud-a);
+    box-shadow: 0 2px 14px -2px var(--hud-glow);
   }
   .hud-card-bg{ display:none; }
   .hud-card-top{ display:flex; align-items:center; gap:12px; margin-bottom:14px; }
   .hud-card-badge{
-    font-family: var(--font-mono); font-weight:700; font-size:12px;
+    font-family: var(--font-display); font-weight:400; font-size:15px; letter-spacing:0.5px;
     color: var(--bg); background: var(--hud-a);
-    padding:4px 9px; border-radius:6px; flex:0 0 auto;
+    padding:6px 8px 4px; min-width:30px; text-align:center; flex:0 0 auto;
+    clip-path: polygon(50% 0%, 100% 18%, 100% 75%, 50% 100%, 0% 75%, 0% 18%);
   }
-  .hud-card-name{ font-weight:700; font-size:15px; }
-  .hud-card-class{ font-size:12px; color: var(--text-dim); font-weight:500; }
+  .hud-card-name{ font-family: var(--font-display); font-weight:400; font-size:19px; letter-spacing:0.5px; text-transform:uppercase; }
+  .hud-card-class{ font-size:12px; color: var(--hud-a); font-weight:700; text-transform:uppercase; letter-spacing:0.3px; }
   .hud-stat-row{ display:flex; align-items:center; gap:10px; margin-top:8px; }
   .hud-stat-label{ font-family: var(--font-mono); font-size:11px; font-weight:700; color: var(--text-dim); width:30px; flex:0 0 auto; }
   .hud-stat-track{ flex:1; height:8px; border-radius:6px; background: var(--surface-2); overflow:hidden; }
@@ -255,8 +263,8 @@
   .field-input::placeholder{ color: var(--muted); }
   .field-input:focus{ border-color: var(--accent); outline:none; }
   .btn-primary{
-    width:100%; background: var(--accent); color: var(--bg); font-weight:800; border:none;
-    border-radius: var(--radius-md); padding:14px; font-size:14.5px;
+    width:100%; background: var(--accent); color: var(--bg); font-family: var(--font-display); font-weight:400; border:none;
+    border-radius: var(--radius-md); padding:14px; font-size:15.5px; letter-spacing:0.6px; text-transform:uppercase;
     box-shadow: 0 4px 16px rgba(57,255,106,0.4);
   }
   .btn-primary:active{ background: var(--accent-dim); box-shadow: 0 2px 8px rgba(57,255,106,0.3); }
@@ -626,14 +634,6 @@
           <div class="burn-cell"><div class="burn-cell-label">Est. burn</div><div class="burn-cell-value tabular" id="burnTotal">–</div></div>
           <div class="burn-cell"><div class="burn-cell-label">Suggested target</div><div class="burn-cell-value tabular" id="burnSuggested">–</div></div>
         </div>
-        <div class="burn-row">
-          <input type="number" inputmode="numeric" id="stepsInput" class="field-input tabular" placeholder="Steps today">
-          <button class="btn-secondary" id="stepsSaveBtn">Log steps</button>
-        </div>
-        <div class="burn-row" style="margin-top:8px;">
-          <input type="number" inputmode="numeric" id="plannedStepsInput" class="field-input tabular" placeholder="Planned steps (optional)">
-          <button class="btn-secondary" id="plannedStepsSaveBtn">Set plan</button>
-        </div>
         <div class="burn-note" id="burnBreakdown"></div>
         <button class="btn-secondary burn-apply" id="burnApplyBtn" hidden>Use suggested as today's target</button>
       </div>
@@ -847,7 +847,7 @@
 
 <nav class="bottom-nav">
   <div class="bottom-nav-inner">
-    <button class="nav-btn active" data-view="dashboard"><span class="nav-icon">⌂</span><span>Home</span></button>
+    <button class="nav-btn active" data-view="dashboard"><span class="nav-icon">🛡</span><span>Home</span></button>
     <button class="nav-btn" data-view="food"><span class="nav-icon">🍽</span><span>Food</span></button>
     <button class="nav-btn" data-view="lifts"><span class="nav-icon">🏋</span><span>Lifts</span></button>
     <button class="nav-btn" data-view="weight"><span class="nav-icon">⚖</span><span>Weight</span></button>
@@ -946,7 +946,7 @@
     <div class="settings-divider"></div>
     <div class="settings-field">
       <label>Auto-adjust target</label>
-      <p class="settings-hint">When on, your calorie target is your estimated burn plus your surplus, and it updates as you log steps or lift.</p>
+      <p class="settings-hint">When on, your calorie target is your estimated burn plus your surplus, and it updates on days you lift.</p>
       <button class="btn-secondary" id="autoTargetBtn" style="width:100%;">Off</button>
     </div>
     <div class="settings-field">
@@ -981,6 +981,12 @@
       <input type="file" id="importFileInput" accept="application/json" hidden>
       <button class="btn-secondary" id="importTriggerBtn" style="width:100%;">Choose backup file…</button>
       <div class="settings-hint" id="importStatus"></div>
+    </div>
+
+    <div class="settings-divider"></div>
+    <div class="settings-field">
+      <label>Screen diagnostics</label>
+      <p class="settings-hint" id="viewportDebugHint" style="font-family: var(--font-mono);">–</p>
     </div>
   </div>
 </div>
@@ -1278,8 +1284,6 @@
       workouts: {},     // { [exerciseName]: [{date, sets:[{weight,reps}]}] }
       goals: {},        // { [exerciseName]: targetWeight }
       goalCelebrations: {}, // { [exerciseName]: lastCelebratedDate } — once-per-day "goal reached" toast
-      steps: {},       // { [YYYY-MM-DD]: stepCount }
-      plannedSteps: {} // { [YYYY-MM-DD]: expected stepCount, used until real steps are logged }
     };
   }
   function loadState(){
@@ -1370,12 +1374,10 @@
     });
   }
   // ---------- Daily burn estimate ----------
-  // Resting burn: Mifflin-St Jeor. Walking: kcal = METs x kg x hours (1 MET = 1 kcal/kg/hr),
-  // using ~3.5 METs at a casual 3 mph pace, minus 1 MET so resting isn't counted twice.
-  // Lifting: ~5 METs (vigorous resistance training) for about the session length, also net of rest.
+  // Resting burn: Mifflin-St Jeor, bumped by a flat sedentary-activity
+  // factor. Lifting: ~5 METs (vigorous resistance training) for about the
+  // session length, net of the resting rate so it isn't double-counted.
   const LB_PER_KG = 2.20462;
-  const WALK_MPH = 3;
-  const WALK_NET_MET = 2.5;   // 3.5 METs walking minus 1 MET resting
   const LIFT_NET_MET = 4;     // 5 METs lifting minus 1 MET resting
   const LIFT_HOURS = 1;
   const SEDENTARY_FACTOR = 1.2; // everyday non-exercise movement on top of resting burn
@@ -1389,10 +1391,6 @@
     const cm = st.heightIn * 2.54;
     return 10*kg + 6.25*cm - 5*st.age + (st.sex === "female" ? -161 : 5);
   }
-  function stepsToMiles(steps){
-    const strideIn = state.settings.heightIn * (state.settings.sex === "female" ? 0.413 : 0.415);
-    return steps * strideIn / 63360;
-  }
   function didLiftToday(){
     const t = todayISO();
     return Object.keys(state.workouts).some(name=> state.workouts[name].some(e=> e.date === t && e.sets && e.sets.length));
@@ -1401,17 +1399,11 @@
     const lbs = latestWeightLbs();
     if(!lbs) return null;
     const kg = lbs / LB_PER_KG;
-    const realSteps = state.steps[todayISO()];
-    const plannedSteps = state.plannedSteps[todayISO()];
-    const usingPlan = !realSteps && !!plannedSteps;
-    const steps = realSteps || plannedSteps || 0;
     const rest = restingBurn(lbs);
     const base = rest * SEDENTARY_FACTOR;
-    const hours = stepsToMiles(steps) / WALK_MPH;
-    const walk = WALK_NET_MET * kg * hours;
     const lift = didLiftToday() ? LIFT_NET_MET * kg * LIFT_HOURS : 0;
-    const total = base + walk + lift;
-    return { rest, base, walk, lift, total, steps, usingPlan, miles: stepsToMiles(steps), suggested: total + (state.settings.surplus || 0) };
+    const total = base + lift;
+    return { rest, base, lift, total, suggested: total + (state.settings.surplus || 0) };
   }
   // ---------- Cutting phase ----------
   // A short, muscle-protective cut, following the natural-bodybuilding
@@ -1642,12 +1634,6 @@
     const noteEl = document.getElementById("burnBreakdown");
     const applyBtn = document.getElementById("burnApplyBtn");
     const statEl = document.getElementById("burnStat");
-    const stepsInput = document.getElementById("stepsInput");
-    const logged = state.steps[todayISO()];
-    if(document.activeElement !== stepsInput) stepsInput.value = logged ? logged : "";
-    const plannedInput = document.getElementById("plannedStepsInput");
-    const plannedVal = state.plannedSteps[todayISO()];
-    if(document.activeElement !== plannedInput) plannedInput.value = plannedVal ? plannedVal : "";
     const headline = document.getElementById("dashCalHeadline");
     if(!b){
       totalEl.textContent = "–"; sugEl.textContent = "–"; statEl.textContent = "";
@@ -1658,9 +1644,8 @@
     }
     totalEl.textContent = Math.round(b.total).toLocaleString();
     sugEl.textContent = Math.round(b.suggested).toLocaleString();
-    statEl.textContent = `${b.steps.toLocaleString()} steps${b.usingPlan ? " (planned)" : ""} · ${b.miles.toFixed(1)} mi`;
+    statEl.textContent = b.lift > 0 ? "Lifted today" : "";
     const parts = [`Resting ${Math.round(b.rest).toLocaleString()} (x1.2 daily living = ${Math.round(b.base).toLocaleString()})`];
-    if(b.walk > 0) parts.push(`walking +${Math.round(b.walk)}`);
     if(b.lift > 0) parts.push(`lifting +${Math.round(b.lift)}`);
     noteEl.textContent = parts.join(", ") + `. Estimate only, so check it against your weight trend over a couple of weeks.`;
     applyBtn.hidden = state.settings.cutMode || state.settings.autoTarget || Math.round(b.suggested) === Math.round(state.settings.calorieTarget);
@@ -1668,7 +1653,7 @@
       headline.hidden = true;
     } else if(state.settings.autoTarget){
       headline.hidden = false;
-      headline.textContent = `You have ${Math.round(b.suggested).toLocaleString()} calories today${b.usingPlan ? ", based on your planned steps" : ""}.`;
+      headline.textContent = `You have ${Math.round(b.suggested).toLocaleString()} calories today.`;
     } else {
       headline.hidden = true;
     }
@@ -3295,26 +3280,6 @@
     if(btn) deleteWeightEntryWithUndo(btn.dataset.delWeight);
   });
 
-  document.getElementById("stepsSaveBtn").addEventListener("click", ()=>{
-    const v = parseFloat(document.getElementById("stepsInput").value);
-    if(isNaN(v) || v < 0){ showToast("Enter your step count"); return; }
-    state.steps[todayISO()] = Math.round(v);
-    saveState();
-    document.getElementById("stepsInput").blur();
-    showToast("Steps saved");
-    renderBurn();
-  });
-  document.getElementById("plannedStepsSaveBtn").addEventListener("click", ()=>{
-    const raw = document.getElementById("plannedStepsInput").value;
-    const v = parseFloat(raw);
-    if(raw === "" ){ delete state.plannedSteps[todayISO()]; }
-    else if(isNaN(v) || v < 0){ showToast("Enter a step count"); return; }
-    else { state.plannedSteps[todayISO()] = Math.round(v); }
-    saveState();
-    document.getElementById("plannedStepsInput").blur();
-    showToast(raw === "" ? "Plan cleared" : "Plan saved");
-    renderDashboard();
-  });
   document.getElementById("autoTargetBtn").addEventListener("click", ()=>{
     state.settings.autoTarget = !state.settings.autoTarget;
     saveState();
@@ -3353,8 +3318,22 @@
     renderHeroThemeUI();
     renderCutPreview();
     renderBodyFatPreview();
+    renderViewportDebug();
     document.getElementById("settingsModal").hidden = false;
   });
+  // Live viewport-width readout (Settings) so the fold-state breakpoints
+  // (currently 640px / 1000px) can be checked against what this specific
+  // device actually reports at each fold position, folded or unfolded.
+  function renderViewportDebug(){
+    const el = document.getElementById("viewportDebugHint");
+    if(!el) return;
+    const w = window.innerWidth, h = window.innerHeight;
+    let tier = "folded (<640px)";
+    if(w >= 1000) tier = "fully open (≥1000px)";
+    else if(w >= 640) tier = "half-folded (640-999px)";
+    el.textContent = `${w} x ${h}px — ${tier}`;
+  }
+  window.addEventListener("resize", renderViewportDebug);
   document.getElementById("soundToggleBtn").addEventListener("click", ()=>{
     state.settings.soundEnabled = !state.settings.soundEnabled;
     saveState();
@@ -3552,9 +3531,6 @@
   enterSubmits(["smartFallbackKcal"], "smartFallbackLogBtn");
   enterSubmits(["builderMealName"], "builderLogBtn");
   enterSubmits(["setCalTarget","setProteinTarget","setCarbTarget","setFatTarget","setHeightIn","setAge","setSurplus","setCutWeeks","setCutDeficit","setBodyFatPct","setNeckIn","setWaistIn","setHipIn"], "settingsSaveBtn");
-  enterSubmits(["stepsInput"], "stepsSaveBtn");
-  enterSubmits(["plannedStepsInput"], "plannedStepsSaveBtn");
-
   // ---------- Exercise swap ----------
   let swapSlotId = null;
   function pickSwapOption(slotId, defaultName, opt){
@@ -3656,10 +3632,6 @@
     const importedGoals = raw.goals || {};
     const importedGoalCelebrations = raw.goalCelebrations || {};
     const importedOverrides = raw.overrides || {};
-    const importedSteps = raw.steps || {};
-    const importedPlanned = raw.plannedSteps || {};
-    Object.keys(importedPlanned).forEach(d=>{ if(state.plannedSteps[d] === undefined) state.plannedSteps[d] = importedPlanned[d]; });
-    Object.keys(importedSteps).forEach(d=>{ if(state.steps[d] === undefined) state.steps[d] = importedSteps[d]; });
 
     Object.keys(importedWorkouts).forEach(name=>{
       if(!state.workouts[name]) state.workouts[name] = [];

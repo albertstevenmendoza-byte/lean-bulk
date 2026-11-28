@@ -114,7 +114,8 @@
   }
   .topbar-inner{ width:100%; max-width:520px; display:flex; align-items:center; justify-content:space-between; }
   .topbar-kicker{ font-family: var(--font-display); font-weight:700; font-size:11px; letter-spacing:0.42em; text-transform:uppercase; color: var(--accent-text); line-height:1; margin-bottom:3px; }
-  .topbar-title{ font-family: var(--font-hud); font-weight:800; font-size:19px; letter-spacing:0.16em; text-transform:uppercase; }
+  .topbar-title{ font-family: var(--font-hud); font-weight:800; font-size: clamp(14px, 4.3vw, 19px); letter-spacing: clamp(0.06em, 0.5vw, 0.16em); text-transform:uppercase; white-space:nowrap; }
+  @media (max-width: 439px){ .topbar-streak{ display:none !important; } }
   .topbar-date{ font-family: var(--font-mono); font-size:11.5px; color: var(--text-dim); letter-spacing:0.06em; text-transform:uppercase; display:flex; align-items:center; gap:7px; margin-top:3px; }
   .topbar-date::before{ content:""; width:6px; height:6px; border-radius:50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); animation: statusPulse 2.4s ease-in-out infinite; }
   @keyframes statusPulse{ 50%{ opacity:0.35; } }
@@ -124,7 +125,7 @@
 
   main{ flex: 1 1 auto; min-height:0; width:100%; margin:0; overflow-y:auto; overflow-x:hidden;
     -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
-    padding: 4px max(20px, calc((100% - 480px) / 2)) 28px; }
+    padding: 4px max(20px, calc((100% - 480px) / 2)) 52px; } /* room under the raised Lifts button */
 
   .view{ display:none; }
   .view.active{ display:block; animation: fadeIn 0.22s ease; }
@@ -1008,6 +1009,148 @@
     html[data-style="comic"] .standby-timer-value{ font-family: var(--font-comic); font-weight:400; color: var(--ink); font-size: clamp(40px, 14vh, 70px); text-shadow: 3px 3px 0 var(--accent); }
     html[data-style="comic"] .standby-timer-label{ font-family: var(--font-comic); font-weight:400; font-size:16px; color: var(--ink); }
   }
+
+  /* =====================================================================
+     WIDGETS — iPhone-style tiles on Home + idle screen slots
+     ===================================================================== */
+  .widgets-head{ display:flex; align-items:center; justify-content:space-between; margin: 2px 2px 10px; }
+  .widgets-title{ font-family: var(--font-display); font-weight:700; font-size:14px; letter-spacing:0.16em; text-transform:uppercase; }
+  .widgets-edit{ font-family: var(--font-display); font-weight:700; font-size:13px; letter-spacing:0.1em; text-transform:uppercase; color: var(--accent-text); padding:6px 14px; border-radius:999px; border:1px solid var(--border-strong); }
+  .widget-grid{ display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); grid-auto-rows: 160px; gap:12px; margin-bottom:22px; }
+  .wg{ position:relative; min-width:0; border-radius:22px; padding:13px 14px; background: var(--surface); border:1px solid var(--border-strong); overflow:hidden;
+    display:flex; flex-direction:column; gap:6px; text-align:left; color: var(--text); box-shadow: 0 6px 18px rgba(0,0,0,0.22);
+    -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; cursor:pointer; }
+  .wg.m{ grid-column: span 2; }
+  .wg:active{ transform: scale(0.97); }
+  .wg-title{ display:flex; align-items:center; gap:6px; font-family: var(--font-display); font-weight:700; font-size:11.5px; letter-spacing:0.12em; text-transform:uppercase;
+    color: var(--accent-text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding-right:22px; }
+  .wg-icon{ font-size:13px; letter-spacing:0; }
+  .wg-body{ flex:1; min-height:0; display:flex; flex-direction:column; justify-content:center; gap:3px; }
+  .wg-big{ font-family: var(--font-display); font-weight:700; font-size:30px; line-height:1; }
+  .wg-big small{ font-size:14px; color: var(--text-dim); }
+  .wg-big.huge{ font-size:54px; }
+  .wg-big.pos{ color: var(--good); } .wg-big.neg{ color: var(--danger); }
+  .wg-sub{ font-family: var(--font-mono); font-size:11px; color: var(--text-dim); line-height:1.35; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .wg-sub.center{ text-align:center; }
+  .wg-row{ display:flex; align-items:center; gap:14px; min-width:0; }
+  .wg-row.tight{ justify-content:center; }
+  .wg-stack{ display:flex; flex-direction:column; gap:3px; min-width:0; }
+  .wg-ring{ position:relative; width:94px; height:94px; flex:0 0 auto; margin: 0 auto; }
+  .wg-row .wg-ring{ margin:0; }
+  .wg-ring svg{ width:100%; height:100%; transform: rotate(-90deg); }
+  .wg-ring-track{ fill:none; stroke: rgba(255,255,255,0.16); stroke-width:10; }
+  .wg-ring-fill{ fill:none; stroke-width:10; stroke-linecap:round; transition: stroke-dashoffset 0.6s ease; }
+  .wg-ring-label{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; }
+  .wg-ring-label b{ font-family: var(--font-display); font-size:19px; font-weight:700; line-height:1; }
+  .wg-ring-label span{ font-family: var(--font-mono); font-size:9.5px; color: var(--text-dim); margin-top:2px; }
+  .wg-bars{ display:flex; flex-direction:column; gap:9px; }
+  .wg-bar{ display:grid; grid-template-columns: 62px minmax(20px,1fr) auto; align-items:center; gap:8px; }
+  .wg-bar-label{ font-family: var(--font-display); font-weight:700; font-size:12px; letter-spacing:0.1em; text-transform:uppercase; color: var(--text-dim); }
+  .wg-bar-track{ height:7px; border-radius:4px; background: rgba(255,255,255,0.16); overflow:hidden; }
+  .wg-bar-fill{ height:100%; border-radius:4px; }
+  .wg-bar-val{ font-family: var(--font-mono); font-size:11px; white-space:nowrap; }
+  .wg-spark{ width:100%; height:34px; margin-top:2px; }
+  .wg-spark polyline{ fill:none; stroke: var(--accent); stroke-width:2; vector-effect: non-scaling-stroke; stroke-linejoin:round; stroke-linecap:round; }
+  .wg-list{ display:grid; grid-template-columns: 1fr 1fr; gap:6px; }
+  .wg-li{ font-size:13px; font-weight:600; padding:6px 8px; border-radius:10px; background: rgba(var(--accent-rgb),0.1); border:1px solid var(--border); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .wg-progress{ height:7px; border-radius:4px; background: rgba(255,255,255,0.16); overflow:hidden; margin: 8px 0 4px; }
+  .wg-progress > div{ height:100%; background: var(--accent); border-radius:4px; }
+  .wg-foot{ margin-top:10px; }
+  .wg-remove{ position:absolute; top:8px; right:8px; width:24px; height:24px; border-radius:50%; background:#ff4f5e; color:#fff; font-weight:800; font-size:18px; line-height:1;
+    display:none; align-items:center; justify-content:center; z-index:2; box-shadow: 0 2px 6px rgba(0,0,0,0.3); }
+  .wg-tools{ display:none; gap:6px; position:absolute; left:10px; right:10px; bottom:10px; z-index:2; }
+  .widget-grid.editing .wg-body{ opacity:0.4; }
+  .wg.s .wg-ring{ width:80px; height:80px; }
+  .wg.s .wg-ring-label b{ font-size:17px; }
+  .wg-tools button{ flex:1; padding:6px 0; border-radius:10px; background: var(--surface-solid, var(--surface-2)); box-shadow: 0 2px 8px rgba(0,0,0,0.3); border:1px solid var(--border); font-family: var(--font-display); font-weight:700; font-size:13px; color: var(--text); }
+  .widget-grid.editing .wg-remove{ display:flex; }
+  .widget-grid.editing .wg-tools{ display:flex; }
+  .widget-grid.editing .wg[data-wid]{ animation: jiggle 0.28s ease-in-out infinite alternate; }
+  .widget-grid.editing .wg[data-wid]:nth-child(2n){ animation-delay: -0.14s; }
+  @keyframes jiggle{ from{ transform: rotate(-0.9deg); } to{ transform: rotate(0.9deg); } }
+  .wg-add{ align-items:center; justify-content:center; border-style:dashed; color: var(--accent-text); font-family: var(--font-display); font-weight:700;
+    letter-spacing:0.08em; text-transform:uppercase; font-size:13px; background: rgba(var(--accent-rgb),0.06); }
+  .wg-add span{ font-size:34px; line-height:1; }
+  .wg-gal-item{ display:flex; align-items:center; gap:12px; padding:12px 0; border-top:1px solid var(--border); }
+  .wg-gal-item:first-child{ border-top:none; }
+  .wg-gal-text{ flex:1; min-width:0; }
+  .wg-gal-name{ font-weight:700; font-size:15px; }
+  .wg-gal-desc{ font-size:12.5px; color: var(--text-dim); margin-top:2px; }
+  .wg-gal-btns{ display:flex; gap:6px; flex:0 0 auto; }
+  .wg-gal-added{ font-family: var(--font-mono); font-size:11px; color: var(--muted); }
+  .wg-gal-item.added{ opacity:0.6; }
+  .wg .hud-card-badge{ font-size:13px; padding:9px 16px; }
+  /* Idle-screen widget panels (bigger type) */
+  .sb-slot{ width:100%; min-width:0; }
+  .sb-slot[hidden]{ display:none; }
+  .sb-wpanel{ display:flex; flex-direction:column; gap:8px; }
+  .sb-center .sb-wpanel{ width: min(30vw, 280px); }
+  .sb-wpanel .wg-big{ font-size: clamp(26px, 9vh, 44px); }
+  .sb-wpanel .wg-big.huge{ font-size: clamp(40px, 15vh, 70px); }
+  .sb-wpanel .wg-sub{ font-size: clamp(10px, 1.6vw, 12px); white-space: normal; }
+  .sb-wpanel .wg-ring{ width: min(24vh, 104px); height: min(24vh, 104px); }
+  .sb-wpanel .wg-bar{ grid-template-columns: auto minmax(24px,1fr) auto; }
+  .sb-wpanel .wg-bar-label{ font-size: clamp(10px, 1.8vw, 12.5px); }
+  .sb-wpanel .wg-bar-val{ font-size: clamp(10px, 1.6vw, 12px); }
+  /* Comic */
+  html[data-style="comic"] .wg{ background:#fff; border:3px solid var(--ink); border-radius:18px; box-shadow: 4px 4px 0 var(--ink); }
+  html[data-style="comic"] .wg-title{ font-family: var(--font-comic); font-weight:400; font-size:15px; letter-spacing:0.06em; color: var(--ink); }
+  html[data-style="comic"] .wg-big, html[data-style="comic"] .wg-ring-label b{ font-family: var(--font-comic); font-weight:400; color: var(--ink); }
+  html[data-style="comic"] .wg-big.pos{ color: var(--good); } html[data-style="comic"] .wg-big.neg{ color: var(--danger); }
+  html[data-style="comic"] .wg-ring-track{ stroke: var(--ink); }
+  html[data-style="comic"] .wg-bar-track, html[data-style="comic"] .wg-progress{ background:#fff; border:2px solid var(--ink); }
+  html[data-style="comic"] .wg-bar-label{ font-family: var(--font-comic); font-weight:400; font-size:14px; color: var(--ink); }
+  html[data-style="comic"] .wg-li{ background: var(--surface-2); border:2px solid var(--ink); color: var(--ink); }
+  html[data-style="comic"] .wg .hud-card-badge, html[data-style="comic"] .sb-wpanel .hud-card-badge{ background: var(--accent); }
+  html[data-style="comic"] .widgets-title{ font-family: var(--font-comic); font-weight:400; font-size:22px; letter-spacing:0.05em; }
+  html[data-style="comic"] .widgets-edit{ border:2px solid var(--ink); color: var(--ink); box-shadow:2px 2px 0 var(--ink); font-family: var(--font-comic); font-weight:400; font-size:16px; }
+  html[data-style="comic"] .wg-add{ background: rgba(var(--accent-rgb),0.15); color: var(--ink); }
+  html[data-style="comic"] .wg-spark polyline{ stroke: var(--ink); }
+
+  /* =====================================================================
+     HAMMER EMBLEM — Lifts. Original design after the Viking-age
+     "Thor's hammer" amulet (flared head, wrapped haft, hanging ring).
+     ===================================================================== */
+  .icon-hammer{ display:inline-flex; width:22px; height:22px; flex:0 0 auto; }
+  .icon-hammer svg, .hammer-svg{ width:100%; height:100%; overflow:visible; }
+  .qa-hammer .icon-hammer{ width:24px; height:24px; filter: drop-shadow(0 0 6px rgba(var(--accent-rgb),0.7)); }
+  .wg-icon .hammer-svg{ width:15px; height:15px; vertical-align:-3px; }
+  .nav-hero{ color: var(--accent-text); }
+  .nav-hero::before{ display:none; }
+  .nav-hero-badge{ position:relative; width:62px; height:62px; margin-top:-32px; margin-bottom:2px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    background: radial-gradient(circle at 50% 32%, rgba(var(--accent-rgb),0.4), var(--surface-solid, #28394f) 72%);
+    border:2px solid var(--accent);
+    box-shadow: 0 0 0 4px var(--bg), 0 0 22px rgba(var(--accent-rgb),0.6), inset 0 0 14px rgba(var(--accent-rgb),0.35);
+    animation: hammerCharge 2.8s ease-in-out infinite; }
+  @keyframes hammerCharge{ 50%{ box-shadow: 0 0 0 4px var(--bg), 0 0 34px rgba(var(--accent-rgb),0.95), inset 0 0 20px rgba(var(--accent-rgb),0.55); } }
+  .nav-hero-badge .icon-hammer{ width:46px; height:46px; transform: rotate(-14deg); transform-origin: 50% 20%;
+    filter: drop-shadow(0 2px 3px rgba(0,0,0,0.55)); transition: transform 0.3s ease; }
+  .nav-hero.active .nav-hero-badge{ border-width:3px; }
+  .nav-hero.active .nav-hero-badge .icon-hammer{ transform: rotate(0deg) scale(1.08); }
+  .nav-bolts{ position:absolute; left:-10px; top:-10px; width:calc(100% + 20px); height:calc(100% + 20px); pointer-events:none; overflow:visible; }
+  .nav-bolts .bolt{ fill:none; stroke: var(--accent); stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; filter: drop-shadow(0 0 4px var(--accent)); opacity:0; }
+  .nav-bolts .b1{ animation: boltFlicker 3.4s steps(1) infinite; }
+  .nav-bolts .b2{ animation: boltFlicker 4.1s steps(1) infinite 1.3s; }
+  .nav-bolts .b3{ animation: boltFlicker 5.3s steps(1) infinite 2.4s; }
+  .nav-hero.active .nav-bolts .bolt{ animation-duration: 1.7s, 2.1s, 2.6s; }
+  .nav-hero.active .nav-bolts .b2{ animation-duration: 2.1s; } .nav-hero.active .nav-bolts .b3{ animation-duration: 2.6s; }
+  @keyframes boltFlicker{ 0%, 84%, 100%{ opacity:0; } 86%{ opacity:1; } 89%{ opacity:0.15; } 91%{ opacity:1; } 94%{ opacity:0; } }
+  .nav-hero.swing .nav-hero-badge .icon-hammer{ animation: hammerSwing 0.5s cubic-bezier(.3,1.5,.5,1); }
+  @keyframes hammerSwing{ 0%{ transform: rotate(-14deg); } 35%{ transform: rotate(-58deg) translateY(-3px); } 68%{ transform: rotate(20deg) translateY(1px); } 100%{ transform: rotate(0deg) scale(1.08); } }
+  .nav-hero.swing .nav-hero-badge::after{ content:""; position:absolute; inset:-3px; border-radius:50%; border:2px solid var(--accent); animation: heroRing 0.55s ease-out forwards; }
+  @keyframes heroRing{ from{ transform: scale(1); opacity:1; } to{ transform: scale(1.9); opacity:0; } }
+  @media (min-width: 1000px){
+    .nav-hero-badge{ width:34px; height:34px; margin:0; border-width:1px; box-shadow:none; animation:none; }
+    .nav-hero-badge .icon-hammer{ width:24px; height:24px; }
+    .nav-bolts{ display:none; }
+  }
+  html[data-style="comic"] .nav-hero-badge{ background:#fff; border:3px solid var(--ink); box-shadow: 0 0 0 3px var(--bg), 4px 4px 0 3px var(--ink); animation:none; }
+  html[data-style="comic"] .nav-hero.active .nav-hero-badge{ background: var(--accent); }
+  html[data-style="comic"] .nav-bolts .bolt{ stroke:#ffd23f; stroke-width:3.2; filter: drop-shadow(1.5px 1.5px 0 var(--ink)); }
+  html[data-style="comic"] .nav-hero{ color: var(--ink); }
+  html[data-style="comic"] .hm-head, html[data-style="comic"] .hm-shaft{ stroke: var(--ink); stroke-width:2.2; }
+  html[data-style="comic"] .hm-ring{ stroke-width:3; }
 </style>
 </head>
 <body>
@@ -1121,12 +1264,14 @@
 
       <div class="quick-actions">
         <button class="quick-action-btn primary" data-open="food">🍽 Log Food</button>
-        <button class="quick-action-btn" data-open="lifts">🏋 Log Lift</button>
+        <button class="quick-action-btn qa-hammer" data-open="lifts"><span class="icon-hammer"></span> Log Lift</button>
         <button class="quick-action-btn qa-wide" data-open="weight">⚖ Log Weight</button>
       </div>
     </div>
 
     <div class="dash-col-right">
+      <div class="widgets-head"><span class="widgets-title">Widgets</span><button class="widgets-edit" id="widgetEditBtn" type="button">Edit</button></div>
+      <div class="widget-grid" id="widgetGrid"></div>
       <div class="card" id="cutPhaseCard" hidden>
         <div class="card-header"><span>Cutting phase</span><span class="card-header-stat" id="cutDaysLeft"></span></div>
         <div class="burn-grid">
@@ -1372,7 +1517,17 @@
   <div class="bottom-nav-inner">
     <button class="nav-btn active" data-view="dashboard"><span class="nav-icon">🛡</span><span>Home</span></button>
     <button class="nav-btn" data-view="food"><span class="nav-icon">🍽</span><span>Food</span></button>
-    <button class="nav-btn" data-view="lifts"><span class="nav-icon">🏋</span><span>Lifts</span></button>
+    <button class="nav-btn nav-hero" data-view="lifts" aria-label="Lifts">
+      <span class="nav-hero-badge">
+        <span class="icon-hammer"></span>
+        <svg class="nav-bolts" viewBox="0 0 82 82" aria-hidden="true">
+          <path class="bolt b1" d="M9 20 L17 30 L11 33 L20 45"/>
+          <path class="bolt b2" d="M73 16 L64 28 L70 31 L60 43"/>
+          <path class="bolt b3" d="M70 60 L62 66 L67 70 L57 77"/>
+        </svg>
+      </span>
+      <span>Lifts</span>
+    </button>
     <button class="nav-btn" data-view="weight"><span class="nav-icon">⚖</span><span>Weight</span></button>
   </div>
 </nav>
@@ -1385,28 +1540,9 @@
     <div class="sb-date" id="sbDate"></div>
     <div class="sb-ai"><span class="ai-orb small" aria-hidden="true"><span class="ai-orb-core"></span></span><span class="sb-ai-text" id="sbAiLine"></span></div>
   </div>
-  <div class="sb-col sb-center">
-    <div class="sb-gauge">
-      <svg viewBox="0 0 200 200" aria-hidden="true">
-        <circle class="ring-ticks" cx="100" cy="100" r="98"/>
-        <circle class="ring-scan" cx="100" cy="100" r="104"/>
-        <circle class="ring-track" cx="100" cy="100" r="88"/>
-        <circle class="ring-fill" id="sbCalFill" cx="100" cy="100" r="88"/>
-      </svg>
-      <div class="sb-gauge-center">
-        <div class="sb-gauge-kicker">Fuel</div>
-        <div class="standby-cal-value tabular" id="standbyCalValue">0</div>
-        <div class="standby-cal-label">of <span id="standbyCalTarget" class="tabular">2,450</span> kcal</div>
-      </div>
-    </div>
-  </div>
+  <div class="sb-col sb-center sb-slot" id="sbSlotA"></div>
   <div class="sb-col sb-right">
-    <div class="sb-panel" id="sbMacros">
-      <div class="sb-level"><span class="hud-card-badge" id="sbLevel">LV 1</span><span class="sb-level-class" id="sbClass"></span></div>
-      <div class="sb-macro"><span class="sb-macro-label">Protein</span><div class="sb-macro-track"><div class="sb-macro-fill" id="sbProtFill" style="background:var(--protein)"></div></div><span class="sb-macro-val tabular" id="sbProtVal"></span></div>
-      <div class="sb-macro"><span class="sb-macro-label">Carbs</span><div class="sb-macro-track"><div class="sb-macro-fill" id="sbCarbFill" style="background:var(--carb)"></div></div><span class="sb-macro-val tabular" id="sbCarbVal"></span></div>
-      <div class="sb-macro"><span class="sb-macro-label">Fat</span><div class="sb-macro-track"><div class="sb-macro-fill" id="sbFatFill" style="background:var(--fat)"></div></div><span class="sb-macro-val tabular" id="sbFatVal"></span></div>
-    </div>
+    <div class="sb-slot" id="sbSlotB"></div>
     <div class="standby-timer-col" id="standbyTimerCol" hidden>
       <div class="sb-timer" id="sbTimer">
         <svg viewBox="0 0 200 200" aria-hidden="true"><circle class="sb-timer-track" cx="100" cy="100" r="88"/><circle class="sb-timer-fill" id="sbTimerFill" cx="100" cy="100" r="88"/></svg>
@@ -1418,6 +1554,16 @@
 
 <div class="toast" id="toast"></div>
 <canvas id="fxBurst" aria-hidden="true"></canvas>
+
+<div class="modal-backdrop" id="widgetGallery" hidden>
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <span class="modal-title">Add a widget</span>
+      <button class="icon-btn" id="widgetGalleryClose" aria-label="Close">✕</button>
+    </div>
+    <div id="widgetGalleryList"></div>
+  </div>
+</div>
 
 <div class="modal-backdrop" id="aiModal" hidden>
   <div class="modal-sheet ai-sheet">
@@ -1482,6 +1628,15 @@
       <input type="number" inputmode="decimal" id="setHipIn" class="field-input tabular">
     </div>
     <div class="settings-hint" id="bodyFatPreview"></div>
+    <div class="settings-divider"></div>
+    <div class="settings-field">
+      <label>Idle screen widgets</label>
+      <p class="settings-hint">Shown beside the clock when your phone is turned sideways and propped up. While you rest between sets, the rest timer takes over the right side.</p>
+      <div style="display:flex; gap:8px;">
+        <select id="idleSlotA" class="field-input" aria-label="Center widget"></select>
+        <select id="idleSlotB" class="field-input" aria-label="Right widget"></select>
+      </div>
+    </div>
     <div class="settings-divider"></div>
     <div class="settings-field">
       <label>Look</label>
@@ -1865,7 +2020,7 @@
   // ---------- State ----------
   function blankState(){
     return {
-      settings: { calorieTarget: 2450, proteinTarget: 180, carbTarget: 250, fatTarget: 70, soundEnabled: true, heightIn: 66, age: 33, sex: "male", surplus: 300, autoTarget: false, cutMode: false, cutStartDate: null, cutStartWeightLbs: null, cutWeeks: 3, cutDeficitPct: 0.20, goalMode: "bulk", bodyFatPct: null, neckIn: null, waistIn: null, hipIn: null, heroTheme: "standard", accentColor: null, uiStyle: "movie", assistantName: "ORION", assistantVoice: true, assistantVoiceURI: "", assistantAddress: "sir", ttsEngine: "device", ttsOpenAIVoice: "cedar", ttsElevenVoice: "JBFqnCBsd6RMkjVDRZzb" },
+      settings: { calorieTarget: 2450, proteinTarget: 180, carbTarget: 250, fatTarget: 70, soundEnabled: true, heightIn: 66, age: 33, sex: "male", surplus: 300, autoTarget: false, cutMode: false, cutStartDate: null, cutStartWeightLbs: null, cutWeeks: 3, cutDeficitPct: 0.20, goalMode: "bulk", bodyFatPct: null, neckIn: null, waistIn: null, hipIn: null, heroTheme: "standard", accentColor: null, uiStyle: "movie", assistantName: "ORION", assistantVoice: true, assistantVoiceURI: "", assistantAddress: "sir", ttsEngine: "device", ttsOpenAIVoice: "cedar", ttsElevenVoice: "JBFqnCBsd6RMkjVDRZzb", widgets: null, idleWidgets: null },
       weight: [],      // {date, lbs}
       meals: [],       // {id, date, name, kcal, protein, carbs, fat}
       favorites: [],   // {id, name, kcal, protein, carbs, fat}
@@ -2114,8 +2269,8 @@
       parts.push(`Your maintenance is about ${r(m.maintenance)} kcal, learned from ${m.loggedDays} fully logged days and ${m.weighIns} weigh-ins (you averaged ${r(m.avgIntake)} kcal while your weight moved ${sign(m.slopeLbsWk)} lb/week).`);
       if(m.confidence < 1) parts.push(`I'm ${Math.round(m.confidence*100)}% confident in that, so it's still blended with a formula estimate.`);
     } else {
-      parts.push(`Your maintenance is estimated at ${r(m.maintenance)} kcal from your size and ~${m.liftsPerWeek.toFixed(1)} lifting days a week.`);
-      parts.push(`I'll switch to your real numbers after about 10 fully logged days and 5 weigh-ins over 10+ days (so far: ${m.loggedDays} days, ${m.weighIns} weigh-ins).`);
+      parts.push(`Your maintenance is estimated at ${r(m.maintenance)} kcal from your size and ~${Number(m.liftsPerWeek.toFixed(1))} lifting days a week.`);
+      parts.push(`I'll switch to your real numbers after about 10 fully logged days and 5 weigh-ins over 10+ days (so far: ${m.loggedDays} ${m.loggedDays === 1 ? "day" : "days"}, ${m.weighIns} ${m.weighIns === 1 ? "weigh-in" : "weigh-ins"}).`);
     }
     if(m.mode === "recomp") parts.push("Recomp holds you at maintenance.");
     else parts.push(`${GOAL_LABEL[m.mode]} pace is ${m.pacePct > 0 ? "+" : ""}${m.pacePct}% of bodyweight a week (${sign(m.paceLbsWk)} lb), which is ${m.adjust >= 0 ? "+" : "−"}${r(Math.abs(m.adjust))} kcal a day.`);
@@ -2328,6 +2483,7 @@
     renderPerformanceCard();
     renderHeroCard();
     renderAiStrip();
+    renderWidgets();
   }
   // ---------- Health metrics card ----------
   function renderHealthMetricsCard(){
@@ -2413,24 +2569,14 @@
     const totals = dailyTotals(todaysMeals());
     const target = effectiveTarget();
     const mt = effectiveMacroTargets();
-    document.getElementById("standbyCalValue").textContent = Math.round(totals.kcal).toLocaleString();
-    document.getElementById("standbyCalTarget").textContent = target.toLocaleString();
-    const fill = document.getElementById("sbCalFill");
-    fill.style.strokeDasharray = String(RING_CIRC);
-    fill.style.strokeDashoffset = String(RING_CIRC * (1 - Math.min(1, totals.kcal / target)));
-    [["Prot", totals.protein, mt.protein], ["Carb", totals.carbs, mt.carbs], ["Fat", totals.fat, mt.fat]].forEach(([k, v, t])=>{
-      document.getElementById(`sb${k}Fill`).style.width = (t > 0 ? Math.min(100, v/t*100) : 0) + "%";
-      document.getElementById(`sb${k}Val`).textContent = `${Math.round(v)}/${t}g`;
-    });
-    document.getElementById("sbLevel").textContent = `LV ${heroLevel()}`;
-    document.getElementById("sbClass").textContent = (HERO_CLASS_BY_MODE[goalMode()] || "").split(" — ")[0];
+    const [slotA, slotB] = idleWidgets();
+    fillIdleSlot(document.getElementById("sbSlotA"), slotA);
     renderStandbyClock();
-
     const t = loadRestTimer();
     const timerCol = document.getElementById("standbyTimerCol");
-    const macros = document.getElementById("sbMacros");
+    const slotBEl = document.getElementById("sbSlotB");
     if(t){
-      timerCol.hidden = false; macros.hidden = true;
+      timerCol.hidden = false; slotBEl.hidden = true;
       const remaining = Math.max(0, t.duration - (Date.now()-t.startedAt)/1000);
       document.getElementById("standbyTimerValue").textContent = fmtTime(remaining);
       const tf = document.getElementById("sbTimerFill");
@@ -2440,7 +2586,8 @@
       document.getElementById("sbTimerLabel").textContent = remaining <= 0 ? "Go" : "Rest";
       document.getElementById("sbAiLine").textContent = remaining <= 0 ? `${aiName()}: rest's over, ${aiAddr()}. Next set.` : `${aiName()}: recovering. Next set in ${fmtTime(remaining)}.`;
     } else {
-      timerCol.hidden = true; macros.hidden = false;
+      timerCol.hidden = true; slotBEl.hidden = false;
+      fillIdleSlot(slotBEl, slotB);
       const rem = target - totals.kcal, pRem = mt.protein - totals.protein;
       document.getElementById("sbAiLine").textContent = rem < 0 ? `${aiName()}: you're ${Math.round(-rem).toLocaleString()} kcal over today.`
         : pRem > 0.5 ? `${aiName()}: ${Math.round(rem).toLocaleString()} kcal and ${Math.round(pRem)} g protein to go.`
@@ -3985,6 +4132,7 @@
     document.getElementById("aiVoiceBtn").textContent = state.settings.assistantVoice ? "On" : "Off";
     renderVoicePicker();
     renderTtsSettings();
+    renderIdleSettings();
     document.querySelectorAll("#aiAddressToggle .seg-btn").forEach(b=> b.classList.toggle("active", b.dataset.address === (state.settings.assistantAddress === "name" ? "name" : "sir")));
     document.getElementById("setHeightIn").value = state.settings.heightIn;
     document.getElementById("setAge").value = state.settings.age;
@@ -4973,12 +5121,15 @@
       .replace(/(^|[\s(])\+(\d)/g, "$1plus $2").replace(/−\s?(\d)/g, "minus $1")
       .replace(/\s*\(([^)]*)\)/g, ", $1,").replace(/,\s*([:.,])/g, "$1")
       .replace(/(\d) grams (?=[A-Z])/g, "$1 grams of ").replace(/grams (protein|carbs|fat)\b/g, "grams of $1")
-      .replace(/"/g, "").replace(/\s{2,}/g, " ");
+      .replace(/~\s?/g, "about ").replace(/(\d)\+(?!\d)/g, "$1 or more")
+      .replace(/(\d[\d,]*)\s*\/\s*(\d[\d,]*)\s*grams/g, "$1 of $2 grams")
+      .replace(/\s*[—–]\s*/g, ", ").replace(/…/g, ".")
+      .replace(/[“”"]/g, "").replace(/\s+,/g, ",").replace(/,{2,}/g, ",").replace(/\s{2,}/g, " ").trim();
   }
   function setOrbState(s){ if(s) document.documentElement.dataset.ai = s; else delete document.documentElement.dataset.ai; }
   // Soft two-tone acknowledgement chime (uses the Sound setting).
   function aiChime(){
-    if(!state.settings.soundEnabled) return;
+    if(!state.settings.soundEnabled || state.settings.assistantVoice) return;
     try{
       ensureAudio().then(()=>{
         if(!audioCtx) return;
@@ -5013,21 +5164,32 @@
     if(ttsEngine() !== "device" && aiAudio) return aiSpeakCloud(text, isTest);
     return aiSpeakDevice(text, isTest);
   }
+  // Phone voice. A reply is spoken as ONE continuous utterance: splitting it
+  // up makes iPhone pause and re-start between pieces. Only very long replies
+  // are split, at sentence ends, into as few pieces as possible.
+  function aiSpeechChunks(spoken){
+    if(spoken.length <= 420) return [spoken];
+    const sentences = spoken.replace(/([.!?])\s+(?=[A-Z0-9])/g, "$1\u0001").split("\u0001");
+    const chunks = [];
+    let cur = "";
+    sentences.forEach(sn=>{ if(cur && (cur + " " + sn).length > 420){ chunks.push(cur); cur = sn; } else cur = cur ? cur + " " + sn : sn; });
+    if(cur) chunks.push(cur);
+    return chunks;
+  }
   function aiSpeakDevice(text, isTest){
     if(!state.settings.assistantVoice && !isTest) return;
     const synth = window.speechSynthesis;
     if(!synth || !window.SpeechSynthesisUtterance){ aiVoiceProblem("This browser has no speech engine, so I can only reply in text.", isTest); return; }
-    // One utterance per sentence gives natural pauses (and dodges iOS cutting off long ones).
-    const sentences = aiSpokenText(text).replace(/([.!?])\s+(?=[A-Z0-9])/g, "$1\u0001").split("\u0001").map(x=> x.trim()).filter(Boolean);
+    const chunks = aiSpeechChunks(aiSpokenText(text));
     let started = false;
     const queue = useVoice=>{
       const v = useVoice ? aiPickVoice() : null;
-      sentences.forEach((sent, i)=>{
-        const u = new SpeechSynthesisUtterance(sent);
+      chunks.forEach((part, i)=>{
+        const u = new SpeechSynthesisUtterance(part);
         if(v){ u.voice = v; u.lang = v.lang; } else u.lang = "en-GB";
-        u.rate = 1.0; u.pitch = 1.0; u.volume = 1; // any pitch shift makes iOS voices sound more synthetic
+        u.rate = 1.0; u.pitch = 1.0; u.volume = 1; // the voice's natural settings sound least synthetic
         u.onstart = ()=>{ started = true; setOrbState("speaking"); };
-        if(i === sentences.length - 1) u.onend = ()=> setOrbState("");
+        if(i === chunks.length - 1) u.onend = ()=> setOrbState("");
         u.onerror = e=>{
           setOrbState("");
           const err = e && e.error;
@@ -5039,19 +5201,20 @@
     const go = ()=>{
       try{
         if(synth.paused) synth.resume();
+        const chosen = aiPickVoice();
         queue(true);
         clearTimeout(aiVoiceWatch);
-        // Chosen voice may not be usable on this phone: retry once with the default voice.
+        // Only if NOTHING has played after 5 s (iPhone can take 2-3 s to load a
+        // voice the first time): retry once with the default voice, but only if
+        // a specific voice was chosen. Never interrupts speech that has started.
         aiVoiceWatch = setTimeout(()=>{
-          if(started || synth.speaking) return;
-          try{ synth.cancel(); }catch(e){}
-          setTimeout(()=>{
-            try{ queue(false); }catch(e){}
-            aiVoiceWatch = setTimeout(()=>{
-              if(!started && !synth.speaking) aiVoiceProblem("I couldn't play my voice. On iPhone, flip the ring/silent switch off and turn the volume up, then try “Test voice” in Settings.", isTest);
-            }, 2500);
-          }, 150);
-        }, 1800);
+          if(started || synth.speaking || synth.pending) return;
+          if(!chosen){ aiVoiceProblem("I couldn't play my voice. On iPhone, flip the ring/silent switch off and turn the volume up, then try “Test voice” in Settings.", isTest); return; }
+          queue(false);
+          aiVoiceWatch = setTimeout(()=>{
+            if(!started && !synth.speaking) aiVoiceProblem("I couldn't play my voice. On iPhone, flip the ring/silent switch off and turn the volume up, then try “Test voice” in Settings.", isTest);
+          }, 4000);
+        }, 5000);
       }catch(e){ aiVoiceProblem("I couldn't start my voice in this browser.", isTest); }
     };
     if(synth.speaking || synth.pending){ try{ synth.cancel(); }catch(e){} setTimeout(go, 150); }
@@ -5358,6 +5521,279 @@
   }
   if(window.visualViewport) window.visualViewport.addEventListener("resize", ()=> setTimeout(resetZoom, 300));
 
+  // ---------- Widgets (iPhone-style, customizable) ----------
+  // Each widget renders at size "s" (square), "m" (wide) or "l" (idle screen).
+  const WIDGETS = {
+    calories: { name: "Calories", icon: "🔥", desc: "Today's calories against your target", sizes: ["s","m"], nav: "food" },
+    protein:  { name: "Protein",  icon: "🥩", desc: "Protein eaten against your target", sizes: ["s","m"], nav: "food" },
+    macros:   { name: "Macros",   icon: "📊", desc: "Protein, carbs and fat bars", sizes: ["m"], nav: "food" },
+    weight:   { name: "Weight",   icon: "⚖", desc: "Latest weigh-in, 7-day average and trend line", sizes: ["s","m"], nav: "weight" },
+    training: { name: "This week", icon: hammerSVG(), desc: "Sessions this week and program completion", sizes: ["s","m"], nav: "lifts" },
+    streak:   { name: "Streak",   icon: "⚡", desc: "Consecutive weeks with training", sizes: ["s"], nav: "lifts" },
+    strength: { name: "Strength", icon: "📈", desc: "Strength trend and your best estimated 1-rep max", sizes: ["s","m"], nav: "lifts" },
+    next:     { name: "Up next",  icon: "🎯", desc: "Training days still open this week", sizes: ["m"], nav: "lifts" },
+    level:    { name: "Hero level", icon: "🛡", desc: "Your level and progress to the next one", sizes: ["s","m"], nav: null },
+    engine:   { name: "Target engine", icon: "⚙", desc: "Maintenance, today's target and how sure it is", sizes: ["s","m"], nav: null },
+    rest:     { name: "Rest timer", icon: "⏱", desc: "Live rest countdown between sets", sizes: ["s"], nav: "lifts" }
+  };
+  const DEFAULT_WIDGETS = [ { id: "calories", size: "s" }, { id: "protein", size: "s" }, { id: "weight", size: "m" }, { id: "training", size: "s" }, { id: "streak", size: "s" } ];
+  const DEFAULT_IDLE = ["calories", "macros"];
+  function wEsc(t){ return String(t).replace(/[&<>"']/g, c=> ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c])); }
+  function userWidgets(){
+    const list = Array.isArray(state.settings.widgets) ? state.settings.widgets : DEFAULT_WIDGETS;
+    return list.filter(w=> WIDGETS[w.id]).map(w=> ({ id: w.id, size: WIDGETS[w.id].sizes.includes(w.size) ? w.size : WIDGETS[w.id].sizes[0] }));
+  }
+  function saveWidgets(list){ state.settings.widgets = list; saveState(); }
+  function idleWidgets(){
+    const v = Array.isArray(state.settings.idleWidgets) ? state.settings.idleWidgets : DEFAULT_IDLE;
+    return [0,1].map(i=> WIDGETS[v[i]] ? v[i] : DEFAULT_IDLE[i]);
+  }
+  const W_RING_C = 2 * Math.PI * 42;
+  function wRing(frac, color, label, sub){
+    const off = W_RING_C * (1 - Math.max(0, Math.min(1, frac || 0)));
+    return `<div class="wg-ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="wg-ring-track" cx="50" cy="50" r="42"/>` +
+      `<circle class="wg-ring-fill" cx="50" cy="50" r="42" style="stroke:${color};stroke-dasharray:${W_RING_C.toFixed(1)};stroke-dashoffset:${off.toFixed(1)}"/></svg>` +
+      `<div class="wg-ring-label"><b class="tabular">${label}</b>${sub ? `<span>${sub}</span>` : ""}</div></div>`;
+  }
+  function wBar(label, v, t, color){
+    const pct = t > 0 ? Math.min(100, v/t*100) : 0;
+    return `<div class="wg-bar"><span class="wg-bar-label">${label}</span><div class="wg-bar-track"><div class="wg-bar-fill" style="width:${pct}%;background:${color}"></div></div><span class="wg-bar-val tabular">${Math.round(v)}/${t}g</span></div>`;
+  }
+  function wSpark(vals){
+    if(vals.length < 2) return "";
+    const min = Math.min(...vals), max = Math.max(...vals), span = (max - min) || 1;
+    const pts = vals.map((v,i)=> `${(i/(vals.length-1)*100).toFixed(1)},${(34 - (v-min)/span*30).toFixed(1)}`).join(" ");
+    return `<svg class="wg-spark" viewBox="0 0 100 36" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}"/></svg>`;
+  }
+  function sessionsThisWeek(){
+    const since = isoDateOffset(todayISO(), -6), days = new Set();
+    Object.values(state.workouts).forEach(es=> es.forEach(e=>{ if(e.sets && e.sets.length && e.date >= since) days.add(e.date); }));
+    return days.size;
+  }
+  function topLift(){
+    let best = null;
+    Object.entries(state.workouts).forEach(([name, es])=> es.forEach(e=> (e.sets||[]).forEach(s=>{
+      const v = epley1RM(s.weight||0, s.reps||0);
+      if(!best || v > best.v) best = { name, v };
+    })));
+    return best;
+  }
+  function weightSummary(){
+    const w = sortedWeight();
+    if(!w.length) return null;
+    const avg = compute7DayAvg(w);
+    const now = avg[avg.length-1].lbs;
+    const weekAgo = avg.filter(p=> p.date <= isoDateOffset(todayISO(), -7)).pop();
+    return { latest: w[w.length-1].lbs, avg: now, delta: weekAgo ? Math.round((now - weekAgo.lbs)*10)/10 : null, spark: avg.slice(-21).map(p=> p.lbs) };
+  }
+  // Inner content for one widget at a given size.
+  function widgetBody(id, size){
+    const totals = dailyTotals(todaysMeals()), mt = effectiveMacroTargets(), kt = effectiveTarget();
+    const big = size !== "s";
+    switch(id){
+      case "calories": {
+        const left = kt - totals.kcal;
+        if(size === "l"){
+          const off = RING_CIRC * (1 - Math.min(1, totals.kcal / kt));
+          return `<div class="sb-gauge"><svg viewBox="0 0 200 200" aria-hidden="true"><circle class="ring-ticks" cx="100" cy="100" r="98"/><circle class="ring-scan" cx="100" cy="100" r="104"/>` +
+            `<circle class="ring-track" cx="100" cy="100" r="88"/><circle class="ring-fill" cx="100" cy="100" r="88" style="stroke-dasharray:${RING_CIRC};stroke-dashoffset:${off}"/></svg>` +
+            `<div class="sb-gauge-center"><div class="sb-gauge-kicker">Fuel</div><div class="standby-cal-value tabular">${aiR(totals.kcal)}</div><div class="standby-cal-label">of <span class="tabular">${aiR(kt)}</span> kcal</div></div></div>`;
+        }
+        const ring = wRing(totals.kcal/kt, "var(--accent)", aiR(totals.kcal), `of ${aiR(kt)}`);
+        if(!big) return ring;
+        return `<div class="wg-row">${ring}<div class="wg-stack"><div class="wg-big tabular">${aiR(Math.abs(left))}</div><div class="wg-sub">${left >= 0 ? "kcal left today" : "kcal over today"}</div><div class="wg-sub">${aiR(totals.protein)} / ${mt.protein} g protein</div></div></div>`;
+      }
+      case "protein": {
+        const ring = wRing(totals.protein/mt.protein, "var(--protein)", `${aiR(totals.protein)}g`, `of ${mt.protein}g`);
+        if(!big) return ring;
+        const rem = mt.protein - totals.protein;
+        return `<div class="wg-row">${ring}<div class="wg-stack"><div class="wg-big tabular">${rem > 0 ? aiR(rem) + "g" : "Done"}</div><div class="wg-sub">${rem > 0 ? "protein to go" : "protein target hit"}</div></div></div>`;
+      }
+      case "macros":
+        return `<div class="wg-bars">${wBar("Protein", totals.protein, mt.protein, "var(--protein)")}${wBar("Carbs", totals.carbs, mt.carbs, "var(--carb)")}${wBar("Fat", totals.fat, mt.fat, "var(--fat)")}</div>` +
+          (size === "l" ? `<div class="wg-sub wg-foot">LV ${heroLevel()} · ${wEsc((HERO_CLASS_BY_MODE[goalMode()] || "").split(" — ")[0])}</div>` : "");
+      case "weight": {
+        const ws = weightSummary();
+        if(!ws) return `<div class="wg-big">–</div><div class="wg-sub">No weigh-ins yet</div>`;
+        const d = ws.delta === null ? "" : `${ws.delta > 0 ? "▲" : ws.delta < 0 ? "▼" : "■"} ${Math.abs(ws.delta)} lb this week`;
+        return `<div class="wg-big tabular">${ws.latest}<small> lb</small></div><div class="wg-sub">7-day avg ${ws.avg}</div>${d ? `<div class="wg-sub">${d}</div>` : ""}${big ? wSpark(ws.spark) : ""}`;
+      }
+      case "training": {
+        const n = sessionsThisWeek(), pct = computeThisWeekCompletionPct();
+        const ring = wRing((pct||0)/100, "var(--good)", `${Math.round(pct||0)}%`, "program");
+        if(!big) return `<div class="wg-row tight">${ring}</div><div class="wg-sub center">${n} session${n === 1 ? "" : "s"} this week</div>`;
+        return `<div class="wg-row">${ring}<div class="wg-stack"><div class="wg-big tabular">${n}</div><div class="wg-sub">session${n === 1 ? "" : "s"} in the last 7 days</div><div class="wg-sub">${didLiftToday() ? "Trained today ✓" : "Not trained today"}</div></div></div>`;
+      }
+      case "streak": {
+        const st = computeWeeklyStreak();
+        return `<div class="wg-big huge tabular">${st}</div><div class="wg-sub">week${st === 1 ? "" : "s"} in a row</div>`;
+      }
+      case "strength": {
+        const p = getPerformanceTrend(), tl = topLift();
+        const head = p ? `<div class="wg-big tabular ${p.pctChange >= 0 ? "pos" : "neg"}">${p.pctChange >= 0 ? "+" : "−"}${Math.abs(p.pctChange).toFixed(1)}%</div><div class="wg-sub">vs 2–5 weeks ago</div>`
+          : `<div class="wg-big">–</div><div class="wg-sub">Needs a few weeks of sets</div>`;
+        return head + (big && tl ? `<div class="wg-sub">Best: ${wEsc(tl.name)} · ${aiR(tl.v)} lb e1RM</div>` : "");
+      }
+      case "next": {
+        const open = getAllProgramExercisesFlat().filter(ex=> !wasLoggedThisWeek(ex.name));
+        const days = [...new Set(open.flatMap(ex=> ex.days))];
+        if(!days.length) return `<div class="wg-big">All done ✓</div><div class="wg-sub">Every session is logged this week</div>`;
+        return `<div class="wg-list">${days.slice(0, 4).map(d=> `<div class="wg-li">${wEsc(d)}</div>`).join("")}</div>${days.length > 4 ? `<div class="wg-sub">+${days.length-4} more</div>` : ""}`;
+      }
+      case "level": {
+        const days = new Set(); Object.values(state.workouts).forEach(es=> es.forEach(e=>{ if(e.sets && e.sets.length) days.add(e.date); }));
+        const into = days.size % 3, lv = heroLevel();
+        return `<div class="wg-row tight"><span class="hud-card-badge">LV ${lv}</span></div>` +
+          `<div class="wg-progress"><div style="width:${(into/3)*100}%"></div></div><div class="wg-sub">${3-into} training day${3-into === 1 ? "" : "s"} to LV ${lv+1}</div>` +
+          (big ? `<div class="wg-sub">${wEsc(HERO_CLASS_BY_MODE[goalMode()] || "")}</div>` : "");
+      }
+      case "engine": {
+        const m = computeAdaptiveModel();
+        if(!m) return `<div class="wg-big">–</div><div class="wg-sub">Log a weight to start</div>`;
+        return `<div class="wg-big tabular">${aiR(m.kcal)}</div><div class="wg-sub">target · ${GOAL_LABEL[m.mode]}</div><div class="wg-sub">maint. ${aiR(m.maintenance)}</div>` +
+          (big ? `<div class="wg-sub">${m.observed !== null ? `Learned · ${Math.round(m.confidence*100)}% sure` : "Estimating from formula"}</div>` : "");
+      }
+      case "rest": {
+        const t = loadRestTimer();
+        if(!t) return `<div class="wg-big">Ready</div><div class="wg-sub">Starts when you log a set</div>`;
+        const remaining = Math.max(0, t.duration - (Date.now() - t.startedAt)/1000);
+        return wRing(t.duration ? remaining / t.duration : 0, remaining > 0 ? "var(--accent)" : "var(--good)", remaining > 0 ? fmtTime(remaining) : "Go", remaining > 0 ? "rest" : "next set");
+      }
+    }
+    return "";
+  }
+  function widgetTile(w, idx){
+    const def = WIDGETS[w.id];
+    return `<div class="wg ${w.size}" data-wid="${w.id}" data-idx="${idx}" role="button" tabindex="0" aria-label="${wEsc(def.name)} widget">` +
+      `<button class="wg-remove" data-wremove="${idx}" aria-label="Remove ${wEsc(def.name)}">−</button>` +
+      `<div class="wg-title"><span class="wg-icon">${def.icon}</span>${wEsc(def.name)}</div><div class="wg-body">${widgetBody(w.id, w.size)}</div>` +
+      `<div class="wg-tools"><button data-wmove="-1" data-idx="${idx}" aria-label="Move left">‹</button>` +
+      (def.sizes.length > 1 ? `<button data-wsize="${idx}">${w.size === "s" ? "Wide" : "Small"}</button>` : "") +
+      `<button data-wmove="1" data-idx="${idx}" aria-label="Move right">›</button></div></div>`;
+  }
+  let widgetEditing = false;
+  function renderWidgets(){
+    const grid = document.getElementById("widgetGrid");
+    if(!grid) return;
+    const list = userWidgets();
+    grid.classList.toggle("editing", widgetEditing);
+    grid.innerHTML = list.map(widgetTile).join("") + (widgetEditing ? `<button class="wg wg-add s" id="wgAddTile" aria-label="Add widget"><span>+</span>Add widget</button>` : "");
+    document.getElementById("widgetEditBtn").textContent = widgetEditing ? "Done" : "Edit";
+    if(!list.length && !widgetEditing) grid.innerHTML = `<button class="wg wg-add m" id="wgAddTile"><span>+</span>Add widgets</button>`;
+  }
+  function refreshLiveWidgets(){
+    document.querySelectorAll('#widgetGrid .wg[data-wid="rest"] .wg-body').forEach(b=>{ b.innerHTML = widgetBody("rest", "s"); });
+  }
+  function setWidgetEditing(on){ widgetEditing = on; renderWidgets(); if(on) haptic(); }
+  function renderWidgetGallery(){
+    const have = new Set(userWidgets().map(w=> w.id));
+    const list = document.getElementById("widgetGalleryList");
+    list.innerHTML = Object.entries(WIDGETS).map(([id, def])=>
+      `<div class="wg-gal-item${have.has(id) ? " added" : ""}"><div class="wg-gal-text"><div class="wg-gal-name">${def.icon} ${wEsc(def.name)}</div><div class="wg-gal-desc">${wEsc(def.desc)}</div></div>` +
+      `<div class="wg-gal-btns">${have.has(id) ? `<span class="wg-gal-added">Added</span>` : def.sizes.map(sz=> `<button class="btn-secondary small" data-wadd="${id}" data-wsz="${sz}">${sz === "s" ? "Small" : "Wide"}</button>`).join("")}</div></div>`
+    ).join("");
+  }
+  function initWidgets(){
+    const grid = document.getElementById("widgetGrid");
+    document.getElementById("widgetEditBtn").addEventListener("click", ()=> setWidgetEditing(!widgetEditing));
+    // Long-press any widget to start editing, like the iPhone Home Screen.
+    let pressTimer = null, pressFired = false, suppressClickUntil = 0, startX = 0, startY = 0;
+    grid.addEventListener("pointerdown", e=>{
+      if(widgetEditing || !e.target.closest(".wg[data-wid]")) return;
+      pressFired = false; startX = e.clientX; startY = e.clientY;
+      clearTimeout(pressTimer);
+      pressTimer = setTimeout(()=>{ pressFired = true; setWidgetEditing(true); }, 550);
+    });
+    grid.addEventListener("pointermove", e=>{ if(pressTimer && (Math.abs(e.clientX-startX) > 8 || Math.abs(e.clientY-startY) > 8)){ clearTimeout(pressTimer); pressTimer = null; } });
+    ["pointerup", "pointercancel", "pointerleave"].forEach(ev=> grid.addEventListener(ev, ()=>{
+      clearTimeout(pressTimer); pressTimer = null;
+      // Only the tap produced by lifting the finger off a long-press is ignored.
+      if(pressFired){ pressFired = false; suppressClickUntil = Date.now() + 350; }
+    }));
+    grid.addEventListener("contextmenu", e=>{ if(e.target.closest(".wg")) e.preventDefault(); });
+    grid.addEventListener("click", e=>{
+      if(Date.now() < suppressClickUntil) return;
+      const list = userWidgets();
+      const rm = e.target.closest("[data-wremove]");
+      if(rm){ list.splice(+rm.dataset.wremove, 1); saveWidgets(list); renderWidgets(); return; }
+      const mv = e.target.closest("[data-wmove]");
+      if(mv){
+        const i = +mv.dataset.idx, j = i + (+mv.dataset.wmove);
+        if(j >= 0 && j < list.length){ [list[i], list[j]] = [list[j], list[i]]; saveWidgets(list); renderWidgets(); }
+        return;
+      }
+      const sz = e.target.closest("[data-wsize]");
+      if(sz){ const w = list[+sz.dataset.wsize]; w.size = w.size === "s" ? "m" : "s"; saveWidgets(list); renderWidgets(); return; }
+      if(e.target.closest("#wgAddTile")){ renderWidgetGallery(); document.getElementById("widgetGallery").hidden = false; return; }
+      const tile = e.target.closest(".wg[data-wid]");
+      if(tile && !widgetEditing){ const nav = WIDGETS[tile.dataset.wid].nav; if(nav) switchView(nav); }
+    });
+    document.getElementById("widgetGalleryList").addEventListener("click", e=>{
+      const b = e.target.closest("[data-wadd]");
+      if(!b) return;
+      const list = userWidgets();
+      list.push({ id: b.dataset.wadd, size: b.dataset.wsz });
+      saveWidgets(list);
+      document.getElementById("widgetGallery").hidden = true;
+      renderWidgets();
+      showToast(`${WIDGETS[b.dataset.wadd].name} widget added`);
+    });
+    document.getElementById("widgetGalleryClose").addEventListener("click", ()=>{ document.getElementById("widgetGallery").hidden = true; });
+    document.getElementById("widgetGallery").addEventListener("click", e=>{ if(e.target.id === "widgetGallery") document.getElementById("widgetGallery").hidden = true; });
+    // Idle-screen slots
+    ["idleSlotA", "idleSlotB"].forEach((selId, i)=>{
+      const sel = document.getElementById(selId);
+      sel.innerHTML = Object.entries(WIDGETS).map(([id, def])=> `<option value="${id}">${wEsc(def.name)}</option>`).join("");
+      sel.addEventListener("change", ()=>{
+        const v = idleWidgets(); v[i] = sel.value;
+        state.settings.idleWidgets = v; saveState();
+        document.getElementById("sbSlotA")._html = null; document.getElementById("sbSlotB")._html = null;
+        renderStandby();
+        showToast("Idle screen updated");
+      });
+    });
+    setInterval(()=>{ if(!document.hidden && loadRestTimer()) refreshLiveWidgets(); }, 1000);
+  }
+  function renderIdleSettings(){
+    const v = idleWidgets();
+    document.getElementById("idleSlotA").value = v[0];
+    document.getElementById("idleSlotB").value = v[1];
+  }
+  // Fills an idle-screen slot, only touching the DOM when content changes (keeps animations smooth).
+  function fillIdleSlot(el, id){
+    const html = id === "calories" ? widgetBody("calories", "l")
+      : `<div class="sb-panel sb-wpanel"><div class="wg-title"><span class="wg-icon">${WIDGETS[id].icon}</span>${wEsc(WIDGETS[id].name)}</div><div class="wg-body">${widgetBody(id, id === "macros" ? "l" : (WIDGETS[id].sizes.includes("m") ? "m" : "s"))}</div></div>`;
+    if(el._html !== html){ el._html = html; el.innerHTML = html; }
+  }
+
+  // ---------- Hammer emblem (Lifts) ----------
+  // Original design after the Viking-age hammer amulet. Gradient ids are
+  // unique per copy so every instance renders even if another is hidden.
+  function hammerSVG(){
+    const n = hammerSVG.n = (hammerSVG.n || 0) + 1;
+    const steel = `hmS${n}`, wood = `hmW${n}`;
+    const rivets = [[12.5,50.2],[20.5,51.4],[28.5,52],[35.5,52],[43.5,51.4],[51.5,50.2]]
+      .map(([x,y])=> `<circle cx="${x}" cy="${y}" r="1.2" fill="#3f4a57"/>`).join("");
+    return `<svg class="hammer-svg" viewBox="4 0 56 62" aria-hidden="true"><defs>` +
+      `<linearGradient id="${steel}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f5f8fc"/><stop offset=".5" stop-color="#b4c0ce"/><stop offset="1" stop-color="#5d6b7c"/></linearGradient>` +
+      `<linearGradient id="${wood}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5a3c24"/><stop offset=".5" stop-color="#a97b4f"/><stop offset="1" stop-color="#4e331e"/></linearGradient></defs>` +
+      `<circle class="hm-ring" cx="32" cy="5.6" r="3.8" fill="none" stroke="url(#${steel})" stroke-width="2.6"/>` +
+      `<path class="hm-shaft" d="M28.2 9.4 H35.8 L35 30 H29 Z" fill="url(#${wood})" stroke="#2a1d12" stroke-width="1"/>` +
+      `<path d="M28.6 14 L35.4 16 M28.8 19 L35.2 21 M28.9 24 L35.1 26" stroke="#e8c58c" stroke-width="1.4" opacity=".9"/>` +
+      `<path class="hm-head" d="M17.5 29 H46.5 L48.5 35.5 C50.5 40.5 54.5 44.2 58.5 46.5 L58.5 52.5 Q32 57.5 5.5 52.5 L5.5 46.5 C9.5 44.2 13.5 40.5 15.5 35.5 Z" fill="url(#${steel})" stroke="#2b3440" stroke-width="1.5" stroke-linejoin="round"/>` +
+      `<path d="M18.5 32.4 H45.5" stroke="#fff" stroke-opacity=".7" stroke-width="1.3"/>` +
+      `<path d="M34.6 35 L28.2 44 H32.4 L29.6 50.6 L37 40.8 H32.6 Z" style="fill:var(--accent)" stroke="#1d2530" stroke-width=".8" stroke-linejoin="round"/>` +
+      `${rivets}<path d="M8 51.2 Q32 56 56 51.2" stroke="#fff" stroke-opacity=".35" stroke-width="1" fill="none"/></svg>`;
+  }
+  function initHammerIcons(){
+    document.querySelectorAll(".icon-hammer").forEach(el=>{ if(!el.firstChild) el.innerHTML = hammerSVG(); });
+    const hero = document.querySelector(".nav-hero");
+    if(hero) hero.addEventListener("click", ()=>{
+      hero.classList.remove("swing"); void hero.offsetWidth; hero.classList.add("swing");
+      setTimeout(()=> hero.classList.remove("swing"), 560);
+    });
+  }
+
   // ---------- App-shell height ----------
   // Size the shell from the live window height (and re-check after folds and
   // rotations, which iOS sometimes reports late). After the keyboard closes,
@@ -5385,6 +5821,8 @@
   applyLook();
   initAssistant();
   initTtsSettings();
+  initWidgets();
+  initHammerIcons();
   document.getElementById("todayDateLabel").textContent = new Date().toLocaleDateString(undefined, { weekday:"short", month:"short", day:"numeric" });
   if(loadRestTimer()) ensureTimerPolling();
   if(isFoldOpen()) renderAllViews(); else renderDashboard();

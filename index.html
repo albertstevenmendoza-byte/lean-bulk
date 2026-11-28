@@ -127,6 +127,41 @@
   .card-header{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; row-gap:8px; flex-wrap:wrap; font-weight:700; font-size:15px; margin-bottom:14px; }
   .card-header-actions{ display:flex; gap:8px; flex:0 0 auto; }
   .card-header-stat{ font-family: var(--font-mono); font-size:12.5px; color: var(--text-dim); font-weight:500; }
+
+  /* ---------- Hero HUD stat card ---------- */
+  /* Original comic-panel styling: no trademarked names, logos or likenesses — */
+  /* just a bold diagonal frame, halftone texture, and glowing stat bars. */
+  :root{ --hud-a: var(--accent); --hud-b: var(--accent-dim); --hud-glow: rgba(168,50,63,0.45); }
+  :root[data-theme="asgard"]{ --hud-a: #4f7fd9; --hud-b: #d9b84f; --hud-glow: rgba(79,127,217,0.45); }
+  :root[data-theme="soldier"]{ --hud-a: #3b5fa3; --hud-b: #c23b3b; --hud-glow: rgba(59,95,163,0.45); }
+  .hud-card{
+    position:relative; overflow:hidden; border-radius: var(--radius-lg); margin-bottom:16px; padding:18px 20px;
+    background: linear-gradient(135deg, var(--surface-2) 0%, var(--surface) 60%);
+    border: 1px solid var(--border);
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.02) inset, 0 8px 24px -10px var(--hud-glow);
+    clip-path: polygon(0 0, 100% 0, 100% 88%, 92% 100%, 0 100%);
+  }
+  .hud-card-bg{
+    position:absolute; inset:0; opacity:0.5; pointer-events:none;
+    background-image: radial-gradient(var(--hud-a) 1px, transparent 1.4px);
+    background-size: 13px 13px; mask-image: linear-gradient(135deg, black, transparent 70%);
+  }
+  .hud-card-top{ position:relative; display:flex; align-items:center; gap:12px; margin-bottom:14px; }
+  .hud-card-badge{
+    font-family: var(--font-mono); font-weight:800; font-size:12px; letter-spacing:0.5px;
+    color: var(--bg); background: linear-gradient(135deg, var(--hud-b), var(--hud-a));
+    padding:5px 10px; border-radius:7px; flex:0 0 auto;
+  }
+  .hud-card-name{ font-weight:800; font-size:16px; letter-spacing:1px; }
+  .hud-card-class{ font-size:12px; color: var(--text-dim); font-weight:600; }
+  .hud-stat-row{ position:relative; display:flex; align-items:center; gap:10px; margin-top:8px; }
+  .hud-stat-label{ font-family: var(--font-mono); font-size:11px; font-weight:700; color: var(--text-dim); width:30px; flex:0 0 auto; }
+  .hud-stat-track{ flex:1; height:9px; border-radius:6px; background: var(--surface-2); overflow:hidden; }
+  .hud-stat-fill{ height:100%; border-radius:6px; width:0%; transition: width 0.4s ease; box-shadow: 0 0 10px 0 var(--hud-glow); }
+  .hud-str{ background: linear-gradient(90deg, var(--hud-b), var(--hud-a)); }
+  .hud-vit{ background: linear-gradient(90deg, var(--good), #2ea86b); }
+  .hud-pwr{ background: linear-gradient(90deg, var(--hud-a), var(--hud-b)); }
+  .hud-stat-pct{ font-size:11.5px; color: var(--text-dim); width:40px; text-align:right; flex:0 0 auto; }
   .empty-hint{ font-size:13.5px; color: var(--muted); padding: 10px 2px; }
   .history-day-card{ background: var(--surface); border:1px solid var(--border); border-radius: var(--radius-lg); padding:16px 18px; margin-bottom:12px; }
   .history-day-header{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom:10px; gap:10px; }
@@ -462,6 +497,32 @@
   <!-- ===================== DASHBOARD ===================== -->
   <section id="view-dashboard" class="view active">
     <div class="dash-col-left">
+      <div class="hud-card" id="heroStatCard">
+        <div class="hud-card-bg"></div>
+        <div class="hud-card-top">
+          <div class="hud-card-badge" id="hudLevelBadge">LV 1</div>
+          <div class="hud-card-id">
+            <div class="hud-card-name" id="hudHeroName">RECRUIT</div>
+            <div class="hud-card-class" id="hudHeroClass">—</div>
+          </div>
+        </div>
+        <div class="hud-stat-row">
+          <span class="hud-stat-label">STR</span>
+          <div class="hud-stat-track"><div class="hud-stat-fill hud-str" id="hudStrFill"></div></div>
+          <span class="hud-stat-pct tabular" id="hudStrText">–</span>
+        </div>
+        <div class="hud-stat-row">
+          <span class="hud-stat-label">VIT</span>
+          <div class="hud-stat-track"><div class="hud-stat-fill hud-vit" id="hudVitFill"></div></div>
+          <span class="hud-stat-pct tabular" id="hudVitText">–</span>
+        </div>
+        <div class="hud-stat-row">
+          <span class="hud-stat-label">PWR</span>
+          <div class="hud-stat-track"><div class="hud-stat-fill hud-pwr" id="hudPwrFill"></div></div>
+          <span class="hud-stat-pct tabular" id="hudPwrText">–</span>
+        </div>
+      </div>
+
       <div class="hero">
         <div class="ring-wrap">
           <svg class="ring-svg" viewBox="0 0 200 200">
@@ -510,6 +571,22 @@
           <div class="burn-cell"><div class="burn-cell-label">Weekly rate</div><div class="burn-cell-value tabular" id="cutWeeklyRate">–</div></div>
         </div>
         <div class="burn-note" id="cutNote"></div>
+      </div>
+
+      <div class="card" id="healthMetricsCard" hidden>
+        <div class="card-header"><span>Body composition</span></div>
+        <div class="burn-grid">
+          <div class="burn-cell"><div class="burn-cell-label">Body fat</div><div class="burn-cell-value tabular" id="hmBodyFat">–</div></div>
+          <div class="burn-cell"><div class="burn-cell-label">Lean mass</div><div class="burn-cell-value tabular" id="hmLeanMass">–</div></div>
+          <div class="burn-cell"><div class="burn-cell-label">Fat mass</div><div class="burn-cell-value tabular" id="hmFatMass">–</div></div>
+          <div class="burn-cell"><div class="burn-cell-label">FFMI</div><div class="burn-cell-value tabular" id="hmFfmi">–</div></div>
+        </div>
+        <div class="burn-note" id="hmNote"></div>
+      </div>
+
+      <div class="card" id="performanceCard">
+        <div class="card-header"><span>Performance insight</span></div>
+        <div class="burn-note" id="performanceNote">Log a few more weeks of sets and weigh-ins and this will start picking up on real trends.</div>
       </div>
 
       <div class="card" id="burnCard">
@@ -793,9 +870,13 @@
     </div>
     <div class="settings-divider"></div>
     <div class="settings-field">
-      <label>Cutting phase</label>
-      <p class="settings-hint">A short, protein-protected cut: moderate calorie deficit, high protein to spare muscle, trimmed accessory-lift volume while keeping your heavy compound sets at full intensity. Overrides the targets below while it's on.</p>
-      <button class="btn-secondary" id="cutModeBtn" style="width:100%;">Off</button>
+      <label>Goal mode</label>
+      <p class="settings-hint">Drives your calorie and macro targets, the meal suggestions, and the dashboard. Lean bulk runs a small surplus; Recomposition targets maintenance with high protein; Cut runs a protein-protected deficit.</p>
+      <div class="seg-toggle" id="goalModeToggle">
+        <button class="seg-btn" data-goal-mode="bulk" type="button">Lean Bulk</button>
+        <button class="seg-btn" data-goal-mode="recomp" type="button">Recomp</button>
+        <button class="seg-btn" data-goal-mode="cut" type="button">Cut</button>
+      </div>
     </div>
     <div class="settings-field" id="cutWeeksField">
       <label>Length (weeks)</label>
@@ -806,6 +887,35 @@
       <input type="number" inputmode="numeric" id="setCutDeficit" class="field-input tabular">
     </div>
     <div class="settings-hint" id="cutPreview"></div>
+    <div class="settings-divider"></div>
+    <div class="settings-field">
+      <label>Body fat % (optional)</label>
+      <p class="settings-hint">Enter a known BF% from a scan or caliper reading, or leave it blank and fill in neck/waist/hip below for a tape-measure estimate (Navy method). Powers the lean-mass and FFMI metrics below.</p>
+      <input type="number" inputmode="decimal" id="setBodyFatPct" class="field-input tabular" placeholder="e.g. 14">
+    </div>
+    <div class="settings-field">
+      <label>Neck (inches)</label>
+      <input type="number" inputmode="decimal" id="setNeckIn" class="field-input tabular">
+    </div>
+    <div class="settings-field">
+      <label>Waist, at navel (inches)</label>
+      <input type="number" inputmode="decimal" id="setWaistIn" class="field-input tabular">
+    </div>
+    <div class="settings-field" id="setHipField">
+      <label>Hip, widest point (inches)</label>
+      <input type="number" inputmode="decimal" id="setHipIn" class="field-input tabular">
+    </div>
+    <div class="settings-hint" id="bodyFatPreview"></div>
+    <div class="settings-divider"></div>
+    <div class="settings-field">
+      <label>Hero theme</label>
+      <p class="settings-hint">Reskins your dashboard's Hero Stat Card — colors and callsign flavor only, nothing tied to any real character or brand.</p>
+      <div class="seg-toggle" id="heroThemeToggle">
+        <button class="seg-btn" data-hero-theme="standard" type="button">Standard</button>
+        <button class="seg-btn" data-hero-theme="asgard" type="button">Asgard</button>
+        <button class="seg-btn" data-hero-theme="soldier" type="button">Soldier</button>
+      </div>
+    </div>
     <div class="settings-divider"></div>
     <div class="settings-field">
       <label>Calories</label>
@@ -1493,7 +1603,7 @@
   // ---------- State ----------
   function blankState(){
     return {
-      settings: { calorieTarget: 2450, proteinTarget: 180, carbTarget: 250, fatTarget: 70, soundEnabled: true, heightIn: 66, age: 33, sex: "male", surplus: 300, autoTarget: false, cutMode: false, cutStartDate: null, cutStartWeightLbs: null, cutWeeks: 3, cutDeficitPct: 0.20 },
+      settings: { calorieTarget: 2450, proteinTarget: 180, carbTarget: 250, fatTarget: 70, soundEnabled: true, heightIn: 66, age: 33, sex: "male", surplus: 300, autoTarget: false, cutMode: false, cutStartDate: null, cutStartWeightLbs: null, cutWeeks: 3, cutDeficitPct: 0.20, goalMode: "bulk", bodyFatPct: null, neckIn: null, waistIn: null, hipIn: null, heroTheme: "standard" },
       weight: [],      // {date, lbs}
       meals: [],       // {id, date, name, kcal, protein, carbs, fat}
       favorites: [],   // {id, name, kcal, protein, carbs, fat}
@@ -1682,9 +1792,42 @@
     }
     return { daysElapsed, daysLeft, totalDays, startLbs, nowLbs, pctChange, weeklyRate, ended: daysLeft <= 0 };
   }
-  function effectiveMacroTargets(){
+  // Recomposition: eat at estimated maintenance (no deficit, no surplus) with
+  // protein pushed to the top of the effective range for trained lifters
+  // (~1.1g/lb, inside Helms et al. 2014's 2.3-3.1 g/kg lean mass band) since
+  // simultaneous fat loss + muscle gain depends on protein doing double duty.
+  // Fat held at the same ~0.35g/lb hormonal floor as the cut. Carbs fill the rest.
+  function recompTargets(){
+    const lbs = latestWeightLbs();
+    const b = computeBurn();
+    const maintenance = b ? b.total : state.settings.calorieTarget;
+    const proteinTarget = lbs ? Math.round(lbs * 1.1) : state.settings.proteinTarget;
+    const fatTarget = lbs ? Math.round(lbs * 0.35) : state.settings.fatTarget;
+    let calTarget = Math.round(maintenance);
+    let carbTarget = Math.max(Math.round((calTarget - proteinTarget*4 - fatTarget*9) / 4), 75);
+    calTarget = proteinTarget*4 + carbTarget*4 + fatTarget*9;
+    return { calTarget, proteinTarget, carbTarget, fatTarget, maintenance };
+  }
+  function goalMode(){ return state.settings.goalMode || (state.settings.cutMode ? "cut" : "bulk"); }
+  function setGoalMode(mode){
+    state.settings.goalMode = mode;
+    state.settings.cutMode = (mode === "cut");
     if(state.settings.cutMode){
+      state.settings.cutStartDate = todayISO();
+      state.settings.cutStartWeightLbs = latestWeightLbs();
+    } else {
+      state.settings.cutStartDate = null;
+      state.settings.cutStartWeightLbs = null;
+    }
+  }
+  function effectiveMacroTargets(){
+    const mode = goalMode();
+    if(mode === "cut"){
       const t = cutTargets();
+      return { protein: t.proteinTarget, carbs: t.carbTarget, fat: t.fatTarget };
+    }
+    if(mode === "recomp"){
+      const t = recompTargets();
       return { protein: t.proteinTarget, carbs: t.carbTarget, fat: t.fatTarget };
     }
     return { protein: state.settings.proteinTarget, carbs: state.settings.carbTarget, fat: state.settings.fatTarget };
@@ -1713,12 +1856,119 @@
     document.getElementById("cutNote").textContent = parts.join(" ");
   }
   function effectiveTarget(){
-    if(state.settings.cutMode) return cutTargets().calTarget;
+    const mode = goalMode();
+    if(mode === "cut") return cutTargets().calTarget;
+    if(mode === "recomp") return recompTargets().calTarget;
     if(state.settings.autoTarget){
       const b = computeBurn();
       if(b) return Math.round(b.suggested);
     }
     return state.settings.calorieTarget;
+  }
+  // ---------- Body-fat % + derived health metrics ----------
+  // Navy circumference method (Hodgdon & Beckett 1984) — the standard
+  // tape-measure estimate when a direct BF% isn't known. Inches in/out.
+  function estimateBodyFatPct(){
+    const st = state.settings;
+    const h = st.heightIn, neck = st.neckIn, waist = st.waistIn, hip = st.hipIn;
+    if(!h || !neck || !waist) return null;
+    if(st.sex === "female"){
+      if(!hip) return null;
+      const v = 163.205*Math.log10(waist + hip - neck) - 97.684*Math.log10(h) - 78.387;
+      return v > 0 ? Math.round(v*10)/10 : null;
+    }
+    const v = 86.010*Math.log10(waist - neck) - 70.041*Math.log10(h) + 36.76;
+    return v > 0 ? Math.round(v*10)/10 : null;
+  }
+  function effectiveBodyFatPct(){
+    if(state.settings.bodyFatPct) return state.settings.bodyFatPct;
+    return estimateBodyFatPct();
+  }
+  // FFMI normalized to 5'10" (Kouri et al. 1995) — lets a lean-mass number be
+  // compared against published natural-lifter norms (~25 is a common ceiling).
+  function computeHealthMetrics(){
+    const lbs = latestWeightLbs();
+    const bf = effectiveBodyFatPct();
+    const h = state.settings.heightIn;
+    if(!lbs) return null;
+    const kg = lbs / LB_PER_KG;
+    const heightM = h * 0.0254;
+    const b = computeBurn();
+    const bmr = Math.round(restingBurn(lbs));
+    const tdee = b ? Math.round(b.total) : null;
+    let fatMassLbs = null, leanMassLbs = null, ffmi = null, proteinPerLeanLb = null;
+    if(bf){
+      fatMassLbs = Math.round(lbs * (bf/100) * 10) / 10;
+      leanMassLbs = Math.round((lbs - fatMassLbs) * 10) / 10;
+      const leanKg = leanMassLbs / LB_PER_KG;
+      ffmi = Math.round((leanKg / (heightM*heightM) + 6.1*(1.8 - heightM)) * 10) / 10;
+      const targets = effectiveMacroTargets();
+      proteinPerLeanLb = Math.round((targets.protein / leanMassLbs) * 100) / 100;
+    }
+    return { lbs, bf, fatMassLbs, leanMassLbs, ffmi, bmr, tdee, proteinPerLeanLb };
+  }
+  // ---------- Performance-based autoregulation ----------
+  // Epley-formula estimated 1RM: weight x (1 + reps/30). Trending each
+  // exercise's best e1RM per session over the last ~5 weeks gives a rough
+  // read on whether strength is moving up, flat, or down.
+  function epley1RM(weight, reps){ return weight * (1 + reps/30); }
+  function getPerformanceTrend(){
+    const since = isoDateOffset(todayISO(), -35);
+    const mid = isoDateOffset(todayISO(), -17);
+    let earlyBest = [], recentBest = [];
+    Object.values(state.workouts).forEach(entries=>{
+      entries.forEach(e=>{
+        if(e.date < since || !e.sets || !e.sets.length) return;
+        const best = Math.max(...e.sets.map(s=> epley1RM(s.weight||0, s.reps||0)));
+        if(e.date < mid) earlyBest.push(best); else recentBest.push(best);
+      });
+    });
+    if(earlyBest.length < 2 || recentBest.length < 2) return null;
+    const avg = arr => arr.reduce((a,b)=>a+b,0) / arr.length;
+    const early = avg(earlyBest), recent = avg(recentBest);
+    const pctChange = ((recent - early) / early) * 100;
+    return { early, recent, pctChange, sessions: earlyBest.length + recentBest.length };
+  }
+  function getWeightTrend(){
+    const w = sortedWeight();
+    if(w.length < 4) return null;
+    const recent7 = w.filter(x=> x.date >= isoDateOffset(todayISO(), -6));
+    const prior = w.filter(x=> x.date >= isoDateOffset(todayISO(), -28) && x.date < isoDateOffset(todayISO(), -21));
+    if(!recent7.length || !prior.length) return null;
+    const avg = arr => arr.reduce((a,b)=>a+b.lbs,0) / arr.length;
+    const nowAvg = avg(recent7), thenAvg = avg(prior);
+    return { nowAvg, thenAvg, pctChange: ((nowAvg - thenAvg)/thenAvg)*100 };
+  }
+  // Rule-based matrix combining strength trend + weight trend against the
+  // current goal mode, grounded in Helms et al. 2014 (performance as the
+  // signal to adjust intake during a diet) and Garthe et al. 2013 (slower
+  // controlled gains preserve more lean mass than fast ones).
+  function getPerformanceSuggestion(){
+    const perf = getPerformanceTrend();
+    const wt = getWeightTrend();
+    const mode = goalMode();
+    if(!perf && !wt) return "Log a few more weeks of sets and weigh-ins and this will start picking up on real trends.";
+    const perfDown = perf && perf.pctChange < -3;
+    const perfUp = perf && perf.pctChange > 3;
+    const wtUp = wt && wt.pctChange > 0.5;
+    const wtDown = wt && wt.pctChange < -0.5;
+    const wtFlat = wt && Math.abs(wt.pctChange) <= 0.5;
+    if(mode === "cut"){
+      if(perfDown && wtDown) return "Strength is slipping alongside the scale drop — per Helms et al. 2014, that's the cue to ease the deficit a bit so training performance (and muscle) holds up better.";
+      if(perfUp && wtDown) return "Still getting stronger while losing weight — the deficit is well-judged right now. Keep it as is.";
+      if(!wtDown) return "Scale isn't moving down much — consider tightening the deficit slightly if fat loss has stalled.";
+      return "Performance is holding steady through the deficit — a good sign the pace is sustainable.";
+    }
+    if(mode === "recomp"){
+      if(perfUp && wtFlat) return "Strength trending up at a stable bodyweight — that's the recomposition signature working as intended.";
+      if(perfDown) return "Strength dipping at maintenance calories — Helms et al. 2014 suggests a small calorie bump could help recovery without derailing the recomp.";
+      return "Keep bodyweight roughly flat and let the protein/training do the work — recomposition is slow by nature.";
+    }
+    // bulk
+    if(wtUp && perfUp) return "Weight and strength are both climbing — the surplus is doing its job.";
+    if(wtUp && !perfUp) return "Gaining weight without matching strength gains — per Garthe et al. 2013, a slower surplus tends to put more of that gain toward muscle instead of fat.";
+    if(!wtUp && perfUp) return "Strength is climbing even with weight fairly flat — consider nudging the surplus up slightly if gaining is the priority.";
+    return "Nothing dramatic either way yet — stay consistent and check back in a couple more weeks.";
   }
   function renderBurn(){
     const b = computeBurn();
@@ -1789,6 +2039,72 @@
     renderWeightChart("weightChart", "weightTrendStat");
     renderDashMealList(meals);
     renderStandby();
+    renderHealthMetricsCard();
+    renderPerformanceCard();
+    renderHeroCard();
+  }
+  // ---------- Health metrics card ----------
+  function renderHealthMetricsCard(){
+    const card = document.getElementById("healthMetricsCard");
+    const m = computeHealthMetrics();
+    card.hidden = !m || !m.bf;
+    if(!m || !m.bf) return;
+    document.getElementById("hmBodyFat").textContent = `${m.bf}%`;
+    document.getElementById("hmLeanMass").textContent = `${m.leanMassLbs} lb`;
+    document.getElementById("hmFatMass").textContent = `${m.fatMassLbs} lb`;
+    document.getElementById("hmFfmi").textContent = m.ffmi;
+    const parts = [`BMR ${m.bmr.toLocaleString()} kcal`];
+    if(m.tdee) parts.push(`est. maintenance ${m.tdee.toLocaleString()} kcal`);
+    if(m.proteinPerLeanLb) parts.push(`${m.proteinPerLeanLb}g protein per lb lean mass (research range is roughly 1-1.3g)`);
+    if(m.ffmi >= 25) parts.push("FFMI 25 is near the natural-lifter ceiling in the literature — gains from here tend to slow.");
+    document.getElementById("hmNote").textContent = parts.join(" · ");
+  }
+  // ---------- Performance insight card ----------
+  function renderPerformanceCard(){
+    document.getElementById("performanceNote").textContent = getPerformanceSuggestion();
+  }
+  // ---------- Hero Stat Card (original hero-HUD dashboard) ----------
+  // Flavor text only — original names/classes, no trademarked characters.
+  const HERO_CLASS_BY_MODE = {
+    bulk: "Vanguard — Lean Bulk",
+    recomp: "Phantom Blade — Recomposition",
+    cut: "Striker — Cutting Phase"
+  };
+  function computeThisWeekCompletionPct(){
+    const all = getAllProgramExercisesFlat();
+    if(!all.length) return null;
+    const done = all.filter(ex=> wasLoggedThisWeek(ex.name)).length;
+    return (done / all.length) * 100;
+  }
+  function heroLevel(){
+    const days = new Set();
+    Object.values(state.workouts).forEach(entries=> entries.forEach(e=>{ if(e.sets && e.sets.length) days.add(e.date); }));
+    return Math.max(1, Math.min(99, Math.floor(days.size / 3) + 1));
+  }
+  function renderHeroCard(){
+    document.getElementById("hudLevelBadge").textContent = `LV ${heroLevel()}`;
+    document.getElementById("hudHeroName").textContent = "ALBERT";
+    document.getElementById("hudHeroClass").textContent = HERO_CLASS_BY_MODE[goalMode()] || HERO_CLASS_BY_MODE.bulk;
+
+    // STR: performance trend, centered at 50% (flat), +/- scaled by % change.
+    const perf = getPerformanceTrend();
+    const strPct = perf ? Math.max(4, Math.min(100, 50 + perf.pctChange*3)) : 50;
+    document.getElementById("hudStrFill").style.width = strPct + "%";
+    document.getElementById("hudStrText").textContent = perf ? `${perf.pctChange>=0?"+":""}${Math.round(perf.pctChange)}%` : "–";
+
+    // VIT: this week's exercise-completion ratio (reuses the weekly tracker's own math).
+    const weekPct = computeThisWeekCompletionPct();
+    const vitPct = weekPct !== null ? Math.max(4, Math.min(100, weekPct)) : 50;
+    document.getElementById("hudVitFill").style.width = vitPct + "%";
+    document.getElementById("hudVitText").textContent = weekPct !== null ? `${Math.round(weekPct)}%` : "–";
+
+    // PWR: today's protein vs. target.
+    const totals = dailyTotals(todaysMeals());
+    const macroTargets = effectiveMacroTargets();
+    const pwrRaw = macroTargets.protein > 0 ? (totals.protein/macroTargets.protein)*100 : 0;
+    const pwrPct = Math.max(4, Math.min(100, pwrRaw));
+    document.getElementById("hudPwrFill").style.width = pwrPct + "%";
+    document.getElementById("hudPwrText").textContent = `${Math.round(Math.min(100,pwrRaw))}%`;
   }
   // Keeps the StandBy-style glanceable view (shown via CSS media query when
   // the phone is landscape and propped up) current. Called from both the
@@ -3345,10 +3661,17 @@
     document.getElementById("setAge").value = state.settings.age;
     document.getElementById("setSurplus").value = state.settings.surplus;
     document.getElementById("setSexBtn").textContent = state.settings.sex === "female" ? "Female" : "Male";
-    document.getElementById("cutModeBtn").textContent = state.settings.cutMode ? "On" : "Off";
     document.getElementById("setCutWeeks").value = state.settings.cutWeeks;
     document.getElementById("setCutDeficit").value = Math.round(state.settings.cutDeficitPct * 100);
+    document.getElementById("setBodyFatPct").value = state.settings.bodyFatPct || "";
+    document.getElementById("setNeckIn").value = state.settings.neckIn || "";
+    document.getElementById("setWaistIn").value = state.settings.waistIn || "";
+    document.getElementById("setHipIn").value = state.settings.hipIn || "";
+    document.getElementById("setHipField").hidden = state.settings.sex !== "female";
+    renderGoalModeUI();
+    renderHeroThemeUI();
     renderCutPreview();
+    renderBodyFatPreview();
     document.getElementById("settingsModal").hidden = false;
   });
   document.getElementById("soundToggleBtn").addEventListener("click", ()=>{
@@ -3357,34 +3680,82 @@
     document.getElementById("soundToggleBtn").textContent = state.settings.soundEnabled ? "On" : "Off";
     showToast(state.settings.soundEnabled ? "Sound on" : "Sound off");
   });
+  function renderGoalModeUI(){
+    document.querySelectorAll("#goalModeToggle .seg-btn").forEach(btn=>{
+      btn.classList.toggle("active", btn.dataset.goalMode === goalMode());
+    });
+    const cut = goalMode() === "cut";
+    document.getElementById("cutWeeksField").hidden = !cut;
+    document.getElementById("cutDeficitField").hidden = !cut;
+  }
   function renderCutPreview(){
     const el = document.getElementById("cutPreview");
-    if(!state.settings.cutMode){ el.textContent = ""; return; }
-    const t = cutTargets();
-    el.textContent = `Preview: ${t.calTarget.toLocaleString()} kcal · ${t.proteinTarget}P / ${t.carbTarget}C / ${t.fatTarget}F — recalculates daily from your logged weight and burn.`;
-  }
-  document.getElementById("cutModeBtn").addEventListener("click", ()=>{
-    state.settings.cutMode = !state.settings.cutMode;
-    if(state.settings.cutMode){
-      state.settings.cutStartDate = todayISO();
-      state.settings.cutStartWeightLbs = latestWeightLbs();
+    const mode = goalMode();
+    if(mode === "cut"){
+      const t = cutTargets();
+      el.textContent = `Preview: ${t.calTarget.toLocaleString()} kcal · ${t.proteinTarget}P / ${t.carbTarget}C / ${t.fatTarget}F — recalculates daily from your logged weight and burn.`;
+    } else if(mode === "recomp"){
+      const t = recompTargets();
+      el.textContent = `Preview: ${t.calTarget.toLocaleString()} kcal (maintenance) · ${t.proteinTarget}P / ${t.carbTarget}C / ${t.fatTarget}F — recalculates daily from your logged weight and burn.`;
     } else {
-      state.settings.cutStartDate = null;
-      state.settings.cutStartWeightLbs = null;
+      el.textContent = "";
     }
-    saveState();
-    document.getElementById("cutModeBtn").textContent = state.settings.cutMode ? "On" : "Off";
-    mealPhaseTab = state.settings.cutMode ? "cut" : "bulk";
-    showAllRecipes = false;
-    renderCutPreview();
-    showToast(state.settings.cutMode ? "Cutting phase started" : "Cutting phase ended");
-    renderDashboard();
-    renderFoodView();
+  }
+  function renderBodyFatPreview(){
+    const el = document.getElementById("bodyFatPreview");
+    const bf = effectiveBodyFatPct();
+    if(!bf){ el.textContent = "Enter neck + waist (+ hip for women) for a tape-measure estimate."; return; }
+    const source = state.settings.bodyFatPct ? "entered" : "estimated from measurements";
+    el.textContent = `Body fat: ${bf}% (${source}).`;
+  }
+  document.querySelectorAll("#goalModeToggle .seg-btn").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      setGoalMode(btn.dataset.goalMode);
+      saveState();
+      mealPhaseTab = state.settings.cutMode ? "cut" : "bulk";
+      showAllRecipes = false;
+      renderGoalModeUI();
+      renderCutPreview();
+      const labels = { bulk: "Lean bulk", recomp: "Recomposition", cut: "Cutting phase" };
+      showToast(`${labels[btn.dataset.goalMode]} set`);
+      renderDashboard();
+      renderFoodView();
+    });
+  });
+  function renderHeroThemeUI(){
+    document.querySelectorAll("#heroThemeToggle .seg-btn").forEach(btn=>{
+      btn.classList.toggle("active", btn.dataset.heroTheme === state.settings.heroTheme);
+    });
+  }
+  document.querySelectorAll("#heroThemeToggle .seg-btn").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      state.settings.heroTheme = btn.dataset.heroTheme;
+      saveState();
+      document.documentElement.dataset.theme = state.settings.heroTheme;
+      renderHeroThemeUI();
+      renderHeroCard();
+      showToast("Hero theme updated");
+    });
   });
   document.getElementById("setSexBtn").addEventListener("click", ()=>{
     state.settings.sex = state.settings.sex === "female" ? "male" : "female";
     document.getElementById("setSexBtn").textContent = state.settings.sex === "female" ? "Female" : "Male";
+    document.getElementById("setHipField").hidden = state.settings.sex !== "female";
+    renderBodyFatPreview();
     saveState();
+  });
+  ["setBodyFatPct","setNeckIn","setWaistIn","setHipIn"].forEach(id=>{
+    document.getElementById(id).addEventListener("input", ()=>{
+      const bfVal = parseFloat(document.getElementById("setBodyFatPct").value);
+      state.settings.bodyFatPct = isNaN(bfVal) ? null : bfVal;
+      const neckVal = parseFloat(document.getElementById("setNeckIn").value);
+      state.settings.neckIn = isNaN(neckVal) ? null : neckVal;
+      const waistVal = parseFloat(document.getElementById("setWaistIn").value);
+      state.settings.waistIn = isNaN(waistVal) ? null : waistVal;
+      const hipVal = parseFloat(document.getElementById("setHipIn").value);
+      state.settings.hipIn = isNaN(hipVal) ? null : hipVal;
+      renderBodyFatPreview();
+    });
   });
   document.getElementById("settingsClose").addEventListener("click", ()=>{
     document.getElementById("settingsModal").hidden = true;
@@ -3570,7 +3941,7 @@
   enterSubmits(["smartGrams"], "smartLogNowBtn");
   enterSubmits(["smartFallbackKcal"], "smartFallbackLogBtn");
   enterSubmits(["builderMealName"], "builderLogBtn");
-  enterSubmits(["setCalTarget","setProteinTarget","setCarbTarget","setFatTarget","setHeightIn","setAge","setSurplus","setCutWeeks","setCutDeficit"], "settingsSaveBtn");
+  enterSubmits(["setCalTarget","setProteinTarget","setCarbTarget","setFatTarget","setHeightIn","setAge","setSurplus","setCutWeeks","setCutDeficit","setBodyFatPct","setNeckIn","setWaistIn","setHipIn"], "settingsSaveBtn");
   enterSubmits(["stepsInput"], "stepsSaveBtn");
   enterSubmits(["plannedStepsInput"], "plannedStepsSaveBtn");
 
@@ -3759,6 +4130,7 @@
   // ---------- Init ----------
   initSwipeToDelete(document.getElementById("foodLogList"));
   initSwipeToDelete(document.getElementById("weightHistoryList"));
+  document.documentElement.dataset.theme = state.settings.heroTheme || "standard";
   document.getElementById("todayDateLabel").textContent = new Date().toLocaleDateString(undefined, { weekday:"short", month:"short", day:"numeric" });
   if(loadRestTimer()) ensureTimerPolling();
   renderDashboard();

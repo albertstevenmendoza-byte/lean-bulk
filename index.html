@@ -1232,6 +1232,68 @@
   html[data-style="doom"] .sb-clock{ font-family: var(--font-doom); font-weight:900; }
   html[data-style="doom"] .sb-frame{ opacity:0.9; }
   html[data-style="doom"] .nav-hero-badge{ background: radial-gradient(circle at 50% 32%, rgba(255,90,30,0.45), #3b2d2b 72%); }
+
+  /* =====================================================================
+     MOTION LAYER — reveals, draw-ins, press-tilt, ambient life, waveform
+     ===================================================================== */
+  /* Reveal on scroll: start state per look; JS removes the classes after. */
+  .rv{ opacity:0; transform: translateY(18px) scale(0.97);
+    transition: opacity 0.55s ease, transform 0.65s cubic-bezier(.2,1.25,.4,1), filter 0.6s ease; }
+  .rv.revealed{ opacity:1; transform:none; filter:none; }
+  html[data-style="movie"] .rv{ filter: blur(4px) brightness(1.8) saturate(1.4); transform: translateY(10px) scaleY(0.92); transform-origin: top center; }
+  html[data-style="comic"] .rv{ transform: scale(0.6) rotate(-5deg); transition-timing-function: ease, cubic-bezier(.2,1.7,.4,1); }
+  html[data-style="comic"] .hud-card.rv.revealed{ transform: rotate(-0.8deg); }
+  html[data-style="doom"] .rv{ transform: translateY(26px); filter: blur(4px) sepia(1) saturate(4) hue-rotate(-20deg) brightness(1.4); }
+  @media (prefers-reduced-motion: reduce){ .rv{ opacity:1 !important; transform:none !important; filter:none !important; } }
+
+  /* Draw-ins: rings, bars and the weight line fill themselves */
+  .wg-ring-fill{ animation: ringDraw 0.9s cubic-bezier(.22,1,.36,1) both; }
+  @keyframes ringDraw{ from{ stroke-dashoffset: 263.9; } }
+  .wg-bar-fill, .wg-progress > div{ animation: barGrow 0.8s cubic-bezier(.22,1,.36,1) both; }
+  @keyframes barGrow{ from{ width:0; } }
+  .wg-spark polyline{ stroke-dasharray: 100; animation: sparkDraw 1.2s ease-out both; }
+  @keyframes sparkDraw{ from{ stroke-dashoffset: 100; } to{ stroke-dashoffset: 0; } }
+
+  /* Press-tilt */
+  .hud-card, .wg, .quick-action-btn, .ai-strip, .sb-panel{ transition: transform 0.35s cubic-bezier(.2,1.4,.4,1), box-shadow 0.25s ease; }
+  .tilting{ transition: transform 0.08s ease-out, box-shadow 0.15s ease !important; box-shadow: 0 0 0 1px var(--accent), 0 14px 32px rgba(var(--accent-rgb),0.35) !important; }
+  html[data-style="comic"] .tilting{ box-shadow: 6px 6px 0 var(--ink) !important; }
+
+  /* Ambient life */
+  @keyframes holoFlicker{ 0%, 100%{ opacity:1; filter:none; } 8%{ opacity:0.5; filter: brightness(1.5) hue-rotate(25deg); } 12%{ opacity:1; }
+    16%{ opacity:0.7; filter: brightness(1.3); } 20%{ opacity:1; filter:none; } }
+  html[data-style="movie"] .holo-flicker{ animation: holoFlicker 0.6s steps(2) 1; }
+  @keyframes emberFlare{ 0%, 100%{ filter:none; } 35%{ filter: drop-shadow(0 0 14px rgba(255,100,30,0.95)) brightness(1.12); } }
+  html[data-style="doom"] .ember-flare{ animation: emberFlare 1.2s ease-in-out 1; }
+  .comic-pop{ position:fixed; z-index:440; pointer-events:none; width:30px; height:30px; margin:-15px 0 0 -15px; display:flex; align-items:center; justify-content:center;
+    font-family: var(--font-comic); font-size:22px; color: var(--ink); background:#ffe14d; border:2.5px solid var(--ink); border-radius:50%;
+    box-shadow: 2px 2px 0 var(--ink); animation: comicPopStar 0.95s cubic-bezier(.2,1.6,.4,1) forwards; }
+  @keyframes comicPopStar{ 0%{ transform: scale(0) rotate(-40deg); opacity:0; } 30%{ transform: scale(1.25) rotate(10deg); opacity:1; }
+    70%{ transform: scale(1) rotate(0); opacity:1; } 100%{ transform: scale(0.6) translateY(-18px) rotate(15deg); opacity:0; } }
+  /* Doomsday: molten seam glowing along each panel's lower edge */
+  html[data-style="doom"] .card::after{ content:""; position:absolute; left:12%; right:12%; bottom:-1px; height:2px; border-radius:2px; pointer-events:none;
+    background: linear-gradient(90deg, transparent, #ff6a1f, #ffd27a, #ff6a1f, transparent); background-size: 200% 100%;
+    box-shadow: 0 0 10px rgba(255,100,30,0.8); opacity:0.85; animation: seam 3.6s linear infinite; }
+  @keyframes seam{ to{ background-position: -200% 0; } }
+
+  /* Speaking waveform (ORION) */
+  .ai-wave{ display:none; align-items:center; gap:3px; height:18px; margin-left:6px; vertical-align:middle; }
+  .ai-wave i{ display:block; width:3px; height:100%; border-radius:2px; background: var(--accent); transform-origin: center; animation: waveBar 0.9s ease-in-out infinite; }
+  .ai-wave i:nth-child(2){ animation-delay: -0.2s; } .ai-wave i:nth-child(3){ animation-delay: -0.45s; }
+  .ai-wave i:nth-child(4){ animation-delay: -0.1s; } .ai-wave i:nth-child(5){ animation-delay: -0.6s; }
+  @keyframes waveBar{ 0%, 100%{ transform: scaleY(0.25); } 50%{ transform: scaleY(1); } }
+  html[data-ai="speaking"] .ai-wave{ display:inline-flex; }
+  html[data-ai="speaking"] .ai-strip-go{ display:none; }
+  html[data-style="comic"] .ai-wave i{ background: var(--ink); }
+
+  /* Emblem micro-animations */
+  .rvn-eye{ transform-box: fill-box; transform-origin: center; animation: ravenBlink 5.5s infinite; }
+  @keyframes ravenBlink{ 0%, 93%, 100%{ transform: scaleY(1); } 95%{ transform: scaleY(0.1); } }
+  .nav-btn.active .myth-svg{ animation: emblemBob 3s ease-in-out infinite; transform-origin: 50% 85%; }
+  @keyframes emblemBob{ 0%, 100%{ transform: rotate(0deg); } 30%{ transform: rotate(-5deg); } 60%{ transform: rotate(3deg); } }
+  .ap-spark{ transform-box: fill-box; transform-origin: center; animation: twinkle 2.2s ease-in-out infinite; }
+  @keyframes twinkle{ 0%, 100%{ transform: scale(0.6) rotate(0); opacity:0.6; } 50%{ transform: scale(1.3) rotate(45deg); opacity:1; } }
+  .at-orbit{ transform-box: view-box; transform-origin: 32px 18.5px; animation: spin 9s linear infinite; }
 </style>
 </head>
 <body>
@@ -1279,6 +1341,7 @@
         <span class="ai-orb" aria-hidden="true"><span class="ai-orb-core"></span></span>
         <span class="ai-strip-body"><span class="ai-strip-name" id="aiStripName">ORION</span><span class="ai-strip-text" id="aiStripText"></span></span>
         <span class="ai-strip-go">Talk ›</span>
+        <span class="ai-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
       </button>
       <div class="hud-card" id="heroStatCard">
         <div class="hud-card-bg"></div>
@@ -1651,7 +1714,7 @@
     <div class="modal-header">
       <div class="ai-head">
         <span class="ai-orb big" aria-hidden="true"><span class="ai-orb-core"></span></span>
-        <div><div class="ai-head-name" id="aiHeadName">ORION</div><div class="ai-head-sub">Training &amp; nutrition assistant · on-device</div></div>
+        <div><div class="ai-head-name" id="aiHeadName">ORION <span class="ai-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></div><div class="ai-head-sub">Training &amp; nutrition assistant · on-device</div></div>
       </div>
       <button class="icon-btn" id="aiClose" aria-label="Close">✕</button>
     </div>
@@ -5821,7 +5884,7 @@
     if(vals.length < 2) return "";
     const min = Math.min(...vals), max = Math.max(...vals), span = (max - min) || 1;
     const pts = vals.map((v,i)=> `${(i/(vals.length-1)*100).toFixed(1)},${(34 - (v-min)/span*30).toFixed(1)}`).join(" ");
-    return `<svg class="wg-spark" viewBox="0 0 100 36" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}"/></svg>`;
+    return `<svg class="wg-spark" viewBox="0 0 100 36" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}" pathLength="100"/></svg>`;
   }
   function sessionsThisWeek(){
     const since = isoDateOffset(todayISO(), -6), days = new Set();
@@ -5857,12 +5920,12 @@
             `<circle class="ring-track" cx="100" cy="100" r="88"/><circle class="ring-fill" cx="100" cy="100" r="88" style="stroke-dasharray:${RING_CIRC};stroke-dashoffset:${off}"/></svg>` +
             `<div class="sb-gauge-center"><div class="sb-gauge-kicker">Fuel</div><div class="standby-cal-value tabular">${aiR(totals.kcal)}</div><div class="standby-cal-label">of <span class="tabular">${aiR(kt)}</span> kcal</div></div></div>`;
         }
-        const ring = wRing(totals.kcal/kt, "var(--accent)", aiR(totals.kcal), `of ${aiR(kt)}`);
+        const ring = wRing(totals.kcal/kt, "var(--accent)", wCount(Math.round(totals.kcal), "w-cal"), `of ${aiR(kt)}`);
         if(!big) return ring;
         return `<div class="wg-row">${ring}<div class="wg-stack"><div class="wg-big tabular">${aiR(Math.abs(left))}</div><div class="wg-sub">${left >= 0 ? "kcal left today" : "kcal over today"}</div><div class="wg-sub">${aiR(totals.protein)} / ${mt.protein} g protein</div></div></div>`;
       }
       case "protein": {
-        const ring = wRing(totals.protein/mt.protein, "var(--protein)", `${aiR(totals.protein)}g`, `of ${mt.protein}g`);
+        const ring = wRing(totals.protein/mt.protein, "var(--protein)", wCount(Math.round(totals.protein), "w-pro", "g"), `of ${mt.protein}g`);
         if(!big) return ring;
         const rem = mt.protein - totals.protein;
         return `<div class="wg-row">${ring}<div class="wg-stack"><div class="wg-big tabular">${rem > 0 ? aiR(rem) + "g" : "Done"}</div><div class="wg-sub">${rem > 0 ? "protein to go" : "protein target hit"}</div></div></div>`;
@@ -5874,17 +5937,17 @@
         const ws = weightSummary();
         if(!ws) return `<div class="wg-big">–</div><div class="wg-sub">No weigh-ins yet</div>`;
         const d = ws.delta === null ? "" : `${ws.delta > 0 ? "▲" : ws.delta < 0 ? "▼" : "■"} ${Math.abs(ws.delta)} lb this week`;
-        return `<div class="wg-big tabular">${ws.latest}<small> lb</small></div><div class="wg-sub">7-day avg ${ws.avg}</div>${d ? `<div class="wg-sub">${d}</div>` : ""}${big ? wSpark(ws.spark) : ""}`;
+        return `<div class="wg-big tabular">${wCount(ws.latest, "w-wt", "", Number.isInteger(ws.latest) ? 0 : 1)}<small> lb</small></div><div class="wg-sub">7-day avg ${ws.avg}</div>${d ? `<div class="wg-sub">${d}</div>` : ""}${big ? wSpark(ws.spark) : ""}`;
       }
       case "training": {
         const n = sessionsThisWeek(), pct = computeThisWeekCompletionPct();
         const ring = wRing((pct||0)/100, "var(--good)", `${Math.round(pct||0)}%`, "program");
         if(!big) return `<div class="wg-row tight">${ring}</div><div class="wg-sub center">${n} session${n === 1 ? "" : "s"} this week</div>`;
-        return `<div class="wg-row">${ring}<div class="wg-stack"><div class="wg-big tabular">${n}</div><div class="wg-sub">session${n === 1 ? "" : "s"} in the last 7 days</div><div class="wg-sub">${didLiftToday() ? "Trained today ✓" : "Not trained today"}</div></div></div>`;
+        return `<div class="wg-row">${ring}<div class="wg-stack"><div class="wg-big tabular">${wCount(n, "w-ses")}</div><div class="wg-sub">session${n === 1 ? "" : "s"} in the last 7 days</div><div class="wg-sub">${didLiftToday() ? "Trained today ✓" : "Not trained today"}</div></div></div>`;
       }
       case "streak": {
         const st = computeWeeklyStreak();
-        return `<div class="wg-big huge tabular">${st}</div><div class="wg-sub">week${st === 1 ? "" : "s"} in a row</div>`;
+        return `<div class="wg-big huge tabular">${wCount(st, "w-streak")}</div><div class="wg-sub">week${st === 1 ? "" : "s"} in a row</div>`;
       }
       case "strength": {
         const p = getPerformanceTrend(), tl = topLift();
@@ -5908,14 +5971,14 @@
       case "engine": {
         const m = computeAdaptiveModel();
         if(!m) return `<div class="wg-big">–</div><div class="wg-sub">Log a weight to start</div>`;
-        return `<div class="wg-big tabular">${aiR(m.kcal)}</div><div class="wg-sub">target · ${GOAL_LABEL[m.mode]}</div><div class="wg-sub">maint. ${aiR(m.maintenance)}</div>` +
+        return `<div class="wg-big tabular">${wCount(m.kcal, "w-eng")}</div><div class="wg-sub">target · ${GOAL_LABEL[m.mode]}</div><div class="wg-sub">maint. ${aiR(m.maintenance)}</div>` +
           (big ? `<div class="wg-sub">${m.observed !== null ? `Learned · ${Math.round(m.confidence*100)}% sure` : "Estimating from formula"}</div>` : "");
       }
       case "countdown": {
         const cd = countdownInfo();
         if(!cd) return `<div class="wg-big">–</div><div class="wg-sub">Set a date in Settings</div>`;
         if(cd.days <= 0) return `<div class="wg-big">${cd.days === 0 ? "Today" : "Arrived"}</div><div class="wg-sub">${wEsc(cd.label)}</div>`;
-        return `<div class="wg-big huge tabular">${cd.days}</div><div class="wg-sub">day${cd.days === 1 ? "" : "s"} to ${wEsc(cd.label)}</div>` +
+        return `<div class="wg-big huge tabular">${wCount(cd.days, "w-cd")}</div><div class="wg-sub">day${cd.days === 1 ? "" : "s"} to ${wEsc(cd.label)}</div>` +
           (big ? `<div class="wg-sub">${cd.dateText} · ${Math.floor(cd.days/7)} wk ${cd.days % 7} d of training left</div>` : "");
       }
       case "rest": {
@@ -5945,6 +6008,8 @@
     grid.innerHTML = list.map(widgetTile).join("") + (widgetEditing ? `<button class="wg wg-add s" id="wgAddTile" aria-label="Add widget"><span>+</span>Add widget</button>` : "");
     document.getElementById("widgetEditBtn").textContent = widgetEditing ? "Done" : "Edit";
     if(!list.length && !widgetEditing) grid.innerHTML = `<button class="wg wg-add m" id="wgAddTile"><span>+</span>Add widgets</button>`;
+    runCountUps(grid);
+    revealScan(grid);
   }
   function refreshLiveWidgets(){
     document.querySelectorAll('#widgetGrid .wg[data-wid="rest"] .wg-body').forEach(b=>{ b.innerHTML = widgetBody("rest", "s"); });
@@ -6056,7 +6121,7 @@
       `<path d="M4 25.5 L17.5 20.5 L18.4 30.4 Z" fill="#3a4351"/>` +
       `<path d="M28 33 C37 34.5 46.5 39 54.5 46.5" stroke="url(#${sheen})" stroke-width="2.4" fill="none" stroke-linecap="round"/>` +
       `<path d="M30 39.5 C37.5 41 44 44 49.5 48.5" stroke="#5d6f88" stroke-width="1.2" fill="none" stroke-linecap="round" opacity=".8"/>` +
-      `<circle cx="27.2" cy="19.6" r="2.6" style="fill:var(--accent)" stroke="#0b0f14" stroke-width=".8"/><circle cx="26.6" cy="18.9" r=".8" fill="#fff"/></svg>`;
+      `<circle class="rvn-eye" cx="27.2" cy="19.6" r="2.6" style="fill:var(--accent)" stroke="#0b0f14" stroke-width=".8"/><circle cx="26.6" cy="18.9" r=".8" fill="#fff"/></svg>`;
   }
   function appleSVG(){
     const n = mythUid(), gold = `apG${n}`, glow = `apL${n}`;
@@ -6069,7 +6134,7 @@
       `<path class="myth-outline" d="M35 13.5 C40.5 6.5 49 7.5 52 10 C48 16.5 41 17.5 35 13.5 Z" style="fill:var(--accent)" stroke="#1d2530" stroke-width="1"/>` +
       `<path d="M37 12.8 C42 11.2 46 10.6 50 10.4" stroke="#1d2530" stroke-width=".7" opacity=".6" fill="none"/>` +
       `<ellipse cx="21.5" cy="29" rx="4.2" ry="7.2" transform="rotate(-18 21.5 29)" fill="#fffbe6" opacity=".7"/>` +
-      `<path d="M50 44 l1.6 3.6 3.6 1.6 -3.6 1.6 -1.6 3.6 -1.6 -3.6 -3.6 -1.6 3.6 -1.6 z" fill="#fff7cf"/></svg>`;
+      `<path class="ap-spark" d="M50 44 l1.6 3.6 3.6 1.6 -3.6 1.6 -1.6 3.6 -1.6 -3.6 -3.6 -1.6 3.6 -1.6 z" fill="#fff7cf"/></svg>`;
   }
   function atlasSVG(){
     const n = mythUid(), sea = `atS${n}`, bronze = `atB${n}`;
@@ -6085,7 +6150,7 @@
       `<circle class="myth-outline" cx="32" cy="18.5" r="15" fill="url(#${sea})" stroke="#0c1c33" stroke-width="1.3"/>` +
       `<ellipse cx="32" cy="18.5" rx="15" ry="5.2" fill="none" stroke="#d8ecff" stroke-opacity=".55" stroke-width="1"/>` +
       `<ellipse cx="32" cy="18.5" rx="6.2" ry="15" fill="none" stroke="#d8ecff" stroke-opacity=".45" stroke-width="1"/>` +
-      `<ellipse cx="32" cy="18.5" rx="20" ry="6.6" transform="rotate(-24 32 18.5)" fill="none" stroke="#e6b86a" stroke-width="2.3"/>` +
+      `<g class="at-orbit"><ellipse cx="32" cy="18.5" rx="20" ry="6.6" transform="rotate(-24 32 18.5)" fill="none" stroke="#e6b86a" stroke-width="2.3"/></g>` +
       `<path d="M38.5 8.6 l1.3 2.9 2.9 1.3 -2.9 1.3 -1.3 2.9 -1.3 -2.9 -2.9 -1.3 2.9 -1.3 z" style="fill:var(--accent)"/></svg>`;
   }
   const MYTH_ICONS = { raven: ()=> ravenSVG(), apple: ()=> appleSVG(), hammer: ()=> hammerSVG(), atlas: ()=> atlasSVG() };
@@ -6121,6 +6186,124 @@
     });
   }
 
+  // ---------- Motion engine: reveal-on-scroll, count-ups, press-tilt, ambient life ----------
+  // Everything here is opacity/transform-based (cheap for the phone) and is
+  // skipped entirely when the phone's Reduce Motion setting is on.
+  const revealedEls = new WeakSet(), revealSeen = new Set();
+  let revealIO = null;
+  function revealKey(el){ return el.dataset && el.dataset.wid ? "wg:" + el.dataset.wid : null; }
+  function revealScan(root){
+    if(!revealIO) return;
+    let i = 0;
+    (root || document).querySelectorAll("main .card, main .hud-card, main .ai-strip, main .quick-actions, main .wg[data-wid]").forEach(el=>{
+      const k = revealKey(el);
+      if(revealedEls.has(el) || el.classList.contains("rv") || (k && revealSeen.has(k))) return;
+      el.classList.add("rv");
+      el.dataset.rvi = i++;
+      revealIO.observe(el);
+    });
+  }
+  function initReveal(){
+    if(prefersReducedMotion() || !("IntersectionObserver" in window)) return;
+    revealIO = new IntersectionObserver(entries=>{
+      entries.forEach(en=>{
+        if(!en.isIntersecting) return;
+        const el = en.target;
+        revealIO.unobserve(el);
+        revealedEls.add(el);
+        const k = revealKey(el); if(k) revealSeen.add(k);
+        setTimeout(()=>{
+          el.classList.add("revealed");
+          setTimeout(()=> el.classList.remove("rv", "revealed"), 950);
+        }, Math.min(+(el.dataset.rvi || 0), 6) * 70);
+      });
+    }, { threshold: 0.12 });
+    revealScan(document);
+  }
+  // Numbers marked data-count roll from their last value to the new one.
+  const countMemory = new Map();
+  function runCountUps(root){
+    root.querySelectorAll("[data-count]").forEach(el=>{
+      const to = parseFloat(el.dataset.count);
+      if(isNaN(to)) return;
+      const key = el.dataset.ck || "";
+      const from = countMemory.has(key) ? countMemory.get(key) : 0;
+      countMemory.set(key, to);
+      const suf = el.dataset.suffix || "", dec = +(el.dataset.dec || 0);
+      const fmt = v=> (dec ? v.toFixed(dec) : Math.round(v).toLocaleString()) + suf;
+      if(from === to || prefersReducedMotion() || !window.requestAnimationFrame){ el.textContent = fmt(to); return; }
+      const start = performance.now(), dur = 750;
+      el.textContent = fmt(from);
+      const step = now=>{
+        const p = Math.min(1, (now - start)/dur), e = 1 - Math.pow(1-p, 3);
+        el.textContent = fmt(from + (to-from)*e);
+        if(p < 1 && el.isConnected) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    });
+  }
+  function wCount(value, key, suffix, dec){
+    const d = dec || 0;
+    return `<span data-count="${value}" data-ck="${key}"${suffix ? ` data-suffix="${suffix}"` : ""}${d ? ` data-dec="${d}"` : ""}>${d ? Number(value).toFixed(d) : aiR(value)}${suffix || ""}</span>`;
+  }
+  // Cards and widgets lean toward your finger while pressed.
+  function initPressTilt(){
+    if(prefersReducedMotion()) return;
+    const sel = ".hud-card, .wg[data-wid], .quick-action-btn, .ai-strip, .sb-panel";
+    const set = (el, e)=>{
+      const r = el.getBoundingClientRect();
+      if(!r.width || !r.height) return;
+      const px = (e.clientX - r.left)/r.width - 0.5, py = (e.clientY - r.top)/r.height - 0.5;
+      el.style.transform = `perspective(700px) rotateX(${(-py*9).toFixed(2)}deg) rotateY(${(px*11).toFixed(2)}deg) scale(0.985)`;
+      el.classList.add("tilting");
+    };
+    document.addEventListener("pointerdown", e=>{
+      const el = e.target.closest && e.target.closest(sel);
+      if(!el || el.closest(".widget-grid.editing")) return;
+      set(el, e);
+      const move = ev=> set(el, ev);
+      const up = ()=>{
+        el.style.transform = ""; el.classList.remove("tilting");
+        document.removeEventListener("pointermove", move);
+        document.removeEventListener("pointerup", up);
+        document.removeEventListener("pointercancel", up);
+      };
+      document.addEventListener("pointermove", move, { passive: true });
+      document.addEventListener("pointerup", up);
+      document.addEventListener("pointercancel", up);
+    }, { passive: true });
+  }
+  // Ambient life every few seconds on a random visible panel, styled per look.
+  const COMIC_POPS = ["★", "✦", "!", "✸"];
+  function ambientTick(){
+    if(document.hidden || prefersReducedMotion()) return;
+    const els = [...document.querySelectorAll("main .card, main .wg[data-wid], main .hud-card")].filter(el=>{
+      const r = el.getBoundingClientRect(); return r.height > 0 && r.bottom > 40 && r.top < window.innerHeight - 60;
+    });
+    if(!els.length) return;
+    const el = els[Math.floor(Math.random()*els.length)];
+    const st = currentStyle();
+    if(st === "comic"){
+      const r = el.getBoundingClientRect();
+      const p = document.createElement("div");
+      p.className = "comic-pop";
+      p.textContent = COMIC_POPS[Math.floor(Math.random()*COMIC_POPS.length)];
+      p.style.left = Math.round(r.right - 14 - Math.random()*Math.min(60, r.width/3)) + "px";
+      p.style.top = Math.round(r.top + 6) + "px";
+      document.body.appendChild(p);
+      setTimeout(()=> p.remove(), 1000);
+    } else {
+      const cls = st === "doom" ? "ember-flare" : "holo-flicker";
+      el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
+      setTimeout(()=> el.classList.remove(cls), 1300);
+    }
+  }
+  function initMotion(){
+    initReveal();
+    initPressTilt();
+    setInterval(ambientTick, 6500);
+  }
+
   // ---------- App-shell height ----------
   // Size the shell from the live window height (and re-check after folds and
   // rotations, which iOS sometimes reports late). After the keyboard closes,
@@ -6151,6 +6334,7 @@
   initWidgets();
   initHammerIcons();
   initMythIcons();
+  initMotion();
   document.getElementById("todayDateLabel").textContent = new Date().toLocaleDateString(undefined, { weekday:"short", month:"short", day:"numeric" });
   if(loadRestTimer()) ensureTimerPolling();
   if(isFoldOpen()) renderAllViews(); else renderDashboard();

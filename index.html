@@ -2098,7 +2098,10 @@
     "Oats (dry)": [389, 17, 66, 7], "Quinoa (cooked)": [120, 4.4, 21, 1.9], "Pasta (cooked)": [131, 5, 25, 1.1],
     "White Bread": [265, 9, 49, 3.2], "Whole Wheat Bread": [247, 13, 41, 3.4], "Flour Tortilla": [310, 8, 51, 7.5],
     "Corn Tortilla": [218, 5.7, 44, 2.9], "Bagel": [257, 10, 50, 1.7], "Cream of Wheat (cooked)": [68, 1.9, 14, 0.3],
-    "Couscous (cooked)": [112, 3.8, 23, 0.2], "Sourdough Bread": [289, 11, 56, 1.5], "Granola": [450, 10, 65, 14],
+    "Couscous (cooked)": [112, 3.8, 23, 0.2],
+    "Rice Cake (plain)": [387, 8.2, 81.5, 2.8], "Rice Cake (lightly salted)": [392, 8, 82, 3.1],
+    "Rice Cake (caramel)": [384, 5.6, 85, 2.3], "Rice Cake (white cheddar)": [400, 7.5, 76, 7.5],
+    "Mini Rice Cakes (flavored)": [430, 6.5, 78, 10], "Sourdough Bread": [289, 11, 56, 1.5], "Granola": [450, 10, 65, 14],
     "Whole Milk": [61, 3.2, 4.8, 3.3], "Skim Milk": [34, 3.4, 5, 0.2], "Greek Yogurt (nonfat)": [59, 10, 3.6, 0.4],
     "Almond Milk (unsweetened)": [15, 0.5, 0.5, 1.1], "Oat Milk": [50, 1, 7, 2],
     "Greek Yogurt (full fat)": [97, 9, 4, 5], "Cottage Cheese (low-fat)": [72, 12, 3, 1.4],
@@ -2123,6 +2126,9 @@
     "Blueberry Muffin": [377, 6, 48, 18], "Caesar Salad (with chicken)": [150, 10, 6, 10],
     "Starbucks Spinach Feta Egg White Wrap": [176, 12.7, 20.6, 4.8]
   };
+  // Foods usually eaten by the piece start at one piece's weight instead of 100 g.
+  const FOOD_DEFAULT_GRAMS = { "Rice Cake (plain)": 9, "Rice Cake (lightly salted)": 9, "Rice Cake (caramel)": 13,
+    "Rice Cake (white cheddar)": 12, "Mini Rice Cakes (flavored)": 30 };
   const FOOD_DATABASE = {};
   Object.keys(FOOD_DB_100G).forEach(name=>{
     const [kcal, protein, carbs, fat] = FOOD_DB_100G[name];
@@ -3102,8 +3108,9 @@
     document.getElementById("smartFoodInput").value = "";
     document.getElementById("smartResults").hidden = true;
     document.getElementById("smartFallback").hidden = true;
-    document.getElementById("smartSelectedName").textContent = name;
-    document.getElementById("smartGrams").value = 100;
+    const pieceG = FOOD_DEFAULT_GRAMS[name];
+    document.getElementById("smartSelectedName").textContent = pieceG ? `${name} · 1 ${/Mini/.test(name) ? "serving" : "cake"} ≈ ${pieceG} g` : name;
+    document.getElementById("smartGrams").value = pieceG || 100;
     document.getElementById("smartSelected").hidden = false;
     updateSmartPreview();
   }

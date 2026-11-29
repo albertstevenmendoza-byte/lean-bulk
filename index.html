@@ -1392,6 +1392,50 @@
     background: linear-gradient(90deg, transparent, #ffd27a, #fff); box-shadow: 0 0 8px #ff6a1f; transform: rotate(18deg); opacity:0; animation: meteor 7s 2s ease-in infinite; }
   @keyframes meteor{ 0%, 80%{ left:-40%; top:8%; opacity:0; } 82%{ opacity:1; } 92%{ left:110%; top:42%; opacity:0; } 100%{ opacity:0; left:110%; } }
   html[data-style="doom"] .cd-urgent .cd-core{ animation-duration: 1.1s; }
+
+  /* ---------- Serving picker + Eat out guide ---------- */
+  .builder-gram-row{ flex-wrap:nowrap; gap:8px; }
+  .builder-gram-row input#smartGrams{ width:84px; text-align:center; }
+  .qty-btn{ flex:0 0 auto; width:40px; height:44px; border-radius:12px; border:1px solid var(--border-strong); background: var(--surface-2); color: var(--text); font-size:22px; font-weight:700; font-family: inherit; }
+  .qty-btn:active{ transform: scale(0.94); }
+  .smart-unit{ display:block; width:100%; margin: -4px 0 10px; }
+  #smartPreview{ display:block; margin: -4px 0 12px; font-size:14px; }
+  .builder-result-kcal small{ color: var(--muted); font-weight:500; margin-left:2px; }
+  .result-tag.rest{ background: rgba(var(--accent-rgb),0.18); color: var(--accent-text); }
+  .food-tabs{ margin-bottom:16px; }
+  .eo-left{ font-size:14px; color: var(--text-dim); margin-bottom:12px; }
+  .eo-left b{ color: var(--text); }
+  .eo-chains{ margin-bottom:12px; padding-bottom:4px; }
+  .eo-chip{ font-weight:700; font-size:13px; padding:8px 14px; color: var(--text); }
+  .eo-chip.active{ background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+  .eo-sort{ margin-bottom:0; }
+  .eo-sort .seg-btn{ font-size:12px; }
+  .eo-item{ position:relative; background: var(--surface); border:1px solid var(--border-strong); border-radius:18px; padding:14px 14px 14px; margin-bottom:12px; }
+  .eo-item.eo-over{ opacity:0.72; }
+  .eo-top{ display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px; }
+  .eo-chain{ font-family: var(--font-mono); font-size:11px; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color: var(--accent-text); }
+  .eo-grade{ font-size:10.5px; font-weight:800; padding:3px 8px; border-radius:999px; white-space:nowrap; }
+  .eo-grade.lean{ background: rgba(46,204,113,0.2); color:#7dffb0; }
+  .eo-grade.solid{ background: rgba(255,196,0,0.2); color:#ffd866; }
+  .eo-grade.treat{ background: rgba(255,90,90,0.2); color:#ff9a9a; }
+  .eo-name{ font-weight:700; font-size:15.5px; line-height:1.3; }
+  .eo-macros{ margin-top:6px; font-family: var(--font-mono); font-size:13px; color: var(--text-dim); display:flex; flex-wrap:wrap; gap:4px 10px; align-items:center; }
+  .eo-macros b{ font-family: var(--font-display); font-size:20px; color: var(--text); }
+  .eo-macros .p{ color: var(--protein); font-weight:700; } .eo-macros .c{ color: var(--carb); } .eo-macros .f{ color: var(--fat); }
+  .eo-overtag{ font-family: inherit; font-size:11px; color: var(--muted); }
+  .eo-tip{ margin-top:8px; font-size:13px; line-height:1.4; color: var(--text-dim); border-left:3px solid var(--accent); padding-left:9px; }
+  .eo-log{ margin-left:auto; }
+  .eo-note{ font-size:12px; color: var(--muted); text-align:center; margin: 4px 12px 18px; line-height:1.4; }
+  html[data-style="comic"] .eo-item{ background:#fff; border:3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); }
+  html[data-style="comic"] .eo-name, html[data-style="comic"] .eo-macros b{ color: var(--ink); }
+  html[data-style="comic"] .eo-macros, html[data-style="comic"] .eo-tip, html[data-style="comic"] .eo-left{ color:#333; }
+  html[data-style="comic"] .eo-left b{ color: var(--ink); }
+  html[data-style="comic"] .eo-chain{ color: var(--ink); }
+  html[data-style="comic"] .eo-grade.lean{ background:#2ecc71; color: var(--ink); } html[data-style="comic"] .eo-grade.solid{ background:#ffd21f; color: var(--ink); } html[data-style="comic"] .eo-grade.treat{ background:#ff5a5a; color: var(--ink); }
+  html[data-style="comic"] .eo-chip{ color: var(--ink); }
+  html[data-style="comic"] .qty-btn{ background:#fff; color: var(--ink); border:2.5px solid var(--ink); box-shadow: 2px 2px 0 var(--ink); }
+  html[data-style="doom"] .eo-item{ background: linear-gradient(180deg, rgba(255,255,255,0.05), transparent 45%), var(--surface); }
+  html[data-style="doom"] .eo-name{ font-family: var(--font-doom); letter-spacing:0.02em; }
 </style>
 </head>
 <body>
@@ -1562,6 +1606,11 @@
 
   <!-- ===================== FOOD ===================== -->
   <section id="view-food" class="view">
+    <div class="seg-toggle food-tabs" id="foodTabs" role="tablist">
+      <button class="seg-btn active" data-food-tab="log" role="tab">Log food</button>
+      <button class="seg-btn" data-food-tab="out" role="tab">🍽 Eat out</button>
+    </div>
+    <div id="foodLogPane">
     <div class="card">
       <div class="card-header">
         <span>Log food</span>
@@ -1580,9 +1629,12 @@
           <button class="icon-btn" id="smartCancelBtn" aria-label="Cancel">✕</button>
         </div>
         <div class="builder-gram-row">
-          <input type="number" inputmode="numeric" id="smartGrams" class="field-input tabular" value="100">
-          <span class="builder-preview tabular" id="smartPreview"></span>
+          <button class="qty-btn" id="smartQtyMinus" type="button" aria-label="Less">−</button>
+          <input type="number" inputmode="decimal" step="any" id="smartGrams" class="field-input tabular" value="1" aria-label="Amount">
+          <button class="qty-btn" id="smartQtyPlus" type="button" aria-label="More">+</button>
         </div>
+        <select id="smartUnit" class="field-input smart-unit" aria-label="Unit"></select>
+        <div class="builder-preview tabular" id="smartPreview"></div>
         <div class="smart-selected-actions">
           <button class="btn-secondary" id="smartAddAnotherBtn">+ Add another</button>
           <button class="btn-primary" id="smartLogNowBtn">Log it</button>
@@ -1614,6 +1666,22 @@
     <div class="card">
       <div class="card-header">Today's log</div>
       <div id="foodLogList"></div>
+    </div>
+    </div>
+
+    <div id="eatOutPane" hidden>
+      <div class="card eo-head">
+        <div class="card-header">Macro-friendly restaurant orders</div>
+        <div class="eo-left tabular" id="eoLeft"></div>
+        <div class="chip-scroll eo-chains" id="eoChains"></div>
+        <div class="seg-toggle eo-sort" id="eoSort">
+          <button class="seg-btn active" data-eo-sort="fit">Best for today</button>
+          <button class="seg-btn" data-eo-sort="density">Most protein / kcal</button>
+          <button class="seg-btn" data-eo-sort="protein">Most protein</button>
+        </div>
+      </div>
+      <div id="eoList"></div>
+      <p class="eo-note">Numbers come from each chain's published nutrition info. Recipes and portions change, so treat them as close estimates.</p>
     </div>
   </section>
 
@@ -2124,21 +2192,179 @@
     "Instant Ramen (cooked)": [188, 4.5, 27, 7], "Beef Taco (hard shell)": [226, 11, 19, 12],
     "Potato Chips": [536, 7, 53, 35], "Pretzels": [380, 10, 79, 3], "Glazed Donut": [452, 5, 51, 25],
     "Blueberry Muffin": [377, 6, 48, 18], "Caesar Salad (with chicken)": [150, 10, 6, 10],
-    "Starbucks Spinach Feta Egg White Wrap": [176, 12.7, 20.6, 4.8]
+    "Starbucks Spinach Feta Egg White Wrap": [176, 12.7, 20.6, 4.8],
+    "Ground Turkey 93% (cooked)": [213, 27, 0, 11.6], "Ground Chicken (cooked)": [189, 23.3, 0, 10.9], "Rotisserie Chicken (meat only)": [190, 29, 0, 7.4], "Pork Chop (cooked)": [231, 26, 0, 13], "Cod (cooked)": [105, 23, 0, 0.9], "Sardines (canned in oil)": [208, 25, 0, 11.5], "Beef Jerky": [410, 33, 11, 25.6], "Carne Asada (grilled flank)": [192, 28, 0, 8], "Protein Shake (ready-to-drink)": [47, 8.8, 1.5, 0.9], "Casein Protein Powder": [360, 75, 10, 3], "Skyr (plain)": [63, 11, 4, 0.2], "String Cheese": [254, 24.3, 2.8, 15.9], "Ultra-Filtered Milk (2%)": [50, 5.4, 2.5, 1.9], "2% Milk": [50, 3.3, 4.8, 2], "Feta": [264, 14, 4, 21], "Sour Cream": [198, 2.4, 4.6, 19], "Half-and-Half": [131, 3, 4.3, 11.5], "English Muffin": [227, 8.9, 44, 1.7], "Pita Bread": [275, 9, 56, 1.2], "Hamburger Bun": [279, 9.4, 50, 4.3], "Sprouted Grain Bread": [235, 11.8, 44, 1.5], "Whole Wheat Pasta (cooked)": [149, 6, 30, 1.7], "Rice Noodles (cooked)": [108, 1.8, 24, 0.2], "Mashed Potatoes": [113, 1.9, 17, 4.2], "Refried Beans": [91, 5.5, 15, 1.2], "Cheerios": [359, 12.8, 74, 6.4], "Corn Flakes": [357, 7.5, 84, 0.4], "Popcorn (air-popped)": [387, 13, 78, 4.5], "Tortilla Chips": [489, 7, 63, 23], "Saltine Crackers": [421, 9.5, 74, 8.6], "Dates (Medjool)": [277, 1.8, 75, 0.2], "Raisins": [299, 3.1, 79, 0.5], "Trail Mix": [462, 14, 45, 29], "Almond Butter": [614, 21, 19, 56], "Mayonnaise": [680, 1, 0.6, 75], "Ketchup": [101, 1, 27, 0.1], "Salsa": [36, 1.5, 7, 0.2], "BBQ Sauce": [172, 0.8, 41, 0.6], "Sriracha": [93, 1.9, 19, 0.9], "Soy Sauce": [53, 8, 4.9, 0.6], "Brussels Sprouts": [43, 3.4, 9, 0.3], "Kale": [35, 2.9, 4.4, 1.5], "Cabbage": [25, 1.3, 5.8, 0.1], "Celery": [16, 0.7, 3, 0.2], "Blackberries": [43, 1.4, 10, 0.5], "Cantaloupe": [34, 0.8, 8.2, 0.2], "Grapefruit": [42, 0.8, 11, 0.1], "Clementine": [47, 0.9, 12, 0.2], "Orange Juice": [45, 0.7, 10.4, 0.2], "Cola (regular)": [39, 0, 10.6, 0], "Beer (regular)": [43, 0.5, 3.6, 0], "Wine (red)": [85, 0.1, 2.6, 0], "Sports Drink": [24, 0, 6, 0], "Coffee (black)": [1, 0.1, 0, 0]
   };
-  // Foods usually eaten by the piece start at one piece's weight instead of 100 g.
-  const FOOD_DEFAULT_GRAMS = { "Rice Cake (plain)": 9, "Rice Cake (lightly salted)": 9, "Rice Cake (caramel)": 13,
-    "Rice Cake (white cheddar)": 12, "Mini Rice Cakes (flavored)": 30 };
+  // Standard serving for every food: [grams, label]. Logging starts at
+  // 1 serving; you can switch to grams any time.
+  const FOOD_SERVINGS = {
+    "Banana": [118, "1 medium"], "Blueberries": [148, "1 cup"], "Apple": [182, "1 medium"],
+    "Orange": [131, "1 medium"], "Strawberries": [152, "1 cup"], "Grapes": [151, "1 cup"],
+    "Watermelon": [152, "1 cup diced"], "Pineapple": [165, "1 cup chunks"], "Mango": [165, "1 cup sliced"],
+    "Avocado": [68, "½ avocado"], "Peach": [150, "1 medium"], "Pear": [178, "1 medium"],
+    "Kiwi": [69, "1 kiwi"], "Pomegranate Seeds": [87, "½ cup"], "Raspberries": [123, "1 cup"],
+    "Cherries": [138, "1 cup"], "Broccoli": [91, "1 cup"], "Spinach": [30, "1 cup raw"],
+    "Carrot": [61, "1 medium"], "Sweet Potato (cooked)": [150, "1 medium"], "Potato (baked)": [173, "1 medium"],
+    "Tomato": [123, "1 medium"], "Bell Pepper": [119, "1 medium"], "Cucumber": [104, "1 cup sliced"],
+    "Lettuce": [47, "1 cup shredded"], "Onion": [110, "1 medium"], "Mushrooms": [70, "1 cup sliced"],
+    "Asparagus": [90, "6 spears"], "Zucchini": [196, "1 medium"], "Green Beans": [100, "1 cup"],
+    "Cauliflower": [107, "1 cup"], "Corn": [145, "1 cup kernels"], "Peas": [145, "1 cup"],
+    "Chicken Breast (cooked)": [113, "4 oz"], "Chicken Thigh (cooked)": [113, "4 oz"], "Ground Beef 85% (cooked)": [113, "4 oz"],
+    "Ground Beef 93% (cooked)": [113, "4 oz"], "Salmon (cooked)": [113, "4 oz"], "Tuna (canned, water)": [113, "1 can, drained"],
+    "Tilapia (cooked)": [113, "4 oz"], "Shrimp (cooked)": [113, "4 oz"], "Egg (whole)": [50, "1 large egg"],
+    "Egg White": [33, "1 large white"], "Turkey Breast (cooked)": [113, "4 oz"], "Pork Tenderloin (cooked)": [113, "4 oz"],
+    "Tofu (firm)": [85, "3 oz slice"], "Tempeh": [84, "½ cup"], "Steak, Sirloin (cooked)": [113, "4 oz"],
+    "Bacon (cooked)": [8, "1 slice"], "Deli Turkey": [56, "2 oz (≈4 slices)"], "Deli Ham": [56, "2 oz (≈4 slices)"],
+    "White Rice (cooked)": [158, "1 cup"], "Brown Rice (cooked)": [195, "1 cup"], "Oats (dry)": [40, "½ cup dry"],
+    "Quinoa (cooked)": [185, "1 cup"], "Pasta (cooked)": [140, "1 cup"], "White Bread": [28, "1 slice"],
+    "Whole Wheat Bread": [32, "1 slice"], "Flour Tortilla": [45, "1 (8-inch)"], "Corn Tortilla": [26, "1 (6-inch)"],
+    "Bagel": [105, "1 medium"], "Cream of Wheat (cooked)": [251, "1 cup"], "Couscous (cooked)": [157, "1 cup"],
+    "Sourdough Bread": [50, "1 slice"], "Granola": [60, "½ cup"], "Rice Cake (plain)": [9, "1 cake"],
+    "Rice Cake (lightly salted)": [9, "1 cake"], "Rice Cake (caramel)": [13, "1 cake"], "Rice Cake (white cheddar)": [12, "1 cake"],
+    "Mini Rice Cakes (flavored)": [30, "1 serving"], "Whole Milk": [244, "1 cup"], "Skim Milk": [245, "1 cup"],
+    "Greek Yogurt (nonfat)": [170, "1 cup (6 oz)"], "Almond Milk (unsweetened)": [240, "1 cup"], "Oat Milk": [240, "1 cup"],
+    "Greek Yogurt (full fat)": [170, "1 cup (6 oz)"], "Cottage Cheese (low-fat)": [113, "½ cup"], "Cheddar Cheese": [28, "1 oz"],
+    "Mozzarella": [28, "1 oz"], "Parmesan": [5, "1 tbsp grated"], "Cream Cheese": [29, "2 tbsp"],
+    "Butter": [14, "1 tbsp"], "Almonds": [28, "1 oz (≈23 nuts)"], "Peanut Butter": [32, "2 tbsp"],
+    "Peanuts": [28, "1 oz"], "Walnuts": [28, "1 oz"], "Cashews": [28, "1 oz"],
+    "Pistachios": [28, "1 oz"], "Chia Seeds": [12, "1 tbsp"], "Flaxseed": [7, "1 tbsp ground"],
+    "Olive Oil": [14, "1 tbsp"], "Coconut Oil": [14, "1 tbsp"], "Black Beans (cooked)": [86, "½ cup"],
+    "Lentils (cooked)": [99, "½ cup"], "Chickpeas (cooked)": [82, "½ cup"], "Kidney Beans (cooked)": [89, "½ cup"],
+    "Pinto Beans (cooked)": [86, "½ cup"], "Edamame": [155, "1 cup shelled"], "Honey": [21, "1 tbsp"],
+    "Sugar": [4, "1 tsp"], "Maple Syrup": [20, "1 tbsp"], "Dark Chocolate (70%)": [28, "1 oz"],
+    "Whey Protein Powder": [31, "1 scoop"], "Hummus": [30, "2 tbsp"], "Cheese Pizza": [107, "1 slice (14-inch)"],
+    "French Fries": [117, "1 medium order"], "Hamburger (fast food)": [110, "1 burger"], "Fried Chicken": [140, "1 breast piece"],
+    "Ice Cream (vanilla)": [66, "½ cup"], "Granola Bar": [42, "1 bar"], "Burrito (bean & cheese)": [200, "1 burrito"],
+    "Mixed Green Salad (no dressing)": [85, "2 cups"], "Ranch Dressing": [30, "2 tbsp"], "Pancakes": [77, "1 pancake (6-inch)"],
+    "Waffle": [75, "1 waffle"], "Fruit Smoothie": [340, "12 oz"], "Protein Bar": [60, "1 bar"],
+    "California Roll (sushi)": [200, "1 roll (8 pc)"], "Instant Ramen (cooked)": [200, "1 package"], "Beef Taco (hard shell)": [78, "1 taco"],
+    "Potato Chips": [28, "1 oz"], "Pretzels": [28, "1 oz"], "Glazed Donut": [60, "1 donut"],
+    "Blueberry Muffin": [113, "1 muffin"], "Caesar Salad (with chicken)": [250, "1 bowl"], "Starbucks Spinach Feta Egg White Wrap": [164, "1 wrap"],
+    "Ground Turkey 93% (cooked)": [113, "4 oz"], "Ground Chicken (cooked)": [113, "4 oz"], "Rotisserie Chicken (meat only)": [113, "4 oz"],
+    "Pork Chop (cooked)": [113, "4 oz"], "Cod (cooked)": [113, "4 oz"], "Sardines (canned in oil)": [92, "1 can, drained"],
+    "Beef Jerky": [28, "1 oz"], "Carne Asada (grilled flank)": [113, "4 oz"], "Protein Shake (ready-to-drink)": [340, "1 bottle (11.5 oz)"],
+    "Casein Protein Powder": [33, "1 scoop"], "Skyr (plain)": [150, "1 cup (5.3 oz)"], "String Cheese": [28, "1 stick"],
+    "Ultra-Filtered Milk (2%)": [240, "1 cup"], "2% Milk": [244, "1 cup"], "Feta": [28, "1 oz"],
+    "Sour Cream": [30, "2 tbsp"], "Half-and-Half": [15, "1 tbsp"], "English Muffin": [57, "1 muffin"],
+    "Pita Bread": [60, "1 pita (6.5-inch)"], "Hamburger Bun": [44, "1 bun"], "Sprouted Grain Bread": [34, "1 slice"],
+    "Whole Wheat Pasta (cooked)": [140, "1 cup"], "Rice Noodles (cooked)": [176, "1 cup"], "Mashed Potatoes": [210, "1 cup"],
+    "Refried Beans": [121, "½ cup"], "Cheerios": [39, "1½ cups"], "Corn Flakes": [28, "1 cup"],
+    "Popcorn (air-popped)": [24, "3 cups"], "Tortilla Chips": [28, "1 oz (≈10 chips)"], "Saltine Crackers": [15, "5 crackers"],
+    "Dates (Medjool)": [24, "1 date"], "Raisins": [40, "¼ cup"], "Trail Mix": [40, "¼ cup"],
+    "Almond Butter": [32, "2 tbsp"], "Mayonnaise": [14, "1 tbsp"], "Ketchup": [17, "1 tbsp"],
+    "Salsa": [32, "2 tbsp"], "BBQ Sauce": [36, "2 tbsp"], "Sriracha": [5, "1 tsp"],
+    "Soy Sauce": [16, "1 tbsp"], "Brussels Sprouts": [88, "1 cup"], "Kale": [21, "1 cup chopped"],
+    "Cabbage": [89, "1 cup chopped"], "Celery": [40, "1 stalk"], "Blackberries": [144, "1 cup"],
+    "Cantaloupe": [160, "1 cup cubed"], "Grapefruit": [123, "½ grapefruit"], "Clementine": [74, "1 fruit"],
+    "Orange Juice": [248, "1 cup"], "Cola (regular)": [355, "1 can (12 oz)"], "Beer (regular)": [355, "12 oz"],
+    "Wine (red)": [148, "5 oz glass"], "Sports Drink": [591, "20 oz bottle"], "Coffee (black)": [240, "1 cup"]
+  };
+  // Restaurant guide: [item, kcal, protein, carbs, fat, ordering tip] per
+  // order, from each chain's published nutrition info (recipes change, so
+  // treat these as close estimates).
+  const RESTAURANT_GUIDE = {
+    "Chipotle": [
+      ["Double Chicken Bowl, light rice (black beans, fajita veg, salsa, lettuce)", 645, 75, 52, 18, "Highest protein here. Ask for \u201clight rice\u201d and \u201cdouble chicken.\u201d"],
+      ["Chicken Salad (romaine, chicken, fajita veg, black beans, salsas)", 375, 41, 36, 9, "Skip the vinaigrette (220 kcal); use salsa as the dressing."],
+      ["Chicken Bowl (white rice, black beans, fajita veg, salsa, lettuce)", 570, 45, 72, 13, "A solid default. Cheese adds 110 kcal; sour cream 110; guac 230."],
+      ["Barbacoa Bowl (brown rice, black beans, green salsa)", 525, 36, 64, 15, "Barbacoa is the next-leanest meat after chicken."],
+      ["Steak Bowl (white rice, pinto beans, fajita veg, salsa)", 535, 34, 71, 12, "Lean, but less protein per scoop than chicken."],
+      ["3 Chicken Tacos (soft flour, salsa, lettuce)", 450, 38, 44, 15, "Order a side of chicken to push protein past 60 g."],
+      ["Chicken Burrito (rice, black beans, salsa, cheese)", 975, 58, 117, 30, "The tortilla alone is 320 kcal; get it as a bowl to save it."],
+      ["Chips (regular bag)", 540, 7, 73, 25, "Mostly carbs and fat; split it or skip it."]
+    ],
+    "In-N-Out": [
+      ["Double-Double, Protein Style", 460, 30, 12, 32, "Lettuce instead of a bun. Ask for mustard & ketchup instead of spread to cut fat."],
+      ["Double-Double, mustard & ketchup instead of spread", 550, 34, 41, 27, "Keeps the bun but drops ~60 kcal of spread."],
+      ["Cheeseburger, Protein Style", 280, 16, 11, 19, "Two of these = 32 g protein for 560 kcal."],
+      ["Hamburger, Protein Style", 210, 12, 9, 14, "The lightest item on the menu."],
+      ["Hamburger w/ Onion", 360, 16, 38, 16, ""],
+      ["Cheeseburger w/ Onion", 430, 20, 40, 21, ""],
+      ["Double-Double w/ Onion", 610, 34, 42, 34, ""],
+      ["French Fries", 360, 6, 49, 15, "Share them, or have them on a high-carb training day."]
+    ],
+    "Chick-fil-A": [
+      ["12 ct Grilled Nuggets", 200, 38, 2, 5, "Best protein per calorie in fast food. Sauces add 25\u2013140 kcal each."],
+      ["8 ct Grilled Nuggets", 130, 25, 1, 3, "Pair with a fruit cup for a light lunch."],
+      ["12 ct Grilled Nuggets + Medium Fruit Cup", 270, 39, 19, 5, ""],
+      ["Egg White Grill", 290, 27, 30, 8, "High-protein breakfast."],
+      ["Grilled Chicken Sandwich", 390, 28, 44, 11, ""],
+      ["8 ct Nuggets (fried)", 250, 27, 11, 11, ""],
+      ["Chicken Sandwich (fried)", 420, 29, 41, 18, ""]
+    ],
+    "Panda Express": [
+      ["Bowl: Grilled Teriyaki Chicken + Super Greens", 390, 42, 18, 16, "Get the teriyaki sauce on the side to control sugar."],
+      ["Plate: Teriyaki Chicken + Black Pepper Angus Steak + Super Greens", 570, 61, 28, 23, ""],
+      ["Bowl: Teriyaki Chicken + half rice / half Super Greens", 535, 43, 57, 15, "Good on training days."],
+      ["Grilled Teriyaki Chicken (entr\u00e9e)", 300, 36, 8, 13, ""],
+      ["Black Pepper Angus Steak (entr\u00e9e)", 180, 19, 10, 7, ""],
+      ["Broccoli Beef (entr\u00e9e)", 150, 9, 13, 7, ""],
+      ["Mushroom Chicken (entr\u00e9e)", 220, 13, 10, 14, ""],
+      ["String Bean Chicken Breast (entr\u00e9e)", 210, 12, 13, 12, ""],
+      ["Super Greens (side)", 90, 6, 10, 3, ""],
+      ["White Steamed Rice (side)", 380, 7, 87, 0, ""],
+      ["Chow Mein (side)", 510, 13, 80, 20, ""],
+      ["Orange Chicken (entr\u00e9e)", 490, 25, 51, 23, "A treat: lots of sugar and oil."]
+    ],
+    "El Pollo Loco": [
+      ["Fire-Grilled Chicken Breast", 210, 35, 0, 7, "Remove the skin to save ~40 kcal of fat."],
+      ["2-Piece: Breast + Leg", 290, 46, 0, 11, "Add a side of corn tortillas or beans for carbs."],
+      ["Chicken Leg", 80, 11, 0, 4, ""],
+      ["Chicken Thigh", 220, 22, 0, 15, ""]
+    ],
+    "McDonald's": [
+      ["Egg McMuffin", 310, 17, 30, 13, "Best breakfast pick; get two for 34 g protein."],
+      ["McDouble", 400, 22, 33, 20, ""],
+      ["Quarter Pounder with Cheese", 520, 30, 42, 26, ""],
+      ["10 pc Chicken McNuggets", 410, 23, 26, 24, ""],
+      ["Medium Fries", 320, 5, 43, 15, ""]
+    ],
+    "Starbucks": [
+      ["Spinach, Feta & Egg White Wrap", 290, 20, 34, 8, ""],
+      ["Turkey Bacon, Cheddar & Egg White Sandwich", 230, 17, 28, 5, ""],
+      ["Egg White & Roasted Red Pepper Egg Bites", 170, 12, 11, 8, ""],
+      ["Bacon & Gruy\u00e8re Egg Bites", 300, 19, 9, 20, ""],
+      ["Grande Caff\u00e8 Latte (2% milk)", 190, 13, 19, 7, "Nonfat milk saves ~60 kcal."],
+      ["Grande Cold Brew (black)", 5, 0, 0, 0, ""]
+    ],
+    "Subway": [
+      ["6-inch Rotisserie-Style Chicken (veggies, no cheese/sauce)", 320, 27, 39, 6, "Ask for double meat to add ~15 g protein. Approximate values."],
+      ["6-inch Oven-Roasted Turkey (veggies, no cheese/sauce)", 250, 18, 39, 3, "Approximate values; bread choice changes them."]
+    ],
+    "Taco Bell": [
+      ["Chicken Soft Taco", 160, 12, 15, 5, "Order it \u201cFresco style\u201d to swap cheese for pico."],
+      ["3 Chicken Soft Tacos", 480, 36, 45, 15, ""],
+      ["Crunchy Taco", 170, 8, 13, 9, ""]
+    ]
+  };
   const FOOD_DATABASE = {};
   Object.keys(FOOD_DB_100G).forEach(name=>{
     const [kcal, protein, carbs, fat] = FOOD_DB_100G[name];
     FOOD_DATABASE[name] = { kcal: kcal/100, protein: protein/100, carbs: carbs/100, fat: fat/100 };
   });
+  // Restaurant items join the search as whole orders (macros stored per "100 g"
+  // of a 100 g pseudo-serving, so 1 order = the listed numbers).
+  const RESTAURANT_ITEMS = new Set();
+  Object.entries(RESTAURANT_GUIDE).forEach(([chain, items])=> items.forEach(([item, kcal, protein, carbs, fat])=>{
+    const name = `${chain} · ${item}`;
+    FOOD_DATABASE[name] = { kcal: kcal/100, protein: protein/100, carbs: carbs/100, fat: fat/100 };
+    FOOD_SERVINGS[name] = [100, "1 order"];
+    RESTAURANT_ITEMS.add(name);
+  }));
+  function foodServing(name){ const sv = FOOD_SERVINGS[name]; return sv ? { g: sv[0], label: sv[1] } : { g: 100, label: "100 g" }; }
   // Splits into lowercase words and naively singularizes ("eggs"->"egg") so
   // plain substring matching doesn't miss close, natural phrasing.
   function tokenize(s){
     return s.toLowerCase().replace(/[(),]/g, " ").split(/\s+/).filter(Boolean)
       .map(w=> (w.length > 3 && w.endsWith("s")) ? w.slice(0, -1) : w);
+  }
+  // Everyday staples float to the top of a broad search ("chicken", "rice").
+  const STAPLE_FOODS = new Set(["Chicken Breast (cooked)", "White Rice (cooked)", "Egg (whole)", "Ground Beef 93% (cooked)",
+    "Greek Yogurt (nonfat)", "Oats (dry)", "Salmon (cooked)", "Whole Milk", "Banana", "Potato (baked)", "Steak, Sirloin (cooked)"]);
+  function restDensityOrder(a, b){ // leaner restaurant orders first
+    if(!RESTAURANT_ITEMS.has(a) || !RESTAURANT_ITEMS.has(b)) return 0;
+    const d = n=> FOOD_DATABASE[n].protein / (FOOD_DATABASE[n].kcal || 1);
+    return d(b) - d(a);
   }
   function searchFoods(query){
     const q = query.trim();
@@ -2147,13 +2373,19 @@
     const qTokens = tokenize(q);
     const scored = Object.keys(FOOD_DATABASE).map(name=>{
       const nameLower = name.toLowerCase();
-      let score = nameLower.includes(qLower) ? 3 : 0;
+      const flat = v=> v.replace(/[^a-z0-9]/g, "");
+      let score = nameLower.includes(qLower) || (flat(qLower).length >= 4 && flat(nameLower).includes(flat(qLower))) ? 3 : 0;
       const nameTokens = tokenize(name);
+      if(!score && qTokens.length > 1 && nameTokens.join(" ").includes(qTokens.join(" "))) score = 3; // "rice cakes" ~ "rice cake"
       qTokens.forEach(qt=>{
-        if(nameTokens.some(nt=> nt === qt || nt.includes(qt) || qt.includes(nt))) score += 1;
+        // tiny words ("in", "n") only count as whole-word matches
+        if(nameTokens.some(nt=> nt === qt || (qt.length >= 3 && nt.includes(qt)) || (nt.length >= 3 && qt.includes(nt)))) score += 1;
       });
+      if(score > 0 && nameLower.startsWith(qTokens[0] || qLower)) score += 0.5;
+      if(score > 0 && STAPLE_FOODS.has(name)) score += 1.5;
+      if(score > 0 && RESTAURANT_ITEMS.has(name) && !flat(nameLower.split(" · ")[0]).includes(flat(qLower).slice(0, 5))) score -= 0.5;
       return { name, score };
-    }).filter(r=> r.score > 0).sort((a,b)=> b.score - a.score || a.name.localeCompare(b.name));
+    }).filter(r=> r.score > 0).sort((a,b)=> b.score - a.score || restDensityOrder(a.name, b.name) || a.name.length - b.name.length || a.name.localeCompare(b.name));
     return scored.slice(0, 6).map(r=> r.name);
   }
 
@@ -3085,8 +3317,8 @@
       rows += `<div class="builder-result-row" data-history="${m.id}"><span class="builder-result-name"><span class="result-tag history">Recent</span>${m.name}</span><span class="builder-result-kcal tabular">${Math.round(m.kcal)} kcal</span></div>`;
     });
     dbMatches.forEach(name=>{
-      const perG = FOOD_DATABASE[name];
-      rows += `<div class="builder-result-row" data-db="${name}"><span class="builder-result-name"><span class="result-tag db">Food</span>${name}</span><span class="builder-result-kcal tabular">${Math.round(perG.kcal*100)}/100g</span></div>`;
+      const perG = FOOD_DATABASE[name], sv = foodServing(name), rest = RESTAURANT_ITEMS.has(name);
+      rows += `<div class="builder-result-row" data-db="${name}"><span class="builder-result-name"><span class="result-tag ${rest ? "rest" : "db"}">${rest ? "Restaurant" : "Food"}</span>${name}</span><span class="builder-result-kcal tabular">${Math.round(perG.kcal*sv.g)} kcal<small>${rest ? "" : ` / ${sv.label}`}</small></span></div>`;
     });
 
     if(!rows){
@@ -3108,9 +3340,12 @@
     document.getElementById("smartFoodInput").value = "";
     document.getElementById("smartResults").hidden = true;
     document.getElementById("smartFallback").hidden = true;
-    const pieceG = FOOD_DEFAULT_GRAMS[name];
-    document.getElementById("smartSelectedName").textContent = pieceG ? `${name} · 1 ${/Mini/.test(name) ? "serving" : "cake"} ≈ ${pieceG} g` : name;
-    document.getElementById("smartGrams").value = pieceG || 100;
+    document.getElementById("smartSelectedName").textContent = name;
+    const sv = foodServing(name), unit = document.getElementById("smartUnit");
+    unit.innerHTML = RESTAURANT_ITEMS.has(name) ? `<option value="sv">× order</option>`
+      : `<option value="sv">× ${wEsc(sv.label)} (${sv.g} g)</option><option value="g">grams</option>`;
+    unit.value = "sv";
+    document.getElementById("smartGrams").value = 1;
     document.getElementById("smartSelected").hidden = false;
     updateSmartPreview();
   }
@@ -3118,9 +3353,33 @@
     smartSelectedDbName = null;
     document.getElementById("smartSelected").hidden = true;
   }
+  // Amount box + unit picker -> grams (and a readable label like "2 × 1 cake").
+  function smartAmount(){
+    const qty = parseFloat(document.getElementById("smartGrams").value);
+    const unit = document.getElementById("smartUnit").value;
+    const sv = foodServing(smartSelectedDbName);
+    if(Number.isNaN(qty) || qty <= 0) return { grams: NaN, label: "" };
+    if(unit === "g") return { grams: qty, label: `${Math.round(qty)} g` };
+    const q = Math.round(qty*100)/100;
+    return { grams: qty * sv.g, label: RESTAURANT_ITEMS.has(smartSelectedDbName) ? (q === 1 ? "" : `${q} orders`) : `${q} × ${sv.label}` };
+  }
+  function stepSmartQty(dir){
+    const el = document.getElementById("smartGrams");
+    const isG = document.getElementById("smartUnit").value === "g";
+    const v = parseFloat(el.value) || 0, step = isG ? 10 : 0.5;
+    el.value = Math.max(step, Math.round((v + dir*step)/step)*step);
+    updateSmartPreview();
+  }
+  function changeSmartUnit(){
+    // keep the same amount of food when switching units
+    const el = document.getElementById("smartGrams"), sv = foodServing(smartSelectedDbName);
+    const v = parseFloat(el.value) || 0;
+    el.value = document.getElementById("smartUnit").value === "g" ? Math.round(v * sv.g) : Math.round(v / sv.g * 4)/4 || 1;
+    updateSmartPreview();
+  }
   function updateSmartPreview(){
     if(!smartSelectedDbName) return;
-    const grams = parseFloat(document.getElementById("smartGrams").value) || 0;
+    const grams = smartAmount().grams || 0;
     const perG = FOOD_DATABASE[smartSelectedDbName];
     const kcal = Math.round(perG.kcal * grams);
     const protein = Math.round(perG.protein * grams);
@@ -3130,11 +3389,11 @@
   }
   function addSmartIngredient(){
     if(!smartSelectedDbName) return;
-    const grams = parseFloat(document.getElementById("smartGrams").value);
-    if(Number.isNaN(grams) || grams <= 0){ showToast("Enter grams"); return; }
+    const { grams, label } = smartAmount();
+    if(Number.isNaN(grams) || grams <= 0){ showToast("Enter an amount"); return; }
     const perG = FOOD_DATABASE[smartSelectedDbName];
     builderIngredients.push({
-      name: smartSelectedDbName, grams,
+      name: smartSelectedDbName, grams, label,
       kcal: perG.kcal*grams, protein: perG.protein*grams, carbs: perG.carbs*grams, fat: perG.fat*grams
     });
     cancelSmartSelection();
@@ -3143,11 +3402,11 @@
   }
   function logSmartItemNow(){
     if(!smartSelectedDbName) return;
-    const grams = parseFloat(document.getElementById("smartGrams").value);
-    if(Number.isNaN(grams) || grams <= 0){ showToast("Enter grams"); return; }
+    const { grams, label } = smartAmount();
+    if(Number.isNaN(grams) || grams <= 0){ showToast("Enter an amount"); return; }
     const perG = FOOD_DATABASE[smartSelectedDbName];
     addMeal({
-      name: smartSelectedDbName, kcal: Math.round(perG.kcal*grams), protein: Math.round(perG.protein*grams),
+      name: label ? `${smartSelectedDbName} (${label})` : smartSelectedDbName, kcal: Math.round(perG.kcal*grams), protein: Math.round(perG.protein*grams),
       carbs: Math.round(perG.carbs*grams), fat: Math.round(perG.fat*grams)
     });
     showToast(`Logged ${smartSelectedDbName}`);
@@ -3178,7 +3437,7 @@
       row.className = "builder-ingredient-row";
       row.innerHTML = `
         <div class="builder-ingredient-main">
-          <div class="builder-ingredient-name">${ing.name} <span class="builder-ingredient-macros">· ${ing.grams}g</span></div>
+          <div class="builder-ingredient-name">${ing.name} <span class="builder-ingredient-macros">· ${ing.label || `${Math.round(ing.grams)} g`}</span></div>
           <div class="builder-ingredient-macros">${Math.round(ing.kcal)} kcal · ${Math.round(ing.protein)}P ${Math.round(ing.carbs)}C ${Math.round(ing.fat)}F</div>
         </div>
         <button class="icon-btn" data-remove-ing="${i}" aria-label="Remove">✕</button>
@@ -3397,8 +3656,64 @@
       wrap.appendChild(chip);
     });
   }
+  // ---------- Eat out: restaurant guide ----------
+  let eoChain = "All", eoSortMode = "fit";
+  function proteinGrade(kcal, protein){
+    const d = kcal ? protein / kcal * 100 : 0; // grams of protein per 100 kcal
+    return d >= 9 ? ["lean", "Lean"] : d >= 6 ? ["solid", "Solid"] : ["treat", "Treat"];
+  }
+  function renderEatOut(){
+    const rem = aiRemaining();
+    document.getElementById("eoLeft").innerHTML = rem.kcal > 0
+      ? `Left today: <b>${aiR(rem.kcal)} kcal</b> · <b>${aiR(Math.max(0, rem.protein))} g</b> protein`
+      : `You've reached today's calories. Leaner picks are at the top.`;
+    const chains = ["All", ...Object.keys(RESTAURANT_GUIDE)];
+    document.getElementById("eoChains").innerHTML = chains.map(c=> `<button class="food-chip eo-chip${c === eoChain ? " active" : ""}" data-eo-chain="${wEsc(c)}">${wEsc(c)}</button>`).join("");
+    document.querySelectorAll("#eoSort .seg-btn").forEach(b=> b.classList.toggle("active", b.dataset.eoSort === eoSortMode));
+    const room = rem.kcal > 0 ? rem.kcal + 100 : 0;
+    let list = [];
+    Object.entries(RESTAURANT_GUIDE).forEach(([chain, items])=>{
+      if(eoChain !== "All" && chain !== eoChain) return;
+      items.forEach(([item, kcal, protein, carbs, fat, tip])=> list.push({ chain, item, kcal, protein, carbs, fat, tip, fits: kcal <= room }));
+    });
+    const dens = x=> x.kcal ? x.protein / x.kcal : 0;
+    if(eoSortMode === "protein") list.sort((a,b)=> b.protein - a.protein);
+    else if(eoSortMode === "density") list.sort((a,b)=> dens(b) - dens(a));
+    else list.sort((a,b)=> (b.fits - a.fits) || (b.protein - a.protein) || (dens(b) - dens(a))); // most protein that still fits
+    document.getElementById("eoList").innerHTML = list.map(x=>{
+      const [cls, label] = proteinGrade(x.kcal, x.protein);
+      const pp = x.kcal ? (x.protein / x.kcal * 100).toFixed(1) : "–";
+      const name = `${x.chain} · ${x.item}`;
+      return `<div class="eo-item${x.fits ? "" : " eo-over"}">
+        <div class="eo-top"><span class="eo-chain">${wEsc(x.chain)}</span><span class="eo-grade ${cls}">${label} · ${pp} g / 100 kcal</span></div>
+        <div class="eo-name">${wEsc(x.item)}</div>
+        <div class="eo-macros tabular"><b>${x.kcal}</b> kcal <span class="p">${x.protein}P</span> <span class="c">${x.carbs}C</span> <span class="f">${x.fat}F</span>${!x.fits && rem.kcal > 0 ? `<span class="eo-overtag">over today's room</span>` : ""}<button class="btn-secondary small eo-log" data-eo-log="${wEsc(name)}">Log it</button></div>
+        ${x.tip ? `<div class="eo-tip">${wEsc(x.tip)}</div>` : ""}
+      </div>`;
+    }).join("");
+  }
+  function setFoodTab(tab){
+    document.querySelectorAll("#foodTabs .seg-btn").forEach(b=> b.classList.toggle("active", b.dataset.foodTab === tab));
+    document.getElementById("foodLogPane").hidden = tab !== "log";
+    document.getElementById("eatOutPane").hidden = tab !== "out";
+    if(tab === "out"){ renderEatOut(); if(typeof revealScan === "function") revealScan(document.getElementById("eatOutPane")); }
+  }
+  function initEatOut(){
+    document.getElementById("foodTabs").addEventListener("click", e=>{ const b = e.target.closest("[data-food-tab]"); if(b) setFoodTab(b.dataset.foodTab); });
+    document.getElementById("eoChains").addEventListener("click", e=>{ const b = e.target.closest("[data-eo-chain]"); if(!b) return; eoChain = b.dataset.eoChain; renderEatOut(); });
+    document.getElementById("eoSort").addEventListener("click", e=>{ const b = e.target.closest("[data-eo-sort]"); if(!b) return; eoSortMode = b.dataset.eoSort; renderEatOut(); });
+    document.getElementById("eoList").addEventListener("click", e=>{
+      const b = e.target.closest("[data-eo-log]"); if(!b) return;
+      const name = b.dataset.eoLog, f = FOOD_DATABASE[name];
+      if(!f) return;
+      addMeal({ name, kcal: Math.round(f.kcal*100), protein: Math.round(f.protein*100), carbs: Math.round(f.carbs*100), fat: Math.round(f.fat*100) });
+      showToast(`Logged ${name.split(" · ")[1].replace(/\s*\(.*\)$/, "")}`);
+      renderFoodView(); renderDashboard();
+    });
+  }
   function renderFoodView(){
     renderQuickLogChips();
+    if(!document.getElementById("eatOutPane").hidden) renderEatOut();
 
     const logWrap = document.getElementById("foodLogList");
     logWrap.innerHTML = "";
@@ -4169,6 +4484,9 @@
     if(row.dataset.db) selectSmartDbItem(row.dataset.db);
   });
   document.getElementById("smartGrams").addEventListener("input", updateSmartPreview);
+  document.getElementById("smartUnit").addEventListener("change", changeSmartUnit);
+  document.getElementById("smartQtyMinus").addEventListener("click", ()=> stepSmartQty(-1));
+  document.getElementById("smartQtyPlus").addEventListener("click", ()=> stepSmartQty(1));
   document.getElementById("smartCancelBtn").addEventListener("click", cancelSmartSelection);
   document.getElementById("smartAddAnotherBtn").addEventListener("click", addSmartIngredient);
   document.getElementById("smartLogNowBtn").addEventListener("click", logSmartItemNow);
@@ -5265,6 +5583,27 @@
     }
     return `${name}: your last session was ${last.date}, top set ${top.weight} × ${top.reps}. Best estimated 1-rep max is ${aiR(allBest)} lb.${trend}`;
   }
+  // Best restaurant orders for what's left today: most protein that still fits the calories.
+  function bestRestaurantPicks(chain, n){
+    const rem = aiRemaining();
+    const room = rem.kcal > 150 ? rem.kcal + 100 : Infinity;
+    const list = [];
+    Object.entries(RESTAURANT_GUIDE).forEach(([c, items])=>{
+      if(chain && c !== chain) return;
+      items.forEach(([item, kcal, protein])=>{ if(kcal >= 100) list.push({ chain: c, item, kcal, protein, fits: kcal <= room }); });
+    });
+    list.sort((a,b)=> (b.fits - a.fits) || (b.protein - a.protein));
+    if(chain) return list.slice(0, n || 3);
+    const seen = new Set(); // one pick per chain when comparing restaurants
+    return list.filter(x=> !seen.has(x.chain) && seen.add(x.chain)).slice(0, n || 3);
+  }
+  function aiRestaurantAdvice(chain){
+    const picks = bestRestaurantPicks(chain, 3);
+    if(!picks.length) return "";
+    const rem = aiRemaining();
+    const lines = picks.map(p=> `${chain ? "" : p.chain + ": "}${p.item.replace(/\s*\(.*\)$/, "")}, ${aiR(p.kcal)} kcal with ${p.protein} g protein`);
+    return `${chain ? `At ${chain}, with` : "Eating out? With"} ${aiR(Math.max(0, rem.kcal))} kcal left, I'd go with ${lines.join("; or ")}. The Eat out tab on the Food screen has the full list.`;
+  }
   function aiEatSuggestion(){
     const rem = aiRemaining();
     if(rem.kcal <= 0) return `You've reached your calories for today, ${aiAddr()}. If you're still hungry, something lean and filling, like vegetables or egg whites, won't do much harm.`;
@@ -5276,7 +5615,8 @@
         const g = Math.round(Math.min(rem.protein / f.protein, 400) / 10) * 10;
         if(g > 0 && isFinite(g)) opts.push(`${g} g ${f.name} gives ${aiR(f.protein*g)} g protein for ${aiR(f.kcal*g)} kcal`);
       });
-      return `You still need ${aiR(rem.protein)} g of protein, with ${aiR(rem.kcal)} kcal to spend. ${opts.length ? "May I suggest: " + opts.join("; ") + "." : "Lean meat, fish, eggs or Greek yogurt would close the gap nicely."}`;
+      const out = bestRestaurantPicks(null, 1)[0];
+      return `You still need ${aiR(rem.protein)} g of protein, with ${aiR(rem.kcal)} kcal to spend. ${opts.length ? "May I suggest: " + opts.join("; ") + "." : "Lean meat, fish, eggs or Greek yogurt would close the gap nicely."}${out && out.fits ? ` If you're eating out, ${out.chain}'s ${out.item.replace(/\s*\(.*\)$/, "")} gives ${out.protein} g protein for ${aiR(out.kcal)} kcal.` : ""}`;
     }
     return `Protein is handled, ${aiAddr()}. You have ${aiR(rem.kcal)} kcal left, about ${aiR(Math.max(0, rem.carbs))} g carbs and ${aiR(Math.max(0, rem.fat))} g fat. Carbs around training will serve you best.`;
   }
@@ -5288,21 +5628,24 @@
       renderDashboard(); renderFoodView();
       return `${aiPick(["Logged.", "Done.", "Noted."])} ${meal.name}, ${aiR(meal.kcal)} kcal. ${aiFuelLine()}`;
     }
-    let grams = null, name = rest;
+    let grams = null, count = null, name = rest;
     const gm = rest.match(/(\d+(?:\.\d+)?)\s*(g|grams?|oz|ounces?)\b/);
     if(gm){ grams = parseFloat(gm[1]) * (/^o/.test(gm[2]) ? 28.35 : 1); name = rest.replace(gm[0], ""); }
-    const cm = !gm && name.match(/^\s*(\d+)\s+(.+)/);
-    if(cm){ name = cm[2]; if(/egg/.test(name)) grams = parseInt(cm[1], 10) * 50; }
+    const cm = !gm && name.match(/^\s*(\d+(?:\.\d+)?)\s+(.+)/);
+    if(cm){ name = cm[2]; count = parseFloat(cm[1]); }
     name = name.replace(/\b(of|a|an|some)\b/g, " ").replace(/\s+/g, " ").trim();
     const match = searchFoods(name)[0];
     if(!match) return `I'm afraid I can't find "${name}", ${aiAddr()}. Give me the numbers, like "log protein bar 220 kcal 20g protein", and I'll take it from there.`;
-    if(!grams) grams = 100;
+    const sv = foodServing(match), isRest = RESTAURANT_ITEMS.has(match);
+    const servings = count || 1;
+    if(!grams) grams = servings * sv.g;
     const f = FOOD_DATABASE[match];
     const r1 = v=> Math.round(v*10)/10;
-    const meal = { name: `${match} (${Math.round(grams)}g)`, kcal: Math.round(f.kcal*grams), protein: r1(f.protein*grams), carbs: r1(f.carbs*grams), fat: r1(f.fat*grams) };
+    const amt = gm ? `${Math.round(grams)} g` : isRest ? (servings === 1 ? "" : `${servings} orders`) : `${servings} × ${sv.label}`;
+    const meal = { name: amt ? `${match} (${amt})` : match, kcal: Math.round(f.kcal*grams), protein: r1(f.protein*grams), carbs: r1(f.carbs*grams), fat: r1(f.fat*grams) };
     addMeal(meal);
     renderDashboard(); renderFoodView();
-    return `${aiPick(["Logged.", "Done.", "Noted."])} ${Math.round(grams)} g ${match}: ${meal.kcal} kcal and ${aiR(meal.protein)} g protein${gm || cm ? "" : ". I assumed 100 g, so do give me the grams next time"}. ${aiFuelLine()}`;
+    return `${aiPick(["Logged.", "Done.", "Noted."])} ${match}${amt ? `, ${amt}` : ""}: ${meal.kcal} kcal and ${aiR(meal.protein)} g protein${gm || cm || isRest ? "" : `. I assumed one serving (${sv.label}); tell me the amount next time if it was more`}. ${aiFuelLine()}`;
   }
   // Intent matching, most specific first.
   function aiHandle(raw){
@@ -5319,6 +5662,11 @@
         logWeight();
         return `Noted, ${aiAddr()}: ${v} lb. Your target today is ${aiR(effectiveTarget())} kcal.`;
       }
+    }
+    if(/\b(eat|get|order|grab|eating out|restaurant|fast food)\b/.test(q) && !/^(?:please\s+)?(?:log|add|track)\b/.test(q)){
+      const flat = q.replace(/[^a-z ]/g, "");
+      const chain = Object.keys(RESTAURANT_GUIDE).find(c=> flat.includes(c.toLowerCase().replace(/[^a-z ]/g, "")) || (c === "Chick-fil-A" && /chick ?fil ?a|chickfila/.test(flat)) || (c === "In-N-Out" && /in ?n ?out/.test(flat)));
+      if(chain || /eating out|restaurant|fast food/.test(q)) return aiRestaurantAdvice(chain || null);
     }
     if((m = q.match(/^(?:please\s+)?(?:log|add|track|ate|i ate|i had|had|just had|just ate)\s+(.+)/))) return aiLogFood(m[1]);
     if((m = q.match(/\b(?:switch|change|set|go|move)\b.*\b(cut|cutting|bulk|bulking|recomp|recomposition)\b/))){
@@ -6496,6 +6844,7 @@
   initHammerIcons();
   initMythIcons();
   initMotion();
+  initEatOut();
   document.getElementById("todayDateLabel").textContent = new Date().toLocaleDateString(undefined, { weekday:"short", month:"short", day:"numeric" });
   if(loadRestTimer()) ensureTimerPolling();
   if(isFoldOpen()) renderAllViews(); else renderDashboard();

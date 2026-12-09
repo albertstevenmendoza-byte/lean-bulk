@@ -1781,6 +1781,35 @@
     background: var(--surface-2); border:1.5px solid var(--accent); color: var(--text); z-index:61; }
   .update-bar[hidden]{ display:none; }
   .update-bar span{ flex:1; }
+
+  /* ---------- Meal macro coach ---------- */
+  .coach-start{ width:100%; margin-top:10px; }
+  .coach{ margin-top:12px; padding:12px; border-radius:14px; background: var(--surface-2); border:1px solid var(--border-strong); }
+  .coach[hidden]{ display:none; }
+  .coach-head{ font-weight:800; font-size:14px; margin-bottom:8px; }
+  .coach-head small{ font-weight:600; color: var(--muted); margin-left:4px; }
+  .coach-bar{ display:grid; grid-template-columns: 62px minmax(0,1fr) 78px; gap:8px; align-items:center; padding:3px 0; font-size:13px; }
+  .cb-name{ font-weight:700; color: var(--text-dim); }
+  .cb-track{ height:9px; border-radius:6px; background: var(--surface); overflow:hidden; }
+  .cb-track i{ display:block; height:100%; border-radius:6px; transition: width 0.4s ease; }
+  .cb-fat{ background: var(--fat); } .cb-protein{ background: var(--protein); } .cb-carbs{ background: var(--carb); }
+  .cb-track i.over{ background: var(--danger); }
+  .cb-num{ text-align:right; font-family: var(--font-mono); font-size:12px; color: var(--text-dim); }
+  .coach-steps{ display:grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap:6px; margin:10px 0 8px; }
+  .coach-step{ padding:8px 4px; border-radius:10px; font-weight:800; font-size:13px; font-family:inherit; background: var(--surface); border:1px solid var(--border-strong); color: var(--text-dim); }
+  .coach-step.on{ background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .coach-step.done:not(.on){ color: var(--accent-text); }
+  .coach-why{ font-size:13px; color: var(--text-dim); margin-bottom:8px; line-height:1.4; }
+  .coach-sugg{ display:flex; flex-wrap:wrap; gap:6px; }
+  .coach-chip{ display:flex; flex-direction:column; align-items:flex-start; gap:2px; padding:8px 10px; border-radius:12px; font-family:inherit; font-size:13px; font-weight:700; text-align:left;
+    background: var(--surface); border:1px solid var(--border-strong); color: var(--text); }
+  .coach-chip b{ font-family: var(--font-mono); font-size:11.5px; font-weight:700; color: var(--accent-text); }
+  .coach-done{ font-weight:800; color: var(--accent-text); padding:4px 0; }
+  html[data-style="comic"] .coach{ background:#fff; border:2.5px solid var(--ink); }
+  html[data-style="comic"] .coach-chip, html[data-style="comic"] .coach-step{ background:#fff; border:2px solid var(--ink); color: var(--ink); }
+  html[data-style="comic"] .coach-step.on{ background: var(--accent); }
+  html[data-style="comic"] .coach-why, html[data-style="comic"] .cb-name, html[data-style="comic"] .cb-num{ color:#333; }
+  html[data-style="comic"] .coach-chip b, html[data-style="comic"] .coach-done{ color: var(--ink); }
 </style>
 </head>
 <body>
@@ -2013,7 +2042,9 @@
         </div>
       </div>
 
+      <button class="btn-secondary coach-start" id="coachStartBtn" type="button">🎯 Build a meal that hits its macros</button>
       <div id="builderIngredients"></div>
+      <div class="coach" id="builderCoach" hidden></div>
       <div class="builder-totals" id="builderTotals" hidden>
         <div class="builder-totals-kcal tabular" id="builderTotalKcal"></div>
         <div class="builder-totals-macros tabular" id="builderTotalMacros"></div>
@@ -2339,6 +2370,14 @@
       <p class="settings-hint health-note">These targets are for healthy adults. If you have kidney disease, diabetes, a heart condition, are pregnant or breastfeeding, or have a history of disordered eating, have a doctor or registered dietitian set your numbers. High-protein targets in particular aren't right for everyone.</p>
     </div>
     <div class="settings-field">
+      <label>Meals per day</label>
+      <div class="seg-toggle" id="mealsPerDayToggle">
+        <button class="seg-btn" data-mpd="3" type="button">3</button><button class="seg-btn" data-mpd="4" type="button">4</button>
+        <button class="seg-btn" data-mpd="5" type="button">5</button><button class="seg-btn" data-mpd="6" type="button">6</button>
+      </div>
+      <p class="settings-hint">Each meal's macro target is your daily protein, carbs and fat split evenly across this many meals.</p>
+    </div>
+    <div class="settings-field">
       <label>Known maintenance calories (optional)</label>
       <input type="number" inputmode="numeric" id="setKnownMaint" class="field-input tabular" placeholder="e.g. 2800">
       <p class="settings-hint">If you already know how much keeps you level, enter it to skip the first few weeks of estimating. The app still fine-tunes it from your logs. Leave blank to let it learn.</p>
@@ -2552,6 +2591,7 @@
       <button type="button" class="portion-btn" data-scale="1.25">1¼×</button><button type="button" class="portion-btn" data-scale="1.5">1½×</button><button type="button" class="portion-btn" data-scale="2">2×</button>
     </div>
     <div class="meal-total tabular" id="mealTotal"></div>
+    <div class="coach" id="mealCoach"></div>
     <div class="settings-field"><label>Day</label><select id="mealDay" class="field-input"></select></div>
     <div class="meal-share" id="mealShare"></div>
     <button class="btn-primary" id="mealSave" type="button">Save changes</button>
@@ -4294,6 +4334,7 @@
     const p = t.protein*4, c = t.carbs*4, f = t.fat*9, tot = p + c + f || 1;
     document.getElementById("mealSplit").innerHTML = `<div class="ms-bar"><i class="p" style="width:${p/tot*100}%"></i><i class="c" style="width:${c/tot*100}%"></i><i class="f" style="width:${f/tot*100}%"></i></div>` +
       `<div class="ms-legend tabular"><span class="p">Protein ${Math.round(p/tot*100)}%</span><span class="c">Carbs ${Math.round(c/tot*100)}%</span><span class="f">Fat ${Math.round(f/tot*100)}%</span></div>`;
+    renderCoach(document.getElementById("mealCoach"), t, (name, grams)=>{ mealDraftItems.push({ name, grams }); renderMealItems(); }, mealDraftItems);
     document.getElementById("mealTotal").innerHTML = `<b>${Math.round(t.kcal).toLocaleString()} kcal</b> · ${r1m(t.protein)}P ${r1m(t.carbs)}C ${r1m(t.fat)}F${t.fiberKnown ? ` · ${r1m(t.fiber)} g fiber` : ""}`;
     const kt = effectiveTarget(), mt = effectiveMacroTargets();
     document.getElementById("mealShare").textContent = `That's ${Math.round(t.kcal/kt*100)}% of your calories and ${Math.round(t.protein/mt.protein*100)}% of your protein for the day.${t.protein >= proteinDoseG() ? " ✓ A full protein dose." : ""}`;
@@ -4439,6 +4480,131 @@
     openMeal(el.dataset.openMeal);
   });
 
+
+  // ---------- Meal macro coach: fats first, then protein, then carbs ----------
+  // Each meal aims for an even share of the day's macros. The coach suggests
+  // foods from one group at a time, with the grams that fill what's missing.
+  function mealsPerDay(){ const n = state.settings.mealsPerDay; return n >= 3 && n <= 6 ? n : 4; }
+  function mealMacroTarget(){
+    const mt = effectiveMacroTargets(), n = mealsPerDay();
+    return { protein: mt.protein / n, carbs: mt.carbs / n, fat: mt.fat / n };
+  }
+  const COACH_SKIP = /pizza|fries|donut|muffin|ice cream|chips|cola|beer|wine|smoothie|ramen|burrito|hamburger|fried|pancake|waffle|granola bar|sugar|syrup|honey|ketchup|bbq|sriracha|soy sauce|mayonnaise|ranch|coffee|sports drink|juice|half-and-half|sour cream|cream cheese|dressing|chocolate|pretzels|crackers|trail mix|bun|taco|california roll|caesar|starbucks/i;
+  let coachGroupCache = null;
+  function coachGroups(){
+    if(coachGroupCache) return coachGroupCache;
+    const g = { fat: [], protein: [], carbs: [] };
+    Object.keys(FOOD_DATABASE).forEach(name=>{
+      if(RESTAURANT_ITEMS.has(name) || COACH_SKIP.test(name)) return;
+      const f = FOOD_DATABASE[name];
+      if(!f || !(f.kcal > 0)) return;
+      const pf = f.fat*9/(f.kcal), pp = f.protein*4/(f.kcal), pc = f.carbs*4/(f.kcal);
+      if(pf >= 0.6) g.fat.push({ name, purity: pf });
+      if(pp >= 0.5) g.protein.push({ name, purity: pp });
+      if(pc >= 0.6 && f.carbs > 0.08) g.carbs.push({ name, purity: pc });
+    });
+    Object.values(g).forEach(arr=> arr.sort((a,b)=> b.purity - a.purity));
+    return (coachGroupCache = g);
+  }
+  // Foods you've eaten in the last 30 days come first.
+  function recentFoodNames(){
+    const since = isoDateOffset(todayISO(), -30), set = new Set();
+    state.meals.forEach(m=>{ if(m.date >= since && m.items) m.items.forEach(it=> !it.custom && set.add(it.name)); });
+    return set;
+  }
+  const COACH_KEY = { fat: "fat", protein: "protein", carbs: "carbs" };
+  // Everyday staples are suggested before less common foods.
+  const COACH_STAPLES = {
+    fat: ["Avocado", "Olive Oil", "Almonds", "Peanut Butter", "Walnuts", "Cheddar Cheese", "Almond Butter", "Cashews"],
+    protein: ["Chicken Breast (cooked)", "Egg White", "Greek Yogurt (nonfat)", "Tuna (canned, water)", "Ground Beef 93% (cooked)", "Turkey Breast (cooked)", "Whey Protein Powder", "Cottage Cheese (low-fat)", "Shrimp (cooked)", "Tilapia (cooked)"],
+    carbs: ["White Rice (cooked)", "Oats (dry)", "Potato (baked)", "Sweet Potato (cooked)", "Pasta (cooked)", "Brown Rice (cooked)", "Corn Tortilla", "Flour Tortilla", "Whole Wheat Bread", "Banana", "Rice Cake (plain)", "Quinoa (cooked)", "Bagel"]
+  };
+  // Which group a food in the meal belongs to (its biggest calorie source).
+  function itemGroup(it){
+    const m = itemMacros(it), k = m.kcal || 1;
+    const sh = { fat: m.fat*9/k, protein: m.protein*4/k, carbs: m.carbs*4/k };
+    return Object.keys(sh).sort((a,b)=> sh[b] - sh[a])[0];
+  }
+  const COACH_LABEL = { fat: "Fats", protein: "Protein", carbs: "Carbs" };
+  let coachStepPick = null;
+  function coachSuggestions(group, fillG){
+    const recent = recentFoodNames(), key = COACH_KEY[group];
+    const st = COACH_STAPLES[group], rank = n=> { const i = st.indexOf(n); return i < 0 ? 99 : i; };
+    const list = coachGroups()[group].slice().sort((a,b)=> (recent.has(b.name) - recent.has(a.name)) || (rank(a.name) - rank(b.name)) || (b.purity - a.purity));
+    const all = list.slice(0, 14).map(({ name })=>{
+      const f = FOOD_DATABASE[name], sv = foodServing(name);
+      let g = fillG / f[key];
+      g = Math.min(g, sv.g * 2.5);
+      g = g < 20 ? Math.max(3, Math.round(g)) : Math.round(g/5)*5;
+      return { name, grams: g, adds: f[key]*g, recent: recent.has(name) };
+    });
+    // prefer foods that can fill most of the gap in a sensible amount
+    const good = all.filter(x=> x.adds >= fillG * 0.6);
+    return (good.length >= 3 ? good : all).slice(0, 6);
+  }
+  function renderCoach(el, totals, onAdd, items){
+    if(!el) return;
+    const t = mealMacroTarget();
+    const rem = { fat: t.fat - totals.fat, protein: t.protein - totals.protein, carbs: t.carbs - totals.carbs };
+    // Fill fat first but leave room for the fat that protein foods bring; same for protein vs carb foods.
+    const fill = { fat: rem.fat - Math.max(0, rem.protein) * 0.1, protein: rem.protein - Math.max(0, rem.carbs) * 0.08, carbs: rem.carbs };
+    const need = { fat: fill.fat > 2, protein: fill.protein > 4, carbs: fill.carbs > 5 };
+    const order = ["fat", "protein", "carbs"];
+    // Go in order: once you've moved on to a later group, earlier groups only
+    // get a top-up after the later ones are done.
+    const stage = (items || []).reduce((mx, it)=> Math.max(mx, order.indexOf(itemGroup(it))), 0);
+    const auto = order.slice(stage).find(k=> need[k]) || order.find(k=> need[k]) || null;
+    const step = coachStepPick && order.includes(coachStepPick) ? coachStepPick : auto;
+    const bar = k=>{
+      const have = totals[k], tg = t[k], pct = Math.min(100, have/tg*100), over = have > tg * 1.15;
+      return `<div class="coach-bar"><span class="cb-name">${COACH_LABEL[k]}</span><div class="cb-track"><i class="cb-${k}${over ? " over" : ""}" style="width:${pct}%"></i></div><span class="cb-num tabular">${Math.round(have)} / ${Math.round(tg)} g</span></div>`;
+    };
+    const steps = order.map((k, i)=> `<button type="button" class="coach-step${k === step ? " on" : ""}${!need[k] ? " done" : ""}" data-coach-step="${k}">${!need[k] ? "✓" : i + 1} ${COACH_LABEL[k]}</button>`).join("");
+    let body;
+    if(!auto && !coachStepPick){
+      body = `<div class="coach-done">✓ This meal hits its target. Nice.</div>`;
+    } else {
+      const k = step, amt = Math.max(0, fill[k]);
+      const sugg = amt > 1 ? coachSuggestions(k, amt) : [];
+      const why = k === "fat" ? `Add about ${Math.round(amt)} g of fat${rem.protein > 4 ? " (leaving a little room for the fat in your protein)" : ""}.`
+        : k === "protein" ? `Add about ${Math.round(amt)} g of protein. Lean picks keep fat in check.`
+        : `Fill the last ${Math.round(amt)} g of carbs.`;
+      body = sugg.length ? `<div class="coach-why">${why}</div><div class="coach-sugg">${sugg.map(s=>
+        `<button type="button" class="coach-chip" data-coach-add="${wEsc(s.name)}" data-g="${s.grams}">${s.recent ? "★ " : ""}${wEsc(s.name.replace(/\s*\((cooked|dry|canned, water|firm)\)/, ""))}<b class="tabular">${s.grams} g · +${Math.round(s.adds)}${k === "fat" ? "F" : k === "protein" ? "P" : "C"}</b></button>`).join("")}</div>`
+        : `<div class="coach-why">${COACH_LABEL[k]} is already covered for this meal.</div>`;
+    }
+    el.innerHTML = `<div class="coach-head">Meal target <small>1 of ${mealsPerDay()} meals · ${Math.round(t.protein)}P ${Math.round(t.carbs)}C ${Math.round(t.fat)}F</small></div>` +
+      bar("fat") + bar("protein") + bar("carbs") + `<div class="coach-steps">${steps}</div>` + body;
+    el.onclick = e=>{
+      const st = e.target.closest("[data-coach-step]");
+      if(st){ coachStepPick = st.dataset.coachStep === coachStepPick ? null : st.dataset.coachStep; renderCoach(el, totals, onAdd, items); return; }
+      const a = e.target.closest("[data-coach-add]");
+      if(a){ coachStepPick = null; haptic(); onAdd(a.dataset.coachAdd, parseFloat(a.dataset.g)); }
+    };
+  }
+  let builderCoachOn = false;
+  function renderBuilderCoach(){
+    const el = document.getElementById("builderCoach");
+    const on = builderCoachOn || builderIngredients.length > 0;
+    el.hidden = !on;
+    document.getElementById("coachStartBtn").hidden = on;
+    if(!on) return;
+    const totals = builderIngredients.reduce((a,i)=>{ a.kcal += i.kcal; a.protein += i.protein; a.carbs += i.carbs; a.fat += i.fat; return a; }, { kcal:0, protein:0, carbs:0, fat:0 });
+    renderCoach(el, totals, (name, grams)=>{
+      const f = FOOD_DATABASE[name];
+      builderIngredients.push({ name, grams, label: `${Math.round(grams)} g`, fiber: f.fiber != null ? f.fiber*grams : null,
+        kcal: f.kcal*grams, protein: f.protein*grams, carbs: f.carbs*grams, fat: f.fat*grams });
+      renderBuilderIngredients();
+    }, builderIngredients.map(i=> ({ custom: true, kcal: i.kcal, protein: i.protein, carbs: i.carbs, fat: i.fat }))); 
+  }
+  document.getElementById("coachStartBtn").addEventListener("click", ()=>{ builderCoachOn = true; coachStepPick = null; renderBuilderCoach(); });
+  function renderMpdToggle(){ document.querySelectorAll("#mealsPerDayToggle .seg-btn").forEach(b=> b.classList.toggle("active", +b.dataset.mpd === mealsPerDay())); }
+  renderMpdToggle();
+  document.getElementById("mealsPerDayToggle").addEventListener("click", e=>{
+    const b = e.target.closest("[data-mpd]"); if(!b) return;
+    state.settings.mealsPerDay = +b.dataset.mpd; saveState(); renderMpdToggle(); renderBuilderCoach();
+  });
+
   function clearSmartInput(){
     document.getElementById("smartFoodInput").value = "";
     document.getElementById("smartResults").hidden = true;
@@ -4559,6 +4725,7 @@
     const totalsEl = document.getElementById("builderTotals");
     if(!builderIngredients.length){
       totalsEl.hidden = true;
+      renderBuilderCoach();
       return;
     }
     totalsEl.hidden = false;
@@ -4568,6 +4735,7 @@
     }, { kcal:0, protein:0, carbs:0, fat:0 });
     document.getElementById("builderTotalKcal").textContent = `${Math.round(totals.kcal).toLocaleString()} kcal`;
     document.getElementById("builderTotalMacros").textContent = `${Math.round(totals.protein)}g protein · ${Math.round(totals.carbs)}g carbs · ${Math.round(totals.fat)}g fat`;
+    renderBuilderCoach();
   }
   function logBuilderMeal(){
     if(!builderIngredients.length) return;
@@ -4575,6 +4743,7 @@
       acc.kcal += i.kcal; acc.protein += i.protein; acc.carbs += i.carbs; acc.fat += i.fat;
       return acc;
     }, { kcal:0, protein:0, carbs:0, fat:0 });
+    builderCoachOn = false;
     const nameInput = document.getElementById("builderMealName").value.trim();
     const name = nameInput || builderIngredients.map(i=>i.name).join(" + ");
     const fiber = builderIngredients.reduce((a,i)=> a + (i.fiber || 0), 0);
@@ -6594,7 +6763,7 @@
     if(!sheet || sheet.querySelector(".set-tabs")) return;
     const SECTIONS = [
       ["basics", "Basics", ["Units", "Sound", "Hide finished", "Height", "Age", "Sex", "Help"]],
-      ["food", "Goal & food", ["Goal mode", "Cut length", "Known maintenance", "Body fat", "Neck", "Waist", "Hip"]],
+      ["food", "Goal & food", ["Goal mode", "Meals per day", "Cut length", "Known maintenance", "Body fat", "Neck", "Waist", "Hip"]],
       ["look", "Look", ["Look", "Home screen", "Accent", "Idle screen", "Countdown"]],
       ["voice", "Voice", ["Assistant", "Voice engine", "Free AI", "Neural", "Phone voice", "Address"]],
       ["data", "Data", ["Export", "Import", "Screen diagnostics"]]
@@ -6636,7 +6805,7 @@
   // Phones (especially apps saved to the Home Screen) can keep showing an old
   // copy after you upload a new one. On open, quietly fetch the live file,
   // skipping every cache, and offer a one-tap reload if its build differs.
-  const APP_BUILD = "2026-12-09.3";
+  const APP_BUILD = "2026-12-09.4";
   function initUpdateCheck(){
     const hint = document.getElementById("appVersionHint");
     if(hint) hint.textContent = `Build ${APP_BUILD}`;

@@ -716,7 +716,7 @@
      ===================================================================== */
   html[data-style="movie"] body::after{
     content:""; position:fixed; left:0; right:0; top:-160px; height:160px; pointer-events:none; z-index:15;
-    background: linear-gradient(180deg, transparent, rgba(var(--accent-rgb),0.05) 60%, rgba(var(--accent-rgb),0.13) 97%, transparent);
+    background: linear-gradient(180deg, transparent, rgba(var(--accent-rgb),0.025) 60%, rgba(var(--accent-rgb),0.06) 97%, transparent);
     animation: scanSweep 7s linear infinite;
   }
   @keyframes scanSweep{ 0%{ transform: translateY(0); } 70%, 100%{ transform: translateY(calc(100vh + 160px)); } }
@@ -1499,6 +1499,53 @@
   .day-all-done{ color: var(--accent-text); }
   html[data-style="comic"] .archived-head, html[data-style="comic"] .day-complete, html[data-style="comic"] .day-all-done{ color: var(--ink); }
   html[data-style="comic"] .archived-row .exercise-row-name{ text-decoration-color: rgba(0,0,0,0.4); }
+
+  /* ---------- Expert-panel pass ---------- */
+  /* Gym logging: full-width steppers so big numbers (e.g. 182.5) always fit */
+  .gym-input-row{ grid-template-columns: 1fr; gap:14px; }
+  .stepper-row{ gap:10px; }
+  .stepper-row input{ font-size:26px; padding:10px 4px; }
+  .stepper-btn{ width:56px; height:52px; border-radius:16px; font-size:26px; }
+  #addSetBtn{ width:100%; font-size:15px; }
+  .gym-plan{ margin-top:12px; padding:12px; border-radius:14px; background: rgba(var(--accent-rgb),0.1); border:1px solid rgba(var(--accent-rgb),0.45); }
+  .gym-plan-main{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; }
+  .gym-plan-label{ font-family: var(--font-display); font-weight:700; font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color: var(--accent-text); }
+  .gym-plan-main b{ font-family: var(--font-display); font-size:22px; color: var(--text); }
+  .gym-plan-why{ font-size:13px; color: var(--text-dim); line-height:1.4; margin:6px 0 10px; }
+  .gym-warm{ margin-top:10px; font-size:13px; color: var(--text-dim); }
+  .gym-warm span{ font-family: var(--font-display); font-weight:700; font-size:11.5px; letter-spacing:0.14em; text-transform:uppercase; color: var(--muted); margin-right:6px; }
+  .gym-warm b{ font-family: var(--font-mono); color: var(--text); }
+  /* Weekly volume */
+  .vol-row{ display:grid; grid-template-columns: 82px 1fr 28px; align-items:center; gap:10px; padding:6px 0; }
+  .vol-name{ font-size:13.5px; font-weight:600; text-transform:capitalize; }
+  .vol-bar{ position:relative; height:10px; border-radius:6px; background: var(--surface-2); overflow:hidden; }
+  .vol-band{ position:absolute; top:0; bottom:0; left: calc(10/24*100%); width: calc(10/24*100%); background: rgba(255,255,255,0.1); border-left:1px dashed rgba(255,255,255,0.35); border-right:1px dashed rgba(255,255,255,0.35); }
+  .vol-fill{ position:absolute; left:0; top:0; bottom:0; border-radius:6px; animation: barGrow 0.8s cubic-bezier(.22,1,.36,1) both; }
+  .vol-fill.ok{ background: var(--accent); } .vol-fill.low{ background:#ffb020; } .vol-fill.high{ background:#ff6a6a; }
+  .vol-n{ font-family: var(--font-mono); font-weight:700; text-align:right; font-size:13px; }
+  .vol-n.low{ color:#ffc24d; } .vol-n.high{ color:#ff8a8a; }
+  .show-more-btn{ display:block; width:100%; margin-top:8px; padding:12px; background:none; border:1px dashed var(--border-strong); border-radius:12px; color: var(--text-dim); font-weight:700; font-family:inherit; }
+  .why-btn{ background:none; border:none; padding:10px 0 2px; color: var(--accent-text); font-weight:700; font-size:13.5px; font-family:inherit; }
+  .why-btn span{ display:inline-block; transition: transform 0.2s ease; }
+  .why-btn[aria-expanded="true"] span{ transform: rotate(90deg); }
+  html[data-style="comic"] .gym-plan{ background:#fff7c2; border:2.5px solid var(--ink); }
+  html[data-style="comic"] .gym-plan-label, html[data-style="comic"] .why-btn{ color: var(--ink); }
+  html[data-style="comic"] .gym-plan-main b{ color: var(--ink); }
+  html[data-style="comic"] .gym-plan-why, html[data-style="comic"] .gym-warm{ color:#333; }
+  html[data-style="comic"] .gym-warm b{ color: var(--ink); }
+  html[data-style="comic"] .vol-band{ background: rgba(0,0,0,0.08); border-color: rgba(0,0,0,0.4); }
+  html[data-style="comic"] .vol-bar{ border:1.5px solid var(--ink); }
+  html[data-style="comic"] .vol-n.low{ color:#a85f00; } html[data-style="comic"] .vol-n.high{ color:#c4001d; }
+
+  .gym-forecast{ margin-top:10px; font-size:13.5px; color: var(--text-dim); }
+  .gym-forecast b{ color: var(--text); font-family: var(--font-mono); }
+  .gf-label{ font-family: var(--font-display); font-weight:700; font-size:11.5px; letter-spacing:0.14em; text-transform:uppercase; color: var(--accent-text); margin-right:4px; }
+  .gf-delta{ color: var(--accent-text); font-family: var(--font-mono); font-weight:700; }
+  .goal-eta{ margin-top:8px; font-size:13px; color: var(--text-dim); line-height:1.4; }
+  .goal-eta b{ color: var(--text); }
+  html[data-style="comic"] .gf-label, html[data-style="comic"] .gf-delta{ color: var(--ink); }
+  html[data-style="comic"] .gym-forecast, html[data-style="comic"] .goal-eta{ color:#333; }
+  html[data-style="comic"] .gym-forecast b, html[data-style="comic"] .goal-eta b{ color: var(--ink); }
 </style>
 </head>
 <body>
@@ -1652,7 +1699,8 @@
           <div class="burn-cell"><div class="burn-cell-label">Maintenance</div><div class="burn-cell-value tabular" id="burnTotal">–</div></div>
           <div class="burn-cell"><div class="burn-cell-label">Today's target</div><div class="burn-cell-value tabular" id="burnSuggested">–</div></div>
         </div>
-        <div class="burn-note" id="burnBreakdown"></div>
+        <button type="button" class="why-btn" id="burnWhyBtn" aria-expanded="false">Why this number? <span>›</span></button>
+        <div class="burn-note" id="burnBreakdown" hidden></div>
       </div>
 
       <div class="card">
@@ -1762,6 +1810,11 @@
         </div>
         <div id="dayList"></div>
       </div>
+      <div class="card" id="volumeCard">
+        <div class="card-header"><span>Sets per muscle · last 7 days</span></div>
+        <div id="volumeList"></div>
+        <p class="settings-hint">Most research on muscle growth supports roughly 10–20 hard sets per muscle each week (the shaded band).</p>
+      </div>
     </div>
 
     <div id="historyWrap" hidden>
@@ -1808,30 +1861,6 @@
 
       <div class="card" id="gymLastSession"></div>
 
-      <div class="card" id="gymProgressCard" hidden>
-        <div class="card-header"><span>Progress · est. 1RM</span><span class="card-header-stat tabular" id="gymProgressStat"></span></div>
-        <canvas id="gymProgressChart" class="chart-canvas"></canvas>
-      </div>
-
-      <div class="card">
-        <div class="card-header">Goal</div>
-        <div class="goal-row">
-          <input type="number" inputmode="numeric" id="gymGoalInput" class="field-input tabular" placeholder="target lbs">
-          <button class="btn-secondary small" id="gymGoalSaveBtn">Set</button>
-        </div>
-        <div id="gymGoalProgress"></div>
-      </div>
-
-      <div class="card rest-timer-card">
-        <div class="rest-timer-display tabular" id="restTimerDisplay">1:30</div>
-        <div class="rest-timer-hint" id="restTimerHint"></div>
-        <div class="rest-timer-controls">
-          <button class="btn-secondary" id="restMinusBtn">−15s</button>
-          <button class="btn-primary" id="restStartBtn">Start</button>
-          <button class="btn-secondary" id="restPlusBtn">+15s</button>
-        </div>
-      </div>
-
       <div class="card">
         <div class="gym-input-row">
           <div class="gym-input-group">
@@ -1859,6 +1888,31 @@
       <div class="card">
         <div class="card-header">Today's sets</div>
         <div id="gymSetsList"></div>
+      </div>
+
+      <div class="card rest-timer-card">
+        <div class="rest-timer-display tabular" id="restTimerDisplay">1:30</div>
+        <div class="rest-timer-hint" id="restTimerHint"></div>
+        <div class="rest-timer-controls">
+          <button class="btn-secondary" id="restMinusBtn">−15s</button>
+          <button class="btn-primary" id="restStartBtn">Start</button>
+          <button class="btn-secondary" id="restPlusBtn">+15s</button>
+        </div>
+      </div>
+
+      <div class="card" id="gymProgressCard" hidden>
+        <div class="card-header"><span>Progress · est. 1RM</span><span class="card-header-stat tabular" id="gymProgressStat"></span></div>
+        <canvas id="gymProgressChart" class="chart-canvas"></canvas>
+        <div class="gym-forecast" id="gymForecast"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">Goal</div>
+        <div class="goal-row">
+          <input type="number" inputmode="numeric" id="gymGoalInput" class="field-input tabular" placeholder="target lbs">
+          <button class="btn-secondary small" id="gymGoalSaveBtn">Set</button>
+        </div>
+        <div id="gymGoalProgress"></div>
       </div>
     </div>
 
@@ -2760,38 +2814,168 @@
     }
     return v;
   }
+  // ---------- Learning models ----------
+  // Chosen in a simulation study (1,000+ synthetic users with noisy weigh-ins,
+  // missed and half-logged days, under-reported intake and drifting metabolism):
+  //  1. Weight trend: robust Kalman filter, local-linear-trend model.
+  //  2. Maintenance: two-state Kalman filter [true weight, maintenance] that uses
+  //     logged intake as its input (energy balance, ~3,500 kcal per lb).
+  //  3. Calorie target: maintenance + goal pace + a proportional correction from
+  //     the measured weekly rate (closed-loop feedback).
+  //  4. Strength forecast: average of damped-trend Holt smoothing and a
+  //     logarithmic (diminishing-returns) curve fit on estimated 1RMs.
+  const KF_WEIGHT = { R: 0.64, qLevel: 0.0225, qSlope: 0.000225 };
+  const KF_TDEE = { R: 0.81, qW: 0.0025, qM: 36, missSd: 550, priorSd: 450, maxDays: 180 };
+  const RATE_GAIN = 0.3, RATE_MAX_KCAL = 150;
+  function dayIndex(iso, iso0){ return Math.round((new Date(iso + "T00:00:00") - new Date(iso0 + "T00:00:00")) / 864e5); }
+  // Robust update: a reading more than 2.5 standard deviations off (a salty
+  // meal, a missed bathroom trip) only counts partly.
+  function robustGain(r, S){ const lim = 2.5 * Math.sqrt(S); return Math.abs(r) < lim ? 1 : lim / Math.abs(r); }
+  // Kalman local-linear trend over daily weigh-ins. Returns one point per
+  // weigh-in date: { date, lbs (trend weight), slope (lb per day) }.
+  function weightTrendSeries(points){
+    if(!points.length) return [];
+    const d0 = points[0].date, n = dayIndex(points[points.length - 1].date, d0);
+    const byDay = new Map(points.map(p=> [dayIndex(p.date, d0), p.lbs]));
+    let L = points[0].lbs, B = 0, P00 = KF_WEIGHT.R, P01 = 0, P11 = 0.0025;
+    const out = [];
+    for(let t = 0; t <= n; t++){
+      if(t > 0){
+        L += B;
+        P00 = P00 + 2*P01 + P11 + KF_WEIGHT.qLevel; P01 = P01 + P11; P11 = P11 + KF_WEIGHT.qSlope;
+        if(byDay.has(t)){
+          const z = byDay.get(t), S = P00 + KF_WEIGHT.R, K0 = P00 / S, K1 = P01 / S, r = z - L, k = robustGain(r, S);
+          L += K0 * r * k; B += K1 * r * k;
+          const n00 = P00 - K0*P00, n01 = P01 - K0*P01, n11 = P11 - K1*P01;
+          P00 = n00; P01 = n01; P11 = n11;
+        }
+      }
+      if(byDay.has(t)) out.push({ date: isoDateOffset(d0, t), lbs: Math.round(L*10)/10, slope: B });
+    }
+    return out;
+  }
+  // Maintenance in *logged* calories: if your log under-counts, it learns the
+  // number that matches your log, which is exactly what a target must use.
+  let tdeeCache = { key: "", val: null };
+  function learnMaintenance(prior){
+    const w = sortedWeight();
+    if(!w.length) return null;
+    const today = todayISO();
+    const start = w[0].date > isoDateOffset(today, -KF_TDEE.maxDays) ? w[0].date : isoDateOffset(today, -KF_TDEE.maxDays);
+    const key = [today, Math.round(prior), state.meals.length, state.meals.reduce((a,m)=> a + (m.kcal||0), 0), w.length, w[w.length-1].lbs, w[0].date].join("|");
+    if(tdeeCache.key === key) return tdeeCache.val;
+    const intake = {};
+    state.meals.forEach(m=>{ if(m.date >= start && m.date < today) intake[m.date] = (intake[m.date]||0) + (m.kcal||0); });
+    const wt = new Map(w.filter(p=> p.date >= start).map(p=> [p.date, p.lbs]));
+    const n = dayIndex(today, start);
+    let x0 = null, x1 = prior, P00 = 0, P01 = 0, P11 = KF_TDEE.priorSd ** 2;
+    let meanI = null, cnt = 0, used = 0, weighIns = 0;
+    for(let t = 0; t <= n; t++){
+      const d = isoDateOffset(start, t);
+      if(x0 !== null && t > 0){
+        // predict from yesterday's intake
+        const I = intake[isoDateOffset(start, t - 1)];
+        const ok = I !== undefined && I >= 0.6 * x1;
+        let u, extra = 0;
+        if(ok){ cnt++; used++; meanI = meanI === null ? I : meanI + (I - meanI) / Math.min(cnt, 21); u = I; }
+        else { u = meanI !== null ? meanI : x1; extra = (KF_TDEE.missSd / KCAL_PER_LB) ** 2; }
+        x0 = x0 + (u - x1) / KCAL_PER_LB;
+        const a = -1 / KCAL_PER_LB; // F = [[1, a], [0, 1]]
+        const n00 = P00 + 2*a*P01 + a*a*P11 + KF_TDEE.qW + extra, n01 = P01 + a*P11, n11 = P11 + KF_TDEE.qM;
+        P00 = n00; P01 = n01; P11 = n11;
+      }
+      if(wt.has(d)){
+        weighIns++;
+        const z = wt.get(d);
+        if(x0 === null){ x0 = z; P00 = KF_TDEE.R; }
+        else {
+          const S = P00 + KF_TDEE.R, K0 = P00 / S, K1 = P01 / S, r = z - x0, k = robustGain(r, S);
+          x0 += K0 * r * k; x1 += K1 * r * k;
+          const n00 = P00 - K0*P00, n01 = P01 - K0*P01, n11 = P11 - K1*P01;
+          P00 = n00; P01 = n01; P11 = n11;
+        }
+      }
+    }
+    const val = { maintenance: x1, sd: Math.sqrt(Math.max(0, P11)), loggedDays: used, weighIns, avgIntake: meanI };
+    tdeeCache = { key, val };
+    return val;
+  }
+  // Measured rate (lb/week) from the trend filter, once there's enough data.
+  function measuredRateLbsWk(){
+    const w = sortedWeight();
+    if(w.length < 8) return null;
+    const recent = w.filter(p=> p.date >= isoDateOffset(todayISO(), -20));
+    if(recent.length < 6 || dayIndex(w[w.length-1].date, w[0].date) < 21) return null;
+    const tr = weightTrendSeries(w.filter(p=> p.date >= isoDateOffset(todayISO(), -45)));
+    return tr.length ? tr[tr.length-1].slope * 7 : null;
+  }
+  // ---------- Strength forecast: Holt (damped) + log-curve ensemble ----------
+  function holtDampedForecast(y, h, a = 0.3, b = 0.1, phi = 0.92){
+    let L = y[0], B = 0;
+    for(let i = 1; i < y.length; i++){ const pL = L; L = a*y[i] + (1-a)*(L + phi*B); B = b*(L - pL) + (1-b)*phi*B; }
+    let sum = 0, f = 1; for(let i = 1; i <= h; i++){ f *= phi; sum += f; }
+    return L + B * sum;
+  }
+  function logCurveForecast(y, h){
+    const xs = y.map((_, i)=> Math.log(i + 2)), n = y.length;
+    const mx = xs.reduce((a,b)=> a+b, 0)/n, my = y.reduce((a,b)=> a+b, 0)/n;
+    let num = 0, den = 0; xs.forEach((x, i)=>{ num += (x-mx)*(y[i]-my); den += (x-mx)**2; });
+    const k = den ? num/den : 0;
+    return my + k * (Math.log(n - 1 + h + 2) - mx);
+  }
+  // history: [{date, e1rm}], at least 6 sessions. Returns the forecast in `days`
+  // and helpers to find when a target e1RM is reached.
+  function strengthForecast(history, days = 28){
+    if(!history || history.length < 6) return null;
+    const y = history.map(p=> p.e1rm);
+    const recent = history.slice(-9);
+    const gap = Math.max(2, dayIndex(recent[recent.length-1].date, recent[0].date) / Math.max(1, recent.length - 1));
+    const at = h=> 0.5 * holtDampedForecast(y, h) + 0.5 * logCurveForecast(y, h);
+    const h = Math.max(1, Math.round(days / gap));
+    const lastDate = history[history.length-1].date;
+    return {
+      value: Math.round(at(h)), gapDays: gap,
+      whenReaches(target){
+        for(let s = 1; s <= Math.round(182 / gap); s++) if(at(s) >= target) return isoDateOffset(lastDate, Math.round(s * gap));
+        return null;
+      }
+    };
+  }
+
   function computeAdaptiveModel(){
     const lbs = latestWeightLbs();
     if(!lbs) return null;
     const mode = goalMode();
     const today = todayISO();
-    const since = isoDateOffset(today, -(ADAPT_WINDOW_DAYS-1));
-    const weighs = sortedWeight().filter(w=> w.date >= since);
     const formula = formulaMaintenance(lbs);
-    // Completed days only (not today), and only days that look fully logged —
-    // a half-logged day would read as "ate little, didn't lose" and drag the estimate down.
-    const byDay = {};
-    state.meals.forEach(m=>{ if(m.date >= since && m.date < today) byDay[m.date] = (byDay[m.date]||0) + (m.kcal||0); });
-    const loggedKcal = Object.values(byDay).filter(k=> k >= formula*0.5);
-    let slopeLbsWk = null;
-    if(weighs.length >= 5){
-      const t0 = new Date(weighs[0].date).getTime();
-      const pts = weighs.map(w=> ({ x: (new Date(w.date).getTime() - t0)/864e5, y: w.lbs }));
-      if(pts[pts.length-1].x >= 10) slopeLbsWk = linearSlope(pts) * 7;
-    }
-    let observed = null, avgIntake = null;
-    if(slopeLbsWk !== null && loggedKcal.length >= 10){
-      avgIntake = loggedKcal.reduce((a,b)=> a+b, 0) / loggedKcal.length;
-      observed = avgIntake - slopeLbsWk * KCAL_PER_LB / 7;
-      observed = Math.min(formula*1.6, Math.max(formula*0.75, observed)); // reject implausible reads from patchy logs
-    }
-    const confidence = observed === null ? 0 : Math.min(1, loggedKcal.length/21) * Math.min(1, weighs.length/12);
-    const maintenance = observed === null ? formula : confidence*observed + (1-confidence)*formula;
+    const learned = learnMaintenance(formula);
+    const trendPts = weightTrendSeries(sortedWeight().filter(p=> p.date >= isoDateOffset(today, -45)));
+    const slopeLbsWk = trendPts.length >= 5 ? trendPts[trendPts.length-1].slope * 7 : null;
+    // "Learned" once the filter has real evidence: ~10 usable logged days and 5 weigh-ins.
+    const hasEvidence = learned && learned.loggedDays >= 10 && learned.weighIns >= 5;
+    const maintenance = learned ? Math.round(learned.maintenance) : formula;
+    const observed = hasEvidence ? maintenance : null;
+    const avgIntake = learned ? learned.avgIntake : null;
+    const confidence = learned ? Math.max(0, Math.min(1, 1 - learned.sd / KF_TDEE.priorSd)) : 0;
+    const loggedKcal = { length: learned ? learned.loggedDays : 0 };
+    const weighs = { length: learned ? learned.weighIns : 0 };
+    const maintSd = learned ? Math.round(learned.sd) : null;
 
     const pacePct = GOAL_PACE_PCT_WK[mode] || 0;
     const paceLbsWk = lbs * pacePct / 100;
     let adjust = paceLbsWk * KCAL_PER_LB / 7;
     const notes = [];
+    // Closed-loop correction: if the measured weekly rate drifts from the goal
+    // pace, nudge the target (at most ±150 kcal) to steer back.
+    const rate = measuredRateLbsWk();
+    let rateFix = 0;
+    if(rate !== null){
+      rateFix = Math.round(Math.max(-RATE_MAX_KCAL, Math.min(RATE_MAX_KCAL, RATE_GAIN * (paceLbsWk - rate) * KCAL_PER_LB / 7)) / 10) * 10;
+      if(Math.abs(rateFix) >= 20){
+        adjust += rateFix;
+        notes.push(`Your trend is ${rate >= 0 ? "+" : "−"}${Math.abs(rate).toFixed(2)} lb/week against a goal of ${paceLbsWk >= 0 ? "+" : "−"}${Math.abs(paceLbsWk).toFixed(2)}, so I ${rateFix > 0 ? "added" : "took off"} ${Math.abs(rateFix)} kcal to steer back.`);
+      } else rateFix = 0;
+    }
     const perf = getPerformanceTrend();
     if(perf && perf.pctChange < -3){
       if(mode === "cut"){ adjust *= 0.75; notes.push("Strength is dipping, so I eased the deficit 25% to protect muscle."); }
@@ -2810,7 +2994,7 @@
     const carbs = Math.max(75, Math.round((kcalAim - protein*4 - fat*9) / 4));
     const kcal = protein*4 + carbs*4 + fat*9; // ring and macro bars always add up
 
-    return { lbs, mode, formula, observed, avgIntake, confidence, maintenance, slopeLbsWk, pacePct, paceLbsWk, adjust,
+    return { lbs, mode, formula, observed, avgIntake, confidence, maintenance, maintSd, rate, rateFix, slopeLbsWk, pacePct, paceLbsWk, adjust,
       kcal, raw, smoothed: kcalAim !== raw, protein, carbs, fat, notes,
       loggedDays: loggedKcal.length, weighIns: weighs.length, liftsPerWeek: liftDaysPerWeek() };
   }
@@ -2821,8 +3005,8 @@
     const sign = n=> (n >= 0 ? "+" : "−") + Math.abs(n).toFixed(2);
     const parts = [];
     if(m.observed !== null){
-      parts.push(`Your maintenance is about ${r(m.maintenance)} kcal, learned from ${m.loggedDays} fully logged days and ${m.weighIns} weigh-ins (you averaged ${r(m.avgIntake)} kcal while your weight moved ${sign(m.slopeLbsWk)} lb/week).`);
-      if(m.confidence < 1) parts.push(`I'm ${Math.round(m.confidence*100)}% confident in that, so it's still blended with a formula estimate.`);
+      parts.push(`Your maintenance is about ${r(m.maintenance)} kcal (likely within ±${r(2*m.maintSd)}), learned from ${m.loggedDays} logged days and ${m.weighIns} weigh-ins. You've averaged ${r(m.avgIntake)} kcal while your trend weight moved ${sign(m.slopeLbsWk || 0)} lb/week.`);
+      parts.push("It updates every day: each weigh-in is compared with what your logged food predicted, and the gap adjusts the estimate a little.");
     } else {
       parts.push(`Your maintenance is estimated at ${r(m.maintenance)} kcal from your size and ~${Number(m.liftsPerWeek.toFixed(1))} lifting days a week.`);
       parts.push(`I'll switch to your real numbers after about 10 fully logged days and 5 weigh-ins over 10+ days (so far: ${m.loggedDays} ${m.loggedDays === 1 ? "day" : "days"}, ${m.weighIns} ${m.weighIns === 1 ? "weigh-in" : "weigh-ins"}).`);
@@ -3154,14 +3338,8 @@
 
   // ---------- Weight ----------
   function sortedWeight(){ return state.weight.slice().sort((a,b)=> a.date.localeCompare(b.date)); }
-  function compute7DayAvg(points){
-    return points.map(p=>{
-      const start = isoDateOffset(p.date, -6);
-      const windowPts = points.filter(q=> q.date >= start && q.date <= p.date);
-      const avg = windowPts.reduce((s,q)=> s + q.lbs, 0) / windowPts.length;
-      return { date: p.date, lbs: Math.round(avg*10)/10 };
-    });
-  }
+  // Trend line for weigh-ins (Kalman filter; see "Learning models").
+  function compute7DayAvg(points){ return weightTrendSeries(points); }
   function drawWeightChart(canvas, raw, avg){
     const ctx = canvas.getContext("2d");
     const dpr = window.devicePixelRatio || 1;
@@ -3244,12 +3422,14 @@
       return;
     }
     const avg = compute7DayAvg(raw);
-    statEl.textContent = `${avg[avg.length-1].lbs} lbs · 7d avg`;
+    const sl = avg[avg.length-1].slope * 7;
+    statEl.textContent = `${avg[avg.length-1].lbs} lbs trend · ${sl >= 0 ? "+" : "−"}${Math.abs(sl).toFixed(1)}/wk`;
     requestAnimationFrame(()=> drawWeightChart(canvas, raw, avg));
   }
   function renderWeightHistory(){
     const wrap = document.getElementById("weightHistoryList");
-    const list = sortedWeight().slice().reverse().slice(0,20);
+    const allW = sortedWeight().slice().reverse();
+    const list = allW.slice(0, showAllWeights ? 400 : 10);
     wrap.innerHTML = "";
     if(!list.length){
       wrap.innerHTML = `<div class="empty-hint">No entries yet.</div>`;
@@ -3262,13 +3442,21 @@
         <div class="swipe-actions"><button class="swipe-delete-btn" data-del-weight="${w.date}">Delete</button></div>
         <div class="swipe-content">
           <div class="weight-history-row">
-            <span>${w.date}</span><span class="tabular">${w.lbs} lbs</span>
+            <span>${shortDate(w.date)}</span><span class="tabular">${w.lbs} lbs</span>
           </div>
         </div>
       `;
       wrap.appendChild(swipeRow);
     });
+    if(allW.length > 10){
+      const more = document.createElement("button");
+      more.type = "button"; more.className = "show-more-btn";
+      more.textContent = showAllWeights ? "Show fewer" : `Show all ${allW.length}`;
+      more.addEventListener("click", ()=>{ showAllWeights = !showAllWeights; renderWeightHistory(); });
+      wrap.appendChild(more);
+    }
   }
+  let showAllWeights = false;
   function deleteWeightEntryWithUndo(date){
     const idx = state.weight.findIndex(w=> w.date === date);
     if(idx === -1) return;
@@ -3904,7 +4092,7 @@
   function getDayExercises(dayId){
     const day = getDay(dayId);
     const programExercises = day.exercises.map(ex=> ({
-      slotId: ex.id, name: state.overrides[ex.id] || ex.name, defaultName: ex.name, sets: cutAdjustedSets(ex.sets, ex.repRange), baseSets: ex.sets, repRange: ex.repRange
+      slotId: ex.id, name: state.overrides[ex.id] || ex.name, defaultName: ex.name, sets: cutAdjustedSets(ex.sets, ex.repRange), baseSets: ex.sets, repRange: ex.repRange, muscle: ex.muscle
     }));
     const extras = (state.extraExercises[dayId] || []).map(name=> ({ slotId:null, name, defaultName:null, sets:null, repRange:null }));
     return [...programExercises, ...extras];
@@ -4022,7 +4210,7 @@
       card.className = "history-day-card";
       card.innerHTML = `
         <div class="history-day-header">
-          <span class="history-day-date">${day.date}</span>
+          <span class="history-day-date">${shortDate(day.date)}</span>
           <span class="history-day-vol tabular">${Math.round(day.totalVolume).toLocaleString()} lb·reps</span>
         </div>
         ${day.exercises.map(ex=>`
@@ -4062,7 +4250,25 @@
     return d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
   }
   let showArchived = false;
+  function renderVolume(){
+    const el = document.getElementById("volumeList");
+    if(!el) return;
+    const since = isoDateOffset(todayISO(), -6);
+    const counts = {};
+    PROGRAM.forEach(d=> getDayExercises(d.id).forEach(ex=>{ if(ex.muscle) counts[ex.muscle] = counts[ex.muscle] || 0; }));
+    Object.keys(state.workouts).forEach(name=>{
+      const m = getExerciseMuscle(name);
+      if(!m) return;
+      state.workouts[name].forEach(e=>{ if(e.date >= since) counts[m] = (counts[m] || 0) + e.sets.length; });
+    });
+    const MAX = 24;
+    el.innerHTML = Object.entries(counts).sort((a,b)=> b[1] - a[1]).map(([m, n])=>{
+      const cls = n >= 10 && n <= 20 ? "ok" : n > 20 ? "high" : "low";
+      return `<div class="vol-row"><span class="vol-name">${m}</span><div class="vol-bar"><i class="vol-band"></i><b class="vol-fill ${cls}" style="width:${Math.min(100, n/MAX*100)}%"></b></div><span class="vol-n tabular ${cls}">${n}</span></div>`;
+    }).join("") || `<div class="empty-hint">Log some sets to see your weekly volume.</div>`;
+  }
   function renderDayList(){
+    renderVolume();
     const wrap = document.getElementById("dayList");
     wrap.innerHTML = "";
     PROGRAM.forEach(day=>{
@@ -4250,6 +4456,10 @@
     const statEl = document.getElementById("gymProgressStat");
     statEl.textContent = `${latest.e1rm} e1RM (${latest.weight}×${latest.reps})${diff === 0 ? "" : ` · ${diff > 0 ? "+" : ""}${diff}`}`;
     requestAnimationFrame(()=> drawExerciseChart(document.getElementById("gymProgressChart"), history));
+    const fc = strengthForecast(history);
+    document.getElementById("gymForecast").innerHTML = fc
+      ? `<span class="gf-label">4-week forecast</span> <b class="tabular">~${fc.value} e1RM</b> <span class="gf-delta">(${fc.value - latest.e1rm >= 0 ? "+" : "−"}${Math.abs(fc.value - latest.e1rm)})</span>`
+      : `<span class="gf-label">Forecast</span> unlocks after 6 sessions (${history.length} so far).`;
   }
   function getTopWeight(name){
     const logs = getExerciseLogs(name);
@@ -4264,6 +4474,14 @@
     const pct = current === null ? 0 : Math.max(0, Math.min(100, (current/goal)*100));
     return { goal, current, pct, reached: current !== null && current >= goal };
   }
+  // When will the goal weight be liftable for the bottom of the rep range?
+  function goalForecastLine(goal){
+    const fc = strengthForecast(getExerciseHistory(currentExercise));
+    if(!fc) return `<div class="goal-eta">Projected date unlocks after 6 sessions.</div>`;
+    const reps = currentExerciseTarget ? currentExerciseTarget[0] : 5;
+    const when = fc.whenReaches(estimate1RM(goal, reps));
+    return `<div class="goal-eta">${when ? `On your current curve: <b>${goal} × ${reps}</b> around <b>${shortDate(when)}</b>.` : `Not within 6 months on your current curve; a smaller next goal may keep it motivating.`}</div>`;
+  }
   function renderGymGoal(){
     const goal = state.goals[currentExercise];
     document.getElementById("gymGoalInput").value = goal || "";
@@ -4272,7 +4490,7 @@
     if(!progress){ progressEl.innerHTML = ""; return; }
     progressEl.innerHTML = `
       <div class="goal-progress-track"><div class="goal-progress-fill" style="width:${progress.pct}%"></div></div>
-      <div class="goal-progress-text tabular">${progress.current !== null ? progress.current : "—"} / ${progress.goal} lbs${progress.reached ? " · reached 🎯" : ""}</div>
+      <div class="goal-progress-text tabular">${progress.current !== null ? progress.current : "—"} / ${progress.goal} lbs${progress.reached ? " · reached 🎯" : ""}</div>${progress.reached ? "" : goalForecastLine(progress.goal)}
     `;
   }
   function recentHoldWeight(name){
@@ -4282,6 +4500,32 @@
     if(!tops.length) return null;
     const avg = tops.reduce((a,b)=> a+b, 0) / tops.length;
     return Math.round(avg / 2.5) * 2.5;
+  }
+  // ---------- Double progression: work up to the top of the rep range on
+  // every set, then add weight and start again at the bottom of the range.
+  function progressionPlan(name, range, sets){
+    const last = getLastLoggedSession(name);
+    if(!range || !last || !last.sets.length) return null;
+    const [lo, hi] = range;
+    const top = Math.max(...last.sets.map(x=> x.weight));
+    const work = last.sets.filter(x=> x.weight === top);
+    const inc = top < 50 ? 2.5 : 5;
+    const allTop = work.length >= Math.min(sets || work.length, work.length) && work.length >= (sets || 1) && work.every(x=> x.reps >= hi);
+    const anyLow = work.some(x=> x.reps < lo);
+    if(allTop) return { weight: top + inc, reps: `${lo}–${hi}`, repsLo: lo, why: `You hit ${hi}+ reps on every set last time, so add ${inc} lbs and build back up from ${lo}.` };
+    if(anyLow && work.length) return { weight: top, reps: `${lo}–${hi}`, repsLo: lo, why: `Stay at ${top} lbs until every set reaches at least ${lo} reps.` };
+    const best = Math.min(hi, Math.max(...work.map(x=> x.reps)) + 1);
+    return { weight: top, reps: `${lo}–${hi}`, repsLo: Math.max(lo, Math.min(hi, Math.min(...work.map(x=> x.reps)) + 1)),
+      why: `Same weight; try for one more rep per set (aim ${best} on your best set). Add weight once all ${sets || work.length} sets hit ${hi}.` };
+  }
+  // A quick warm-up ramp for heavy lifts (about 50%, 70% and 85% of the working weight).
+  function warmupRamp(working, name){
+    if(!working || working < 95) return null;
+    const rest = getExerciseRestSeconds(name);
+    if(rest && rest < 150) return null; // isolation work doesn't need a ramp
+    const r5 = v=> Math.max(45, Math.round(v/5)*5);
+    const steps = [[0.5, 8], [0.7, 4], [0.85, 2]].map(([f, n])=> [r5(working*f), n]).filter(([w], i, a)=> w < working && (i === 0 || w > a[i-1][0]));
+    return steps.map(([w, n])=> `${w}×${n}`).join(" · ");
   }
   function renderGymMode(){
     const last = getLastLoggedSession(currentExercise);
@@ -4296,11 +4540,26 @@
         ? `<div class="gym-target tabular" style="color:var(--accent);">Cutting target: hold ~${hold} lbs, matching your last few sessions — keeping your current loads protects strength and muscle better than chasing a new PR on a deficit.</div>`
         : `<div class="gym-target tabular" style="color:var(--accent);">Cutting mode: aim to match, not beat, your recent weight here — prioritize hitting the full rep range.</div>`;
     }
+    const plan = state.settings.cutMode ? null : progressionPlan(currentExercise, currentExerciseTarget, currentExerciseSets);
+    const todaySoFar = getTodaySession(currentExercise);
+    const planLine = plan ? `<div class="gym-plan"><div class="gym-plan-main"><span class="gym-plan-label">Today's aim</span><b class="tabular">${plan.weight} lbs × ${plan.reps}</b></div>` +
+      `<div class="gym-plan-why">${plan.why}</div><button class="btn-secondary small" id="gymUsePlanBtn" type="button">Use ${plan.weight} lbs</button></div>` : "";
+    const warm = plan && !(todaySoFar && todaySoFar.sets.length) ? warmupRamp(plan.weight, currentExercise) : null;
+    const warmLine = warm ? `<div class="gym-warm"><span>Warm-up</span> <b class="tabular">${warm}</b></div>` : "";
     if(last && last.sets.length){
-      lastCard.innerHTML = `<div class="card-header">Last session · ${last.date}</div><div class="gym-last-sets tabular">${last.sets.map(s=>`${s.weight}×${s.reps}`).join(" · ")}</div>${targetLine}${cutHoldLine}`;
+      lastCard.innerHTML = `<div class="card-header">Last session · ${shortDate(last.date)}</div><div class="gym-last-sets tabular">${last.sets.map(s=>`${s.weight}×${s.reps}`).join(" · ")}</div>${targetLine}${cutHoldLine}${planLine}${warmLine}`;
     } else {
-      lastCard.innerHTML = `<div class="card-header">Last session</div><div class="empty-hint">No previous data yet.</div>${targetLine}${cutHoldLine}`;
+      lastCard.innerHTML = `<div class="card-header">Last session</div><div class="empty-hint">No previous data yet. Pick a weight you can lift for the top of the rep range with 1–2 reps to spare.</div>${targetLine}${cutHoldLine}`;
     }
+    const useBtn = document.getElementById("gymUsePlanBtn");
+    if(useBtn) useBtn.addEventListener("click", ()=>{
+      document.getElementById("gymWeightInput").value = plan.weight;
+      document.getElementById("gymRepsInput").value = plan.repsLo;
+      haptic(); showToast(`Set to ${plan.weight} lbs`);
+    });
+    const doneSets = todaySoFar ? todaySoFar.sets.length : 0;
+    document.getElementById("addSetBtn").textContent = currentExerciseSets
+      ? (doneSets >= currentExerciseSets ? `Add extra set (${doneSets + 1})` : `Add set ${doneSets + 1} of ${currentExerciseSets}`) : "Add set";
     renderGymGoal();
     renderExerciseChart();
     updatePlateCalcDisplay();
@@ -4324,8 +4583,9 @@
     const repsInput = document.getElementById("gymRepsInput");
     if(document.activeElement !== weightInput && document.activeElement !== repsInput){
       const ref = (today && today.sets.length) ? today.sets[today.sets.length-1] : (last && last.sets.length ? last.sets[last.sets.length-1] : null);
-      weightInput.value = ref ? ref.weight : "";
-      repsInput.value = ref ? ref.reps : "";
+      const plan = !(today && today.sets.length) && !state.settings.cutMode ? progressionPlan(currentExercise, currentExerciseTarget, currentExerciseSets) : null;
+      weightInput.value = plan ? plan.weight : ref ? ref.weight : "";
+      repsInput.value = plan ? plan.repsLo : ref ? ref.reps : "";
     }
   }
   function addSet(){
@@ -6451,7 +6711,7 @@
     calories: { name: "Calories", icon: appleSVG(), desc: "Today's calories against your target", sizes: ["s","m"], nav: "food" },
     protein:  { name: "Protein",  icon: appleSVG(), desc: "Protein eaten against your target", sizes: ["s","m"], nav: "food" },
     macros:   { name: "Macros",   icon: appleSVG(), desc: "Protein, carbs and fat bars", sizes: ["m"], nav: "food" },
-    weight:   { name: "Weight",   icon: atlasSVG(), desc: "Latest weigh-in, 7-day average and trend line", sizes: ["s","m"], nav: "weight" },
+    weight:   { name: "Weight",   icon: atlasSVG(), desc: "Latest weigh-in and smoothed trend weight", sizes: ["s","m"], nav: "weight" },
     training: { name: "This week", icon: hammerSVG(), desc: "Sessions this week and program completion", sizes: ["s","m"], nav: "lifts" },
     streak:   { name: "Streak",   icon: "⚡", desc: "Consecutive weeks with training", sizes: ["s"], nav: "lifts" },
     strength: { name: "Strength", icon: "📈", desc: "Strength trend and your best estimated 1-rep max", sizes: ["s","m"], nav: "lifts" },
@@ -6605,7 +6865,7 @@
         const ws = weightSummary();
         if(!ws) return `<div class="wg-big">–</div><div class="wg-sub">No weigh-ins yet</div>`;
         const d = ws.delta === null ? "" : `${ws.delta > 0 ? "▲" : ws.delta < 0 ? "▼" : "■"} ${Math.abs(ws.delta)} lb this week`;
-        return `<div class="wg-big tabular">${wCount(ws.latest, "w-wt", "", Number.isInteger(ws.latest) ? 0 : 1)}<small> lb</small></div><div class="wg-sub">7-day avg ${ws.avg}</div>${d ? `<div class="wg-sub">${d}</div>` : ""}${big ? wSpark(ws.spark) : ""}`;
+        return `<div class="wg-big tabular">${wCount(ws.latest, "w-wt", "", Number.isInteger(ws.latest) ? 0 : 1)}<small> lb</small></div><div class="wg-sub">trend ${ws.avg}</div>${d ? `<div class="wg-sub">${d}</div>` : ""}${big ? wSpark(ws.spark) : ""}`;
       }
       case "training": {
         const n = sessionsThisWeek(), pct = computeThisWeekCompletionPct();
@@ -7003,6 +7263,10 @@
   initHammerIcons();
   initMythIcons();
   initMotion();
+  document.getElementById("burnWhyBtn").addEventListener("click", e=>{
+    const note = document.getElementById("burnBreakdown"), open = note.hidden;
+    note.hidden = !open; e.currentTarget.setAttribute("aria-expanded", open);
+  });
   initEatOut();
   document.getElementById("todayDateLabel").textContent = new Date().toLocaleDateString(undefined, { weekday:"short", month:"short", day:"numeric" });
   if(loadRestTimer()) ensureTimerPolling();

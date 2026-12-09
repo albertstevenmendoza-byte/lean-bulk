@@ -1546,6 +1546,45 @@
   html[data-style="comic"] .gf-label, html[data-style="comic"] .gf-delta{ color: var(--ink); }
   html[data-style="comic"] .gym-forecast, html[data-style="comic"] .goal-eta{ color:#333; }
   html[data-style="comic"] .gym-forecast b, html[data-style="comic"] .goal-eta b{ color: var(--ink); }
+
+  /* ---------- Nutrition-panel pass ---------- */
+  .macro-bar-fill.fiber{ background:#7ed957; }
+  .pdist{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:12px; }
+  .pdist-label{ width:100%; font-family: var(--font-display); font-weight:700; font-size:11.5px; letter-spacing:0.14em; text-transform:uppercase; color: var(--text-dim); }
+  .pdist-chip{ display:inline-flex; flex-direction:column; align-items:center; padding:5px 9px; border-radius:10px; font-family: var(--font-mono); font-weight:700; font-size:13px;
+    background: var(--surface-2); border:1px solid var(--border-strong); color: var(--text-dim); line-height:1.15; }
+  .pdist-chip small{ font-size:10px; font-weight:500; color: var(--muted); }
+  .pdist-chip.ok{ border-color: var(--protein); color: var(--text); background: rgba(255,255,255,0.06); }
+  .pdist-hint{ font-size:12.5px; color: var(--muted); margin-left:2px; }
+  .water-amt{ font-size:13px; color: var(--text-dim); text-transform:none; letter-spacing:0; }
+  .water-amt b{ font-size:16px; color: var(--text); }
+  .water-track{ height:12px; border-radius:7px; background: var(--surface-2); overflow:hidden; margin:4px 0 12px; }
+  .water-fill{ height:100%; width:0; border-radius:7px; background: linear-gradient(90deg, #2a9df4, #6fd3ff); transition: width 0.5s cubic-bezier(.22,1,.36,1); }
+  .water-btns{ display:grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap:8px; }
+  .water-btns .btn-secondary{ width:100%; }
+  .health-note{ margin-top:10px; border-left:3px solid var(--muted); padding-left:9px; }
+  html[data-style="comic"] .pdist-chip{ background:#fff; border:2px solid var(--ink); color:#444; }
+  html[data-style="comic"] .pdist-chip.ok{ background:#c8f7d3; color: var(--ink); }
+  html[data-style="comic"] .pdist-label, html[data-style="comic"] .water-amt b{ color: var(--ink); }
+  html[data-style="comic"] .water-track{ border:2px solid var(--ink); }
+
+  /* ---------- Food day picker ---------- */
+  .food-day-bar{ display:grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap:6px; margin-bottom:12px; padding:4px; border-radius:14px; background: var(--surface); border:1px solid var(--border-strong); }
+  .food-day{ padding:10px 4px; border-radius:10px; border:none; background:none; color: var(--text-dim); font-weight:700; font-size:14px; font-family:inherit; }
+  .food-day.active{ background: var(--accent); color: var(--on-accent); }
+  .food-day-banner{ margin:-4px 2px 12px; padding:10px 12px; border-radius:12px; font-size:13.5px; line-height:1.4; background: rgba(var(--accent-rgb),0.12); border:1px dashed rgba(var(--accent-rgb),0.6); color: var(--text); }
+  .day-totals{ font-size:13px; color: var(--text-dim); margin:-4px 0 10px; display:flex; flex-wrap:wrap; gap:2px 8px; }
+  .day-totals b{ color: var(--text); }
+  .day-totals span{ width:100%; color: var(--accent-text); font-weight:700; }
+  .day-totals span.over{ color: var(--danger); }
+  .planned-chip{ display:inline-block; margin:0 6px 3px 0; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:800; font-family:inherit; vertical-align:1px;
+    background: rgba(var(--accent-rgb),0.16); border:1px dashed var(--accent); color: var(--accent-text); }
+  html[data-style="comic"] .food-day-bar{ background:#fff; border:2.5px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); }
+  html[data-style="comic"] .food-day{ color: var(--ink); }
+  html[data-style="comic"] .food-day.active{ color: var(--on-accent); }
+  html[data-style="comic"] .food-day-banner{ background:#fff7c2; border:2px dashed var(--ink); color: var(--ink); }
+  html[data-style="comic"] .day-totals{ color:#333; } html[data-style="comic"] .day-totals b{ color: var(--ink); }
+  html[data-style="comic"] .planned-chip{ background:#fff; border:1.5px dashed var(--ink); color: var(--ink); }
 </style>
 </head>
 <body>
@@ -1656,6 +1695,12 @@
           <div class="macro-bar-track"><div class="macro-bar-fill fat" id="fatBarFill"></div></div>
           <span class="macro-bar-text tabular" id="fatBarText">0 / 70g</span>
         </div>
+        <div class="macro-bar-row">
+          <span class="macro-bar-label">Fiber</span>
+          <div class="macro-bar-track"><div class="macro-bar-fill fiber" id="fiberBarFill"></div></div>
+          <span class="macro-bar-text tabular" id="fiberBarText">0 / 35g</span>
+        </div>
+        <div class="pdist" id="proteinSpread"></div>
       </div>
 
       <div class="quick-actions">
@@ -1722,6 +1767,12 @@
       <button class="seg-btn" data-food-tab="out" role="tab">🍽 Eat out</button>
     </div>
     <div id="foodLogPane">
+    <div class="food-day-bar" id="foodDayBar" role="tablist">
+      <button class="food-day" data-food-day="-1" type="button">Yesterday</button>
+      <button class="food-day active" data-food-day="0" type="button">Today</button>
+      <button class="food-day" data-food-day="1" type="button">Tomorrow</button>
+    </div>
+    <div class="food-day-banner" id="foodDayBanner" hidden></div>
     <div class="card">
       <div class="card-header">
         <span>Log food</span>
@@ -1774,8 +1825,19 @@
       <div class="chip-scroll" id="quickLogChips"></div>
     </div>
 
+    <div class="card water-card" id="waterCard">
+      <div class="card-header"><span>Water</span><span class="water-amt tabular"><b id="waterNow">0.00 L</b> <span id="waterTarget">of 3.0 L</span></span></div>
+      <div class="water-track"><div class="water-fill" id="waterFill"></div></div>
+      <div class="water-btns">
+        <button class="btn-secondary small" data-water="-250" type="button">−250 mL</button>
+        <button class="btn-secondary small" data-water="250" type="button">+250 mL</button>
+        <button class="btn-secondary small" data-water="500" type="button">+500 mL</button>
+      </div>
+      <p class="settings-hint">About 35 mL per kg of bodyweight, plus 500 mL on training days. Food and other drinks count too, so treat it as a guide.</p>
+    </div>
     <div class="card">
-      <div class="card-header">Today's log</div>
+      <div class="card-header" id="foodLogTitle">Today's log</div>
+      <div class="day-totals tabular" id="foodDayTotals" hidden></div>
       <div id="foodLogList"></div>
     </div>
     </div>
@@ -2030,6 +2092,7 @@
         <button class="seg-btn" data-goal-mode="recomp" type="button">Recomp</button>
         <button class="seg-btn" data-goal-mode="cut" type="button">Cut</button>
       </div>
+      <p class="settings-hint health-note">These targets are for healthy adults. If you have kidney disease, diabetes, a heart condition, are pregnant or breastfeeding, or have a history of disordered eating, have a doctor or registered dietitian set your numbers. High-protein targets in particular aren't right for everyone.</p>
     </div>
     <div class="settings-field" id="cutWeeksField">
       <label>Cut length (weeks)</label>
@@ -2451,10 +2514,14 @@
       ["Crunchy Taco", 170, 8, 13, 9, ""]
     ]
   };
+  // Dietary fiber, g per 100 g (USDA FoodData Central, rounded). Foods not
+  // listed have none (meat, fish, eggs, dairy, oils) or no reliable figure.
+  const FOOD_FIBER_100G = {"Banana": 2.6, "Blueberries": 2.4, "Apple": 2.4, "Orange": 2.4, "Strawberries": 2.0, "Grapes": 0.9, "Watermelon": 0.4, "Pineapple": 1.4, "Mango": 1.6, "Avocado": 6.7, "Peach": 1.5, "Pear": 3.1, "Kiwi": 3.0, "Pomegranate Seeds": 4.0, "Raspberries": 6.5, "Cherries": 2.1, "Broccoli": 2.6, "Spinach": 2.2, "Carrot": 2.8, "Sweet Potato (cooked)": 3.3, "Potato (baked)": 2.2, "Tomato": 1.2, "Bell Pepper": 1.7, "Cucumber": 0.5, "Lettuce": 2.1, "Onion": 1.7, "Mushrooms": 1.0, "Asparagus": 2.1, "Zucchini": 1.0, "Green Beans": 2.7, "Cauliflower": 2.0, "Corn": 2.4, "Peas": 5.7, "Tofu (firm)": 2.3, "Tempeh": 0.0, "White Rice (cooked)": 0.4, "Brown Rice (cooked)": 1.8, "Oats (dry)": 10.1, "Quinoa (cooked)": 2.8, "Pasta (cooked)": 1.8, "White Bread": 2.7, "Whole Wheat Bread": 6.0, "Flour Tortilla": 2.4, "Corn Tortilla": 6.3, "Bagel": 2.3, "Cream of Wheat (cooked)": 0.6, "Couscous (cooked)": 1.4, "Rice Cake (plain)": 4.2, "Rice Cake (lightly salted)": 4.2, "Rice Cake (caramel)": 1.5, "Rice Cake (white cheddar)": 2.0, "Mini Rice Cakes (flavored)": 1.5, "Sourdough Bread": 2.4, "Granola": 6.7, "Oat Milk": 0.8, "Almond Milk (unsweetened)": 0.2, "Almonds": 12.5, "Peanut Butter": 6.0, "Peanuts": 8.5, "Walnuts": 6.7, "Cashews": 3.3, "Pistachios": 10.6, "Chia Seeds": 34.4, "Flaxseed": 27.3, "Black Beans (cooked)": 8.7, "Lentils (cooked)": 7.9, "Chickpeas (cooked)": 7.6, "Kidney Beans (cooked)": 6.4, "Pinto Beans (cooked)": 9.0, "Edamame": 5.2, "Dark Chocolate (70%)": 10.9, "Hummus": 6.0, "Cheese Pizza": 2.3, "French Fries": 3.8, "Hamburger (fast food)": 1.4, "Fried Chicken": 0.4, "Ice Cream (vanilla)": 0.7, "Granola Bar": 4.3, "Burrito (bean & cheese)": 3.6, "Mixed Green Salad (no dressing)": 1.9, "Pancakes": 1.2, "Waffle": 1.7, "Fruit Smoothie": 1.0, "Protein Bar": 8.0, "California Roll (sushi)": 1.6, "Instant Ramen (cooked)": 0.9, "Beef Taco (hard shell)": 2.7, "Potato Chips": 4.4, "Pretzels": 3.0, "Glazed Donut": 1.4, "Blueberry Muffin": 1.4, "Caesar Salad (with chicken)": 1.2, "Starbucks Spinach Feta Egg White Wrap": 3.6, "English Muffin": 2.7, "Pita Bread": 2.2, "Hamburger Bun": 2.3, "Sprouted Grain Bread": 8.8, "Whole Wheat Pasta (cooked)": 4.5, "Rice Noodles (cooked)": 1.0, "Mashed Potatoes": 1.5, "Refried Beans": 5.0, "Cheerios": 10.3, "Corn Flakes": 3.3, "Popcorn (air-popped)": 14.5, "Tortilla Chips": 5.3, "Saltine Crackers": 2.8, "Dates (Medjool)": 6.7, "Raisins": 3.7, "Trail Mix": 5.5, "Almond Butter": 10.3, "Ketchup": 0.3, "Salsa": 1.6, "BBQ Sauce": 0.6, "Sriracha": 2.2, "Soy Sauce": 0.8, "Brussels Sprouts": 2.6, "Kale": 4.1, "Cabbage": 2.5, "Celery": 1.6, "Blackberries": 5.3, "Cantaloupe": 0.9, "Grapefruit": 1.6, "Clementine": 1.7, "Orange Juice": 0.2, "Casein Protein Powder": 0.0, "Whey Protein Powder": 0.0};
   const FOOD_DATABASE = {};
   Object.keys(FOOD_DB_100G).forEach(name=>{
     const [kcal, protein, carbs, fat] = FOOD_DB_100G[name];
-    FOOD_DATABASE[name] = { kcal: kcal/100, protein: protein/100, carbs: carbs/100, fat: fat/100 };
+    FOOD_DATABASE[name] = { kcal: kcal/100, protein: protein/100, carbs: carbs/100, fat: fat/100,
+      fiber: name in FOOD_FIBER_100G ? FOOD_FIBER_100G[name]/100 : (protein > 0 && carbs < 1 ? 0 : null) };
   });
   // Restaurant items join the search as whole orders (macros stored per "100 g"
   // of a 100 g pseudo-serving, so 1 order = the listed numbers).
@@ -2704,11 +2771,16 @@
     return streak;
   }
   function todaysMeals(){ return state.meals.filter(m=> m.date === todayISO()); }
+  // ---------- Food day picker: plan tomorrow, catch up on yesterday ----------
+  let foodDayOffset = 0; // -1 yesterday, 0 today, +1 tomorrow (Food tab only)
+  function foodLogDate(){ return isoDateOffset(todayISO(), foodDayOffset); }
+  function mealsFor(date){ return state.meals.filter(m=> m.date === date); }
   function dailyTotals(meals){
     return meals.reduce((acc,m)=>{
       acc.kcal += m.kcal || 0; acc.protein += m.protein || 0; acc.carbs += m.carbs || 0; acc.fat += m.fat || 0;
+      acc.fiber += m.fiber || 0;
       return acc;
-    }, { kcal:0, protein:0, carbs:0, fat:0 });
+    }, { kcal:0, protein:0, carbs:0, fat:0, fiber:0 });
   }
   function setMacroBar(key, cls, value, target){
     const pct = target > 0 ? Math.min(100, (value/target)*100) : 0;
@@ -3174,7 +3246,9 @@
   }
   function renderBurn(){
     const m = computeAdaptiveModel();
-    document.getElementById("dashCalHeadline").hidden = true;
+    const uw = underEatingWarning();
+    const head = document.getElementById("dashCalHeadline");
+    head.hidden = !uw; head.textContent = uw || "";
     if(!m){
       document.getElementById("burnTotal").textContent = "–";
       document.getElementById("burnSuggested").textContent = "–";
@@ -3188,6 +3262,67 @@
     document.getElementById("burnBreakdown").textContent = explainTargets(m);
   }
 
+  // ---------- Nutrition quality (fiber, protein spread, water, guardrails) ----------
+  // Fiber: 14 g per 1,000 kcal (US Dietary Guidelines / Institute of Medicine).
+  function fiberTarget(kcal){ return Math.round(14 * (kcal || 2500) / 1000); }
+  // Protein per meal: ~0.4 g/kg, at least 25 g, over 4+ meals (Schoenfeld &
+  // Aragon 2018; ISSN position stand 2017).
+  function proteinDoseG(){ const lbs = latestWeightLbs() || 180; return Math.max(25, Math.round(0.4 * lbs / LB_PER_KG)); }
+  // Entries logged within 60 minutes of each other count as one meal.
+  function eatingOccasions(meals){
+    const timed = meals.filter(m=> m.t).sort((a,b)=> a.t - b.t);
+    const occ = [];
+    timed.forEach(m=>{
+      const cur = occ[occ.length-1];
+      if(cur && m.t - cur.start <= 60*60*1000){ cur.protein += m.protein || 0; }
+      else occ.push({ start: m.t, protein: m.protein || 0 });
+    });
+    return occ;
+  }
+  function renderProteinSpread(meals){
+    const el = document.getElementById("proteinSpread");
+    const occ = eatingOccasions(meals), dose = proteinDoseG();
+    if(!occ.length){ el.innerHTML = `<span class="pdist-label">Protein per meal</span><span class="pdist-hint">Aim for ${dose} g+ at each of 4 meals.</span>`; return; }
+    const hit = occ.filter(o=> o.protein >= dose).length;
+    el.innerHTML = `<span class="pdist-label">Protein per meal</span>` + occ.map(o=>{
+      const tm = new Date(o.start).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+      return `<span class="pdist-chip${o.protein >= dose ? " ok" : ""}" title="${tm}">${o.protein >= dose ? "✓ " : ""}${Math.round(o.protein)} g<small>${tm}</small></span>`;
+    }).join("") + `<span class="pdist-hint">${hit} of ${Math.max(4, occ.length)} meals at ${dose} g+</span>`;
+  }
+  // Water: ~35 mL per kg, plus 500 mL on a training day.
+  function waterTargetMl(){
+    const lbs = latestWeightLbs() || 180;
+    const trained = Object.values(state.workouts).some(es=> es.some(e=> e.date === todayISO() && e.sets && e.sets.length));
+    return Math.round((35 * lbs / LB_PER_KG + (trained ? 500 : 0)) / 50) * 50;
+  }
+  function waterToday(){ return (state.water && state.water[todayISO()]) || 0; }
+  function addWater(ml){
+    if(!state.water) state.water = {};
+    const d = todayISO();
+    state.water[d] = Math.max(0, (state.water[d] || 0) + ml);
+    const keys = Object.keys(state.water).sort(); while(keys.length > 60) delete state.water[keys.shift()];
+    saveState(); haptic();
+    renderWater(); renderWidgets();
+  }
+  function renderWater(){
+    const el = document.getElementById("waterCard");
+    if(!el) return;
+    const ml = waterToday(), tgt = waterTargetMl(), pct = Math.min(100, ml / tgt * 100);
+    document.getElementById("waterNow").textContent = `${(ml/1000).toFixed(2)} L`;
+    document.getElementById("waterTarget").textContent = `of ${(tgt/1000).toFixed(1)} L`;
+    document.getElementById("waterFill").style.width = pct + "%";
+  }
+  // Under-eating guard during a cut: the target already contains the deficit.
+  function underEatingWarning(){
+    if(goalMode() !== "cut") return null;
+    const target = effectiveTarget();
+    const days = [1,2,3].map(n=> isoDateOffset(todayISO(), -n));
+    const totals = days.map(d=> state.meals.filter(m=> m.date === d).reduce((a,m)=> a + (m.kcal||0), 0));
+    if(totals.some(k=> k === 0)) return null;
+    if(totals.every(k=> k < target * 0.75))
+      return `Your last 3 days averaged ${Math.round(totals.reduce((a,b)=> a+b, 0)/3).toLocaleString()} kcal, well under ${target.toLocaleString()}. The target already includes your deficit; going much lower mostly costs muscle and energy, not extra fat.`;
+    return null;
+  }
   function renderDashboard(){
     const streak = computeWeeklyStreak();
     const streakEl = document.getElementById("topbarStreak");
@@ -3212,6 +3347,8 @@
     setMacroBar("protein", "protein", totals.protein, macroTargets.protein);
     setMacroBar("carbs", "carb", totals.carbs, macroTargets.carbs);
     setMacroBar("fat", "fat", totals.fat, macroTargets.fat);
+    setMacroBar("fiber", "fiber", totals.fiber, fiberTarget(target));
+    renderProteinSpread(meals);
 
     renderCutCard();
     renderBurn();
@@ -3492,13 +3629,19 @@
   }
 
   // ---------- Food ----------
-  function addMeal(meal){
+  // date: where the entry goes. Food-tab logging follows the day picker; a
+  // future day is saved as a plan.
+  function addMeal(meal, date){
+    const d = date || foodLogDate(), today = todayISO();
     const before = dailyTotals(todaysMeals());
-    state.meals.push({ id: generateId(), date: todayISO(), ...meal });
+    const entry = { id: generateId(), date: d, t: Date.now(), ...meal };
+    if(d > today){ entry.planned = true; delete entry.t; }
+    if(d < today) delete entry.t; // a catch-up entry has no meal time
+    state.meals.push(entry);
     saveState();
     haptic();
-    fxImpact("food");
-    checkDailyTargetCelebrations(before);
+    if(d === today){ fxImpact("food"); checkDailyTargetCelebrations(before); }
+    else showToast(d > today ? "Added to tomorrow's plan" : "Added to yesterday");
   }
   function parseNaturalFoodInput(text){
     const result = { name: text, kcal: null, protein: null, carbs: null, fat: null };
@@ -3518,11 +3661,11 @@
   }
   function addFavoriteFromMeal(meal){
     if(state.favorites.some(f=> f.name.toLowerCase() === meal.name.toLowerCase())) return;
-    state.favorites.push({ id: generateId(), name: meal.name, kcal: meal.kcal, protein: meal.protein, carbs: meal.carbs, fat: meal.fat });
+    state.favorites.push({ id: generateId(), name: meal.name, kcal: meal.kcal, protein: meal.protein, carbs: meal.carbs, fat: meal.fat, fiber: meal.fiber });
     saveState();
   }
   function logFromTemplate(tpl){
-    addMeal({ name: tpl.name, kcal: tpl.kcal, protein: tpl.protein || 0, carbs: tpl.carbs || 0, fat: tpl.fat || 0 });
+    addMeal({ name: tpl.name, kcal: tpl.kcal, protein: tpl.protein || 0, carbs: tpl.carbs || 0, fat: tpl.fat || 0, ...(tpl.fiber != null ? { fiber: tpl.fiber } : {}) });
     showToast(`Logged ${tpl.name}`);
     renderFoodView();
     renderDashboard();
@@ -3566,7 +3709,7 @@
     });
     dbMatches.forEach(name=>{
       const perG = FOOD_DATABASE[name], sv = foodServing(name), rest = RESTAURANT_ITEMS.has(name);
-      rows += `<div class="builder-result-row" data-db="${name}"><span class="builder-result-name"><span class="result-tag ${rest ? "rest" : "db"}">${rest ? "Restaurant" : "Food"}</span>${name}</span><span class="builder-result-kcal tabular">${Math.round(perG.kcal*sv.g)} kcal<small>${rest ? "" : ` / ${sv.label}`}</small></span></div>`;
+      rows += `<div class="builder-result-row" data-db="${name}"><span class="builder-result-name"><span class="result-tag ${rest ? "rest" : "db"}">${rest ? "Restaurant" : "Food"}</span>${name}</span><span class="builder-result-kcal tabular">${Math.round(perG.kcal*sv.g)} kcal<small>${rest ? "" : ` / ${sv.g} g`}</small></span></div>`;
     });
 
     if(!rows){
@@ -3591,7 +3734,7 @@
     document.getElementById("smartSelectedName").textContent = name;
     const sv = foodServing(name), unit = document.getElementById("smartUnit");
     unit.innerHTML = RESTAURANT_ITEMS.has(name) ? `<option value="sv">× order</option>`
-      : `<option value="sv">× ${wEsc(sv.label)} (${sv.g} g)</option><option value="g">grams</option>`;
+      : `<option value="sv">× ${sv.g} g serving (${wEsc(sv.label)})</option><option value="g">grams</option>`;
     unit.value = "sv";
     document.getElementById("smartGrams").value = 1;
     document.getElementById("smartSelected").hidden = false;
@@ -3609,7 +3752,7 @@
     if(Number.isNaN(qty) || qty <= 0) return { grams: NaN, label: "" };
     if(unit === "g") return { grams: qty, label: `${Math.round(qty)} g` };
     const q = Math.round(qty*100)/100;
-    return { grams: qty * sv.g, label: RESTAURANT_ITEMS.has(smartSelectedDbName) ? (q === 1 ? "" : `${q} orders`) : `${q} × ${sv.label}` };
+    return { grams: qty * sv.g, label: RESTAURANT_ITEMS.has(smartSelectedDbName) ? (q === 1 ? "" : `${q} orders`) : `${Math.round(qty * sv.g)} g` };
   }
   function stepSmartQty(dir){
     const el = document.getElementById("smartGrams");
@@ -3641,7 +3784,7 @@
     if(Number.isNaN(grams) || grams <= 0){ showToast("Enter an amount"); return; }
     const perG = FOOD_DATABASE[smartSelectedDbName];
     builderIngredients.push({
-      name: smartSelectedDbName, grams, label,
+      name: smartSelectedDbName, grams, label, fiber: perG.fiber != null ? perG.fiber*grams : null,
       kcal: perG.kcal*grams, protein: perG.protein*grams, carbs: perG.carbs*grams, fat: perG.fat*grams
     });
     cancelSmartSelection();
@@ -3654,6 +3797,7 @@
     if(Number.isNaN(grams) || grams <= 0){ showToast("Enter an amount"); return; }
     const perG = FOOD_DATABASE[smartSelectedDbName];
     addMeal({
+      fiber: perG.fiber != null ? Math.round(perG.fiber*grams*10)/10 : undefined,
       name: label ? `${smartSelectedDbName} (${label})` : smartSelectedDbName, kcal: Math.round(perG.kcal*grams), protein: Math.round(perG.protein*grams),
       carbs: Math.round(perG.carbs*grams), fat: Math.round(perG.fat*grams)
     });
@@ -3714,7 +3858,8 @@
     }, { kcal:0, protein:0, carbs:0, fat:0 });
     const nameInput = document.getElementById("builderMealName").value.trim();
     const name = nameInput || builderIngredients.map(i=>i.name).join(" + ");
-    addMeal({ name, kcal: Math.round(totals.kcal), protein: Math.round(totals.protein), carbs: Math.round(totals.carbs), fat: Math.round(totals.fat) });
+    const fiber = builderIngredients.reduce((a,i)=> a + (i.fiber || 0), 0);
+    addMeal({ name, kcal: Math.round(totals.kcal), protein: Math.round(totals.protein), carbs: Math.round(totals.carbs), fat: Math.round(totals.fat), fiber: Math.round(fiber*10)/10 });
     builderIngredients = [];
     document.getElementById("builderMealName").value = "";
     renderBuilderIngredients();
@@ -3959,14 +4104,33 @@
       renderFoodView(); renderDashboard();
     });
   }
+  function renderFoodDayBar(){
+    document.querySelectorAll("#foodDayBar .food-day").forEach(b=> b.classList.toggle("active", +b.dataset.foodDay === foodDayOffset));
+    const d = foodLogDate(), banner = document.getElementById("foodDayBanner");
+    banner.hidden = foodDayOffset === 0;
+    if(foodDayOffset > 0) banner.textContent = `Planning ${shortDate(d)}. Everything you add goes to tomorrow's plan and shows up in tomorrow's log.`;
+    else if(foodDayOffset < 0) banner.textContent = `Logging for ${shortDate(d)} (yesterday).`;
+    document.getElementById("foodLogTitle").textContent = foodDayOffset > 0 ? `Tomorrow's plan · ${shortDate(d)}` : foodDayOffset < 0 ? `Yesterday · ${shortDate(d)}` : "Today's log";
+    document.getElementById("waterCard").hidden = foodDayOffset !== 0;
+    const tot = document.getElementById("foodDayTotals");
+    const meals = mealsFor(d);
+    tot.hidden = foodDayOffset === 0 || !meals.length;
+    if(!tot.hidden){
+      const t = dailyTotals(meals), kt = effectiveTarget(), mt = effectiveMacroTargets();
+      tot.innerHTML = `<b>${Math.round(t.kcal).toLocaleString()}</b> / ${kt.toLocaleString()} kcal · <b>${Math.round(t.protein)}</b> / ${mt.protein} g protein · ${Math.round(t.fiber)} g fiber` +
+        (foodDayOffset > 0 ? `<span class="${t.kcal > kt ? "over" : ""}">${t.kcal > kt ? `${Math.round(t.kcal - kt)} kcal over` : `${Math.round(kt - t.kcal)} kcal left to plan`}</span>` : "");
+    }
+  }
   function renderFoodView(){
     renderQuickLogChips();
+    renderWater();
     if(!document.getElementById("eatOutPane").hidden) renderEatOut();
 
+    renderFoodDayBar();
     const logWrap = document.getElementById("foodLogList");
     logWrap.innerHTML = "";
-    const todays = todaysMeals();
-    if(!todays.length) logWrap.innerHTML = `<div class="empty-hint">No meals logged today.</div>`;
+    const todays = mealsFor(foodLogDate());
+    if(!todays.length) logWrap.innerHTML = `<div class="empty-hint">${foodDayOffset > 0 ? "Nothing planned yet. Search or tap Quick log above to build tomorrow's meals." : foodDayOffset < 0 ? "Nothing logged yesterday." : "No meals logged today."}</div>`;
     todays.slice().reverse().forEach(m=>{
       const swipeRow = document.createElement("div");
       swipeRow.className = "swipe-row";
@@ -3975,8 +4139,8 @@
         <div class="swipe-content">
           <div class="meal-row">
             <div class="meal-row-main">
-              <span class="meal-row-name">${m.name}</span>
-              <span class="meal-row-macros tabular">${Math.round(m.kcal)} kcal · ${Math.round(m.protein)}P ${Math.round(m.carbs)}C ${Math.round(m.fat)}F</span>
+              <span class="meal-row-name">${m.planned ? `<button class="planned-chip" data-eaten="${m.id}" type="button">${m.date > todayISO() ? "Planned" : "Planned · tap when eaten"}</button>` : ""}${m.name}</span>
+              <span class="meal-row-macros tabular">${Math.round(m.kcal)} kcal · ${Math.round(m.protein)}P ${Math.round(m.carbs)}C ${Math.round(m.fat)}F${m.fiber ? ` · ${Math.round(m.fiber)}g fiber` : ""}${m.t ? ` · ${new Date(m.t).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}` : ""}</span>
             </div>
             <div class="meal-row-actions">
               <button class="icon-btn" data-fav-add="${m.id}" aria-label="Save as favorite">☆</button>
@@ -4785,6 +4949,7 @@
     renderWeightView();
   }
   function switchView(name){
+    if(name !== "food") foodDayOffset = 0; // other screens always log to today
     const alreadyActive = document.getElementById(`view-${name}`).classList.contains("active");
     if(!alreadyActive && !isFoldOpen()){ const m = document.querySelector("main"); if(m) m.scrollTop = 0; }
     document.querySelectorAll(".view").forEach(v=> v.classList.remove("active"));
@@ -4914,13 +5079,14 @@
     const before = { ...meal };
     if(meal.original === undefined){
       meal.baseName = meal.name;
-      meal.original = { kcal: meal.kcal, protein: meal.protein, carbs: meal.carbs, fat: meal.fat };
+      meal.original = { kcal: meal.kcal, protein: meal.protein, carbs: meal.carbs, fat: meal.fat, fiber: meal.fiber };
     }
     meal.portion = fraction;
     meal.kcal = meal.original.kcal * fraction;
     meal.protein = meal.original.protein * fraction;
     meal.carbs = meal.original.carbs * fraction;
     meal.fat = meal.original.fat * fraction;
+    if(meal.original.fiber != null) meal.fiber = meal.original.fiber * fraction;
     const pct = Math.round(fraction * 100);
     meal.name = pct === 100 ? meal.baseName : `${meal.baseName} (${pct}%)`;
     saveState();
@@ -6040,12 +6206,15 @@
     return `Protein is handled, ${aiAddr()}. You have ${aiR(rem.kcal)} kcal left, about ${aiR(Math.max(0, rem.carbs))} g carbs and ${aiR(Math.max(0, rem.fat))} g fat. Carbs around training will serve you best.`;
   }
   function aiLogFood(rest){
+    let when = todayISO(), whenTxt = "";
+    if(/\b(for )?tomorrow\b/.test(rest)){ when = isoDateOffset(todayISO(), 1); whenTxt = " for tomorrow"; rest = rest.replace(/\b(for )?tomorrow\b/, " ").trim(); }
+    else if(/\b(for )?yesterday\b/.test(rest)){ when = isoDateOffset(todayISO(), -1); whenTxt = " for yesterday"; rest = rest.replace(/\b(for )?yesterday\b/, " ").trim(); }
     const parsed = parseNaturalFoodInput(rest);
     if(parsed.kcal !== null){
       const meal = { name: (parsed.name || rest).trim() || "Quick add", kcal: parsed.kcal, protein: parsed.protein || 0, carbs: parsed.carbs || 0, fat: parsed.fat || 0 };
-      addMeal(meal);
+      addMeal(meal, when);
       renderDashboard(); renderFoodView();
-      return `${aiPick(["Logged.", "Done.", "Noted."])} ${meal.name}, ${aiR(meal.kcal)} kcal. ${aiFuelLine()}`;
+      return `${aiPick(["Logged.", "Done.", "Noted."])} ${meal.name}, ${aiR(meal.kcal)} kcal${whenTxt}. ${whenTxt ? "" : aiFuelLine()}`;
     }
     let grams = null, count = null, name = rest;
     const gm = rest.match(/(\d+(?:\.\d+)?)\s*(g|grams?|oz|ounces?)\b/);
@@ -6060,11 +6229,13 @@
     if(!grams) grams = servings * sv.g;
     const f = FOOD_DATABASE[match];
     const r1 = v=> Math.round(v*10)/10;
-    const amt = gm ? `${Math.round(grams)} g` : isRest ? (servings === 1 ? "" : `${servings} orders`) : `${servings} × ${sv.label}`;
+    const amt = isRest ? (servings === 1 ? "" : `${servings} orders`) : `${Math.round(grams)} g`;
     const meal = { name: amt ? `${match} (${amt})` : match, kcal: Math.round(f.kcal*grams), protein: r1(f.protein*grams), carbs: r1(f.carbs*grams), fat: r1(f.fat*grams) };
-    addMeal(meal);
+    if(f.fiber != null) meal.fiber = r1(f.fiber*grams);
+    addMeal(meal, when);
     renderDashboard(); renderFoodView();
-    return `${aiPick(["Logged.", "Done.", "Noted."])} ${match}${amt ? `, ${amt}` : ""}: ${meal.kcal} kcal and ${aiR(meal.protein)} g protein${gm || cm || isRest ? "" : `. I assumed one serving (${sv.label}); tell me the amount next time if it was more`}. ${aiFuelLine()}`;
+    if(whenTxt) return `${aiPick(["Logged.", "Done.", "Noted."])} ${match}${amt ? `, ${amt}` : ""}${whenTxt}: ${meal.kcal} kcal and ${aiR(meal.protein)} g protein. Tomorrow's plan is at ${aiR(dailyTotals(mealsFor(when)).kcal)} kcal so far.`;
+    return `${aiPick(["Logged.", "Done.", "Noted."])} ${match}${amt ? `, ${amt}` : ""}: ${meal.kcal} kcal and ${aiR(meal.protein)} g protein${gm || cm || isRest ? "" : `. I assumed one serving (${sv.g} g); tell me the grams next time if it was different`}. ${aiFuelLine()}`;
   }
   // Intent matching, most specific first.
   function aiHandle(raw){
@@ -6086,6 +6257,16 @@
       const flat = q.replace(/[^a-z ]/g, "");
       const chain = Object.keys(RESTAURANT_GUIDE).find(c=> flat.includes(c.toLowerCase().replace(/[^a-z ]/g, "")) || (c === "Chick-fil-A" && /chick ?fil ?a|chickfila/.test(flat)) || (c === "In-N-Out" && /in ?n ?out/.test(flat)));
       if(chain || /eating out|restaurant|fast food/.test(q)) return aiRestaurantAdvice(chain || null);
+    }
+    if(/\bwater\b/.test(q) && (m = q.match(/(\d+(?:\.\d+)?)\s*(ml|milliliters?|l|liters?|litres?)?\b/))){
+      const v = parseFloat(m[1]), unit = m[2] || (v < 10 ? "l" : "ml");
+      const ml = Math.round(/^l/.test(unit) ? v * 1000 : v);
+      addWater(ml);
+      return `${aiPick(["Noted.", "Logged.", "Done."])} ${ml} mL of water. You're at ${(waterToday()/1000).toFixed(2)} of ${(waterTargetMl()/1000).toFixed(1)} liters today.`;
+    }
+    if(/\bfib(er|re)\b/.test(q)){
+      const t = dailyTotals(todaysMeals()), ft = fiberTarget(effectiveTarget());
+      return `You're at ${Math.round(t.fiber)} of ${ft} grams of fiber today, ${aiAddr()}. ${t.fiber < ft ? "Beans, lentils, oats, berries or vegetables close the gap quickly." : "Nicely done."} I only count fiber for foods picked from the database.`;
     }
     if((m = q.match(/^(?:please\s+)?(?:log|add|track|ate|i ate|i had|had|just had|just ate)\s+(.+)/))) return aiLogFood(m[1]);
     if((m = q.match(/\b(?:switch|change|set|go|move)\b.*\b(cut|cutting|bulk|bulking|recomp|recomposition)\b/))){
@@ -6719,6 +6900,8 @@
     level:    { name: "Hero level", icon: ravenSVG(), desc: "Your level and progress to the next one", sizes: ["s","m"], nav: null },
     engine:   { name: "Target engine", icon: "⚙", desc: "Maintenance, today's target and how sure it is", sizes: ["s","m"], nav: null },
     rest:     { name: "Rest timer", icon: "⏱", desc: "Live rest countdown between sets", sizes: ["s"], nav: "lifts" },
+    water:    { name: "Water", icon: "💧", desc: "Water today against your target", sizes: ["s"], nav: "food" },
+    fiber:    { name: "Fiber", icon: appleSVG(), desc: "Fiber eaten against 14 g per 1,000 kcal", sizes: ["s"], nav: "food" },
     countdown:{ name: "Countdown", icon: "☄", desc: "Days left to a date you choose (set it in Settings)", sizes: ["s","m"], nav: null }
   };
   const DEFAULT_WIDGETS = [ { id: "calories", size: "s" }, { id: "protein", size: "s" }, { id: "weight", size: "m" }, { id: "training", size: "s" }, { id: "streak", size: "s" } ];
@@ -6901,6 +7084,14 @@
         if(!m) return `<div class="wg-big">–</div><div class="wg-sub">Log a weight to start</div>`;
         return `<div class="wg-big tabular">${wCount(m.kcal, "w-eng")}</div><div class="wg-sub">target · ${GOAL_LABEL[m.mode]}</div><div class="wg-sub">maint. ${aiR(m.maintenance)}</div>` +
           (big ? `<div class="wg-sub">${m.observed !== null ? `Learned · ${Math.round(m.confidence*100)}% sure` : "Estimating from formula"}</div>` : "");
+      }
+      case "water": {
+        const ml = waterToday(), tg = waterTargetMl();
+        return wRing(ml/tg, "#4fc3ff", `${(ml/1000).toFixed(1)}L`, `of ${(tg/1000).toFixed(1)} L`);
+      }
+      case "fiber": {
+        const ft = fiberTarget(kt);
+        return wRing(totals.fiber/ft, "#7ed957", wCount(Math.round(totals.fiber), "w-fib", "g"), `of ${ft}g`);
       }
       case "countdown": {
         const cd = countdownInfo();
@@ -7263,6 +7454,19 @@
   initHammerIcons();
   initMythIcons();
   initMotion();
+  document.getElementById("foodDayBar").addEventListener("click", e=>{
+    const b = e.target.closest("[data-food-day]"); if(!b) return;
+    foodDayOffset = +b.dataset.foodDay; renderFoodView();
+  });
+  document.getElementById("foodLogList").addEventListener("click", e=>{
+    const b = e.target.closest("[data-eaten]"); if(!b) return;
+    e.stopPropagation();
+    const m = state.meals.find(x=> x.id === b.dataset.eaten);
+    if(!m || m.date > todayISO()) return;
+    delete m.planned; m.t = Date.now(); saveState();
+    showToast("Marked as eaten"); renderFoodView(); renderDashboard();
+  }, true);
+  document.getElementById("waterCard").addEventListener("click", e=>{ const b = e.target.closest("[data-water]"); if(b) addWater(parseInt(b.dataset.water, 10)); });
   document.getElementById("burnWhyBtn").addEventListener("click", e=>{
     const note = document.getElementById("burnBreakdown"), open = note.hidden;
     note.hidden = !open; e.currentTarget.setAttribute("aria-expanded", open);

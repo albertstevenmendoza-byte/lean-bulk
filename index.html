@@ -1757,6 +1757,25 @@
   html[data-style="doom"]{ --bg:#211a1a; --surface:#352a29; --surface-2:#433533; --text:#fffaf6; --text-dim:#f1e2db; }
   html[data-style="doom"] body::after{ opacity:0.45 !important; }
   html[data-style="doom"] .settings-hint, html[data-style="doom"] .burn-note, html[data-style="doom"] .eo-name, html[data-style="doom"] .exercise-row-name, html[data-style="doom"] .meal-row-name{ font-family: Inter, system-ui, sans-serif !important; }
+
+  /* meal foods editor */
+  .mi-row{ display:flex; align-items:center; gap:6px; padding:9px 0; border-bottom:1px solid var(--border); }
+  .mi-row.custom{ display:block; }
+  .mi-top{ display:flex; gap:6px; align-items:center; }
+  .mi-cname{ flex:1; }
+  .mi-nums{ display:grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap:6px; margin-top:6px; }
+  .mi-num{ display:flex; flex-direction:column; gap:2px; font-size:11.5px; font-weight:700; color: var(--muted); }
+  .mi-num input{ padding:8px 6px; text-align:center; font-size:15px; }
+  .mi-step{ flex:0 0 auto; width:34px; height:40px; border-radius:10px; border:1px solid var(--border-strong); background: var(--surface-2); color: var(--text); font-size:18px; font-weight:700; font-family:inherit; }
+  .mi-g{ width:68px !important; text-align:center; padding:8px 4px; }
+  .meal-add{ margin:10px 0 4px; }
+  .meal-add-results{ display:flex; flex-direction:column; gap:4px; margin:6px 0; }
+  .ma-row{ display:flex; justify-content:space-between; gap:8px; align-items:center; text-align:left; padding:10px 12px; border-radius:10px; font-family:inherit; font-size:14px; background: var(--surface-2); border:1px solid var(--border-strong); color: var(--text); }
+  .ma-row small{ flex:0 0 auto; color: var(--muted); font-family: var(--font-mono); }
+  #mealAddCustom{ margin-top:6px; }
+  .meal-total{ margin:12px 0 4px; font-size:14px; color: var(--text-dim); }
+  .meal-total b{ color: var(--text); font-size:17px; }
+  html[data-style="comic"] .ma-row, html[data-style="comic"] .mi-step{ background:#fff; border:2px solid var(--ink); color: var(--ink); }
 </style>
 </head>
 <body>
@@ -2507,21 +2526,20 @@
     </div>
     <div class="settings-field"><label>Name</label><input type="text" id="mealName" class="field-input"></div>
     <div class="meal-split" id="mealSplit"></div>
-    <label class="meal-sec">Portion <small>of what you logged</small></label>
-    <div class="portion-toggle meal-portions" id="mealPortions"></div>
-    <div id="mealItemsWrap" hidden>
-      <label class="meal-sec">Ingredients <small>change grams and the totals update</small></label>
-      <div id="mealItems"></div>
+    <label class="meal-sec">Foods in this meal <small>change amounts, remove or add foods</small></label>
+    <div id="mealItems"></div>
+    <div class="meal-add">
+      <input type="text" id="mealAddInput" class="field-input" placeholder="+ Add a food (search)" autocomplete="off">
+      <div class="meal-add-results" id="mealAddResults"></div>
+      <button class="btn-secondary small" id="mealAddCustom" type="button">+ Add food by its numbers</button>
     </div>
-    <label class="meal-sec">Totals</label>
-    <div class="meal-grid">
-      <div class="settings-field"><label>Calories</label><input type="number" inputmode="decimal" id="mealKcal" class="field-input tabular"></div>
-      <div class="settings-field"><label>Protein (g)</label><input type="number" inputmode="decimal" id="mealP" class="field-input tabular"></div>
-      <div class="settings-field"><label>Carbs (g)</label><input type="number" inputmode="decimal" id="mealC" class="field-input tabular"></div>
-      <div class="settings-field"><label>Fat (g)</label><input type="number" inputmode="decimal" id="mealF" class="field-input tabular"></div>
-      <div class="settings-field"><label>Fiber (g)</label><input type="number" inputmode="decimal" id="mealFib" class="field-input tabular"></div>
-      <div class="settings-field"><label>Day</label><select id="mealDay" class="field-input"></select></div>
+    <label class="meal-sec">Scale the whole meal</label>
+    <div class="portion-toggle meal-portions" id="mealPortions">
+      <button type="button" class="portion-btn" data-scale="0.5">½</button><button type="button" class="portion-btn" data-scale="0.75">¾</button>
+      <button type="button" class="portion-btn" data-scale="1.25">1¼×</button><button type="button" class="portion-btn" data-scale="1.5">1½×</button><button type="button" class="portion-btn" data-scale="2">2×</button>
     </div>
+    <div class="meal-total tabular" id="mealTotal"></div>
+    <div class="settings-field"><label>Day</label><select id="mealDay" class="field-input"></select></div>
     <div class="meal-share" id="mealShare"></div>
     <button class="btn-primary" id="mealSave" type="button">Save changes</button>
     <div class="meal-actions">
@@ -4234,109 +4252,162 @@
   document.getElementById("offResults").addEventListener("click", e=>{ const b = e.target.closest("[data-off]"); if(b) pickOnlineFood(offList[+b.dataset.off]); });
 
 
-  // ---------- Meal details: tap any logged meal to see and change it ----------
-  let mealOpenId = null, mealDraftItems = null;
+  // ---------- Meal details: every food in a meal can be changed ----------
+  // A meal's items: database foods { name, grams } (restaurant orders count
+  // 100 "g" per order) and custom foods { name, custom, kcal, protein, carbs, fat, fiber }.
+  let mealOpenId = null, mealDraftItems = [];
   const r1m = v=> Math.round(v*10)/10;
-  function mealFromItems(items){
+  function itemMacros(it){
+    if(it.custom) return { kcal: +it.kcal || 0, protein: +it.protein || 0, carbs: +it.carbs || 0, fat: +it.fat || 0, fiber: it.fiber != null ? +it.fiber : null };
+    const f = FOOD_DATABASE[it.name];
+    if(!f) return { kcal: 0, protein: 0, carbs: 0, fat: 0, fiber: null };
+    return { kcal: f.kcal*it.grams, protein: f.protein*it.grams, carbs: f.carbs*it.grams, fat: f.fat*it.grams, fiber: f.fiber != null ? f.fiber*it.grams : null };
+  }
+  function mealTotals(items){
     const t = { kcal:0, protein:0, carbs:0, fat:0, fiber:0, fiberKnown:false };
-    items.forEach(it=>{
-      const f = FOOD_DATABASE[it.name]; if(!f) return;
-      t.kcal += f.kcal*it.grams; t.protein += f.protein*it.grams; t.carbs += f.carbs*it.grams; t.fat += f.fat*it.grams;
-      if(f.fiber != null){ t.fiber += f.fiber*it.grams; t.fiberKnown = true; }
-    });
+    items.forEach(it=>{ const m = itemMacros(it); t.kcal += m.kcal; t.protein += m.protein; t.carbs += m.carbs; t.fat += m.fat; if(m.fiber != null){ t.fiber += m.fiber; t.fiberKnown = true; } });
     return t;
   }
-  function setMealFields(v){
-    document.getElementById("mealKcal").value = Math.round(v.kcal);
-    document.getElementById("mealP").value = r1m(v.protein);
-    document.getElementById("mealC").value = r1m(v.carbs);
-    document.getElementById("mealF").value = r1m(v.fat);
-    document.getElementById("mealFib").value = v.fiber != null && (v.fiberKnown !== false) ? r1m(v.fiber) : "";
-    renderMealSplit();
+  function stripAmount(name){ return String(name || "").replace(/\s*\((\d+(\.\d+)?\s*g|\d+(\.\d+)? orders)\)\s*$/, ""); }
+  // Older entries (or ones logged by numbers) become one editable custom food.
+  function itemsForMeal(m){
+    const scale = m.portion && m.portion !== 1 && !m.items ? 1 : (m.portion || 1);
+    if(m.items && m.items.length && m.items.every(it=> it.custom || FOOD_DATABASE[it.name]))
+      return m.items.map(it=> it.custom ? { ...it } : { ...it, grams: it.grams * (m.items && m.portion ? m.portion : 1) });
+    return [{ custom: true, name: stripAmount(m.baseName || m.name), kcal: m.kcal, protein: m.protein, carbs: m.carbs, fat: m.fat, fiber: m.fiber != null ? m.fiber : null }];
   }
-  function renderMealSplit(){
-    const g = id=> parseFloat(document.getElementById(id).value) || 0;
-    const k = g("mealKcal"), p = g("mealP")*4, c = g("mealC")*4, f = g("mealF")*9, tot = p + c + f || 1;
+  function renderMealTotals(){
+    const t = mealTotals(mealDraftItems);
+    const p = t.protein*4, c = t.carbs*4, f = t.fat*9, tot = p + c + f || 1;
     document.getElementById("mealSplit").innerHTML = `<div class="ms-bar"><i class="p" style="width:${p/tot*100}%"></i><i class="c" style="width:${c/tot*100}%"></i><i class="f" style="width:${f/tot*100}%"></i></div>` +
       `<div class="ms-legend tabular"><span class="p">Protein ${Math.round(p/tot*100)}%</span><span class="c">Carbs ${Math.round(c/tot*100)}%</span><span class="f">Fat ${Math.round(f/tot*100)}%</span></div>`;
+    document.getElementById("mealTotal").innerHTML = `<b>${Math.round(t.kcal).toLocaleString()} kcal</b> · ${r1m(t.protein)}P ${r1m(t.carbs)}C ${r1m(t.fat)}F${t.fiberKnown ? ` · ${r1m(t.fiber)} g fiber` : ""}`;
     const kt = effectiveTarget(), mt = effectiveMacroTargets();
-    document.getElementById("mealShare").textContent = `That's ${Math.round(k/kt*100)}% of your calories and ${Math.round(g("mealP")/mt.protein*100)}% of your protein for the day.${g("mealP") >= proteinDoseG() ? " ✓ A full protein dose." : ""}`;
+    document.getElementById("mealShare").textContent = `That's ${Math.round(t.kcal/kt*100)}% of your calories and ${Math.round(t.protein/mt.protein*100)}% of your protein for the day.${t.protein >= proteinDoseG() ? " ✓ A full protein dose." : ""}`;
   }
   function renderMealItems(){
-    const wrap = document.getElementById("mealItemsWrap");
-    const ok = mealDraftItems && mealDraftItems.length && mealDraftItems.every(it=> FOOD_DATABASE[it.name]);
-    wrap.hidden = !ok;
-    if(!ok) return;
-    document.getElementById("mealItems").innerHTML = mealDraftItems.map((it, i)=>{
-      const f = FOOD_DATABASE[it.name];
-      return `<div class="mi-row"><span class="mi-name">${wEsc(it.name)}<small>${Math.round(f.kcal*it.grams)} kcal · ${Math.round(f.protein*it.grams)}P</small></span>` +
-        `<input type="number" inputmode="decimal" class="field-input tabular mi-g" data-mi="${i}" value="${r1m(it.grams)}"><span class="mi-u">g</span>` +
-        (mealDraftItems.length > 1 ? `<button class="icon-btn" data-mi-del="${i}" aria-label="Remove ingredient">✕</button>` : "") + `</div>`;
+    const el = document.getElementById("mealItems");
+    if(!mealDraftItems.length){ el.innerHTML = `<div class="empty-hint">No foods left. Add one below, or delete the meal.</div>`; renderMealTotals(); return; }
+    el.innerHTML = mealDraftItems.map((it, i)=>{
+      const m = itemMacros(it), del = `<button class="icon-btn" data-mi-del="${i}" aria-label="Remove ${wEsc(it.name)}">✕</button>`;
+      if(it.custom){
+        const num = (k, lab)=> `<label class="mi-num"><span>${lab}</span><input type="number" inputmode="decimal" class="field-input tabular" data-mi-c="${i}" data-k="${k}" value="${it[k] != null ? r1m(+it[k]) : ""}"></label>`;
+        return `<div class="mi-row custom"><div class="mi-top"><input type="text" class="field-input mi-cname" data-mi-name="${i}" value="${wEsc(it.name)}" aria-label="Food name">${del}</div>` +
+          `<div class="mi-nums">${num("kcal","kcal")}${num("protein","P")}${num("carbs","C")}${num("fat","F")}</div></div>`;
+      }
+      const rest = RESTAURANT_ITEMS.has(it.name), sv = foodServing(it.name);
+      const amt = rest ? r1m(it.grams/100) : r1m(it.grams);
+      return `<div class="mi-row"><span class="mi-name">${wEsc(it.name)}<small>${Math.round(m.kcal)} kcal · ${Math.round(m.protein)}P${rest ? "" : ` · serving ${sv.g} g`}</small></span>` +
+        `<button class="mi-step" data-mi-step="${i}" data-d="-1" type="button" aria-label="Less">−</button>` +
+        `<input type="number" inputmode="decimal" class="field-input tabular mi-g" data-mi="${i}" value="${amt}" aria-label="Amount">` +
+        `<button class="mi-step" data-mi-step="${i}" data-d="1" type="button" aria-label="More">+</button><span class="mi-u">${rest ? "order" : "g"}</span>${del}</div>`;
     }).join("");
+    renderMealTotals();
+  }
+  function refreshItemLine(i){
+    const it = mealDraftItems[i], row = document.querySelectorAll("#mealItems .mi-row")[i];
+    if(!row || it.custom) return;
+    const m = itemMacros(it), sm = row.querySelector(".mi-name small"), rest = RESTAURANT_ITEMS.has(it.name);
+    if(sm) sm.textContent = `${Math.round(m.kcal)} kcal · ${Math.round(m.protein)}P${rest ? "" : ` · serving ${foodServing(it.name).g} g`}`;
   }
   function openMeal(id){
     const m = state.meals.find(x=> x.id === id); if(!m) return;
     mealOpenId = id;
-    mealDraftItems = m.items ? m.items.map(it=> ({ ...it })) : null;
-    // a portion-scaled entry edits from its current amounts
-    if(mealDraftItems && m.portion && m.portion !== 1) mealDraftItems.forEach(it=> it.grams = it.grams * m.portion);
-    document.getElementById("mealName").value = m.baseName && m.portion && m.portion !== 1 ? m.name : m.name;
+    mealDraftItems = itemsForMeal(m);
+    document.getElementById("mealName").value = m.name;
     const today = todayISO(), days = [-2, -1, 0, 1].map(o=> isoDateOffset(today, o));
     if(!days.includes(m.date)) days.unshift(m.date);
     document.getElementById("mealDay").innerHTML = days.map(d=> `<option value="${d}"${d === m.date ? " selected" : ""}>${d === today ? "Today" : d === isoDateOffset(today, 1) ? "Tomorrow" : d === isoDateOffset(today, -1) ? "Yesterday" : shortDate(d)}</option>`).join("");
-    setMealFields({ kcal: m.kcal, protein: m.protein, carbs: m.carbs, fat: m.fat, fiber: m.fiber });
+    document.getElementById("mealAddInput").value = ""; document.getElementById("mealAddResults").innerHTML = "";
     renderMealItems();
-    const cur = m.portion === undefined ? 1 : m.portion;
-    document.getElementById("mealPortions").innerHTML = [[0.25,"¼"],[0.5,"½"],[0.75,"¾"],[1,"All"],[1.5,"1½×"],[2,"2×"]].map(([f, l])=>
-      `<button type="button" class="portion-btn${Math.abs(cur-f) < 0.001 ? " active" : ""}" data-portion="${f}" data-portion-id="${m.id}">${l}</button>`).join("");
     document.getElementById("mealModal").hidden = false;
   }
-  function closeMeal(){ document.getElementById("mealModal").hidden = true; mealOpenId = null; mealDraftItems = null; }
+  function closeMeal(){ document.getElementById("mealModal").hidden = true; mealOpenId = null; mealDraftItems = []; }
   document.getElementById("mealClose").addEventListener("click", closeMeal);
-  document.getElementById("mealPortions").addEventListener("click", e=>{
-    const b = e.target.closest("[data-portion]"); if(!b) return;
-    const id = b.dataset.portionId;
-    setMealPortion(id, parseFloat(b.dataset.portion));
-    openMeal(id);
-  });
   document.getElementById("mealModal").addEventListener("click", e=>{ if(e.target.id === "mealModal") closeMeal(); });
-  ["mealKcal","mealP","mealC","mealF"].forEach(id=> document.getElementById(id).addEventListener("input", renderMealSplit));
-  document.getElementById("mealItems").addEventListener("input", e=>{
-    const inp = e.target.closest("[data-mi]"); if(!inp) return;
-    const v = parseFloat(inp.value); if(!(v >= 0)) return;
-    mealDraftItems[+inp.dataset.mi].grams = v;
-    setMealFields(mealFromItems(mealDraftItems));
-    const row = inp.closest(".mi-row"), f = FOOD_DATABASE[mealDraftItems[+inp.dataset.mi].name];
-    row.querySelector(".mi-name small").textContent = `${Math.round(f.kcal*v)} kcal · ${Math.round(f.protein*v)}P`;
+  const itemsEl = document.getElementById("mealItems");
+  itemsEl.addEventListener("input", e=>{
+    const g = e.target.closest("[data-mi]");
+    if(g){
+      const i = +g.dataset.mi, it = mealDraftItems[i], v = parseFloat(g.value);
+      if(!(v >= 0)) return;
+      it.grams = RESTAURANT_ITEMS.has(it.name) ? v * 100 : v;
+      refreshItemLine(i); renderMealTotals(); return;
+    }
+    const c = e.target.closest("[data-mi-c]");
+    if(c){ const v = parseFloat(c.value); mealDraftItems[+c.dataset.miC][c.dataset.k] = v >= 0 ? v : 0; renderMealTotals(); return; }
+    const n = e.target.closest("[data-mi-name]");
+    if(n) mealDraftItems[+n.dataset.miName].name = n.value;
   });
-  document.getElementById("mealItems").addEventListener("click", e=>{
-    const b = e.target.closest("[data-mi-del]"); if(!b) return;
-    mealDraftItems.splice(+b.dataset.miDel, 1);
-    setMealFields(mealFromItems(mealDraftItems)); renderMealItems();
+  itemsEl.addEventListener("click", e=>{
+    const del = e.target.closest("[data-mi-del]");
+    if(del){ mealDraftItems.splice(+del.dataset.miDel, 1); renderMealItems(); return; }
+    const st = e.target.closest("[data-mi-step]");
+    if(st){
+      const i = +st.dataset.miStep, it = mealDraftItems[i], d = +st.dataset.d;
+      if(RESTAURANT_ITEMS.has(it.name)) it.grams = Math.max(50, it.grams + d*50);
+      else { const step = foodServing(it.name).g >= 60 ? 10 : 5; it.grams = Math.max(0, Math.round((it.grams + d*step)/step)*step); }
+      const inp = itemsEl.querySelector(`[data-mi="${i}"]`);
+      if(inp) inp.value = RESTAURANT_ITEMS.has(it.name) ? r1m(it.grams/100) : r1m(it.grams);
+      refreshItemLine(i); renderMealTotals(); haptic();
+    }
+  });
+  // add a food from the database (or a saved online food)
+  document.getElementById("mealAddInput").addEventListener("input", e=>{
+    const q = e.target.value.trim(), box = document.getElementById("mealAddResults");
+    if(q.length < 2){ box.innerHTML = ""; return; }
+    box.innerHTML = searchFoods(q).map(n=>{
+      const sv = foodServing(n), f = FOOD_DATABASE[n], rest = RESTAURANT_ITEMS.has(n);
+      return `<button type="button" class="ma-row" data-ma="${wEsc(n)}"><span>${wEsc(n)}</span><small class="tabular">${Math.round(f.kcal*sv.g)} kcal${rest ? "" : ` / ${sv.g} g`}</small></button>`;
+    }).join("") || `<div class="empty-hint">No match. Use “Add food by its numbers”.</div>`;
+  });
+  document.getElementById("mealAddResults").addEventListener("click", e=>{
+    const b = e.target.closest("[data-ma]"); if(!b) return;
+    const n = b.dataset.ma;
+    mealDraftItems.push({ name: n, grams: RESTAURANT_ITEMS.has(n) ? 100 : foodServing(n).g });
+    document.getElementById("mealAddInput").value = ""; document.getElementById("mealAddResults").innerHTML = "";
+    renderMealItems(); haptic();
+  });
+  document.getElementById("mealAddCustom").addEventListener("click", ()=>{
+    mealDraftItems.push({ custom: true, name: "Custom food", kcal: 0, protein: 0, carbs: 0, fat: 0, fiber: null });
+    renderMealItems();
+    const ins = itemsEl.querySelectorAll(".mi-cname"); const last = ins[ins.length-1];
+    if(last){ last.focus(); last.select(); }
+  });
+  document.getElementById("mealPortions").addEventListener("click", e=>{
+    const b = e.target.closest("[data-scale]"); if(!b) return;
+    const f = parseFloat(b.dataset.scale);
+    mealDraftItems.forEach(it=>{
+      if(it.custom){ ["kcal","protein","carbs","fat","fiber"].forEach(k=>{ if(it[k] != null) it[k] = r1m(it[k]*f); }); }
+      else it.grams = r1m(it.grams*f);
+    });
+    renderMealItems(); showToast(`Scaled to ${b.textContent}`);
   });
   document.getElementById("mealSave").addEventListener("click", ()=>{
     const m = state.meals.find(x=> x.id === mealOpenId); if(!m) return;
-    const g = id=> parseFloat(document.getElementById(id).value);
-    const kcal = g("mealKcal");
-    if(!(kcal >= 0)){ showToast("Enter calories"); return; }
-    const before = { ...m };
-    m.name = document.getElementById("mealName").value.trim() || m.name;
-    m.kcal = Math.round(kcal); m.protein = r1m(g("mealP") || 0); m.carbs = r1m(g("mealC") || 0); m.fat = r1m(g("mealF") || 0);
-    const fib = g("mealFib"); if(fib >= 0) m.fiber = r1m(fib); else delete m.fiber;
-    if(mealDraftItems && mealDraftItems.length) m.items = mealDraftItems.map(it=> ({ name: it.name, grams: r1m(it.grams) }));
-    // edited numbers become the new 100% for the portion buttons
+    if(!mealDraftItems.length){ showToast("Add a food, or use Delete to remove the meal"); return; }
+    const before = JSON.parse(JSON.stringify(m));
+    const t = mealTotals(mealDraftItems);
+    m.kcal = Math.round(t.kcal); m.protein = r1m(t.protein); m.carbs = r1m(t.carbs); m.fat = r1m(t.fat);
+    if(t.fiberKnown) m.fiber = r1m(t.fiber); else delete m.fiber;
+    m.items = mealDraftItems.map(it=> it.custom
+      ? { custom: true, name: (it.name || "Custom food").trim(), kcal: Math.round(+it.kcal || 0), protein: r1m(+it.protein || 0), carbs: r1m(+it.carbs || 0), fat: r1m(+it.fat || 0), ...(it.fiber != null ? { fiber: r1m(+it.fiber) } : {}) }
+      : { name: it.name, grams: r1m(it.grams) });
     delete m.portion; delete m.original; delete m.baseName;
-    // keep a single-food name in step with its grams
-    if(m.items && m.items.length === 1 && /\(\d+(\.\d+)? g\)$/.test(m.name)) m.name = `${m.items[0].name} (${Math.round(m.items[0].grams)} g)`;
+    // Name: keep what you typed; an automatic single-food name follows its amount.
+    let nm = document.getElementById("mealName").value.trim() || m.name;
+    const one = m.items.length === 1 && !m.items[0].custom ? m.items[0] : null;
+    if(one && stripAmount(nm) === one.name) nm = RESTAURANT_ITEMS.has(one.name) ? (one.grams === 100 ? one.name : `${one.name} (${r1m(one.grams/100)} orders)`) : `${one.name} (${Math.round(one.grams)} g)`;
+    m.name = nm;
     const day = document.getElementById("mealDay").value;
-    if(day !== m.date){ m.date = day; if(day > todayISO()) m.planned = true; else if(m.planned && day <= todayISO()){} }
+    if(day !== m.date){ m.date = day; if(day > todayISO()) m.planned = true; }
     saveState(); closeMeal(); renderFoodView(); renderDashboard();
     showUndoToast("Meal updated", ()=>{ const i = state.meals.findIndex(x=> x.id === before.id); if(i >= 0) state.meals[i] = before; saveState(); renderFoodView(); renderDashboard(); });
   });
   document.getElementById("mealDup").addEventListener("click", ()=>{
     const m = state.meals.find(x=> x.id === mealOpenId); if(!m) return;
     const { id, date, t, planned, portion, original, baseName, ...rest } = m;
-    addMeal({ ...rest }, todayISO());
+    addMeal(JSON.parse(JSON.stringify(rest)), todayISO());
     closeMeal(); renderFoodView(); renderDashboard(); showToast(`Logged ${m.name} again`);
   });
   document.getElementById("mealFav").addEventListener("click", ()=>{
@@ -4735,7 +4806,7 @@
       const b = e.target.closest("[data-eo-log]"); if(!b) return;
       const name = b.dataset.eoLog, f = FOOD_DATABASE[name];
       if(!f) return;
-      addMeal({ name, kcal: Math.round(f.kcal*100), protein: Math.round(f.protein*100), carbs: Math.round(f.carbs*100), fat: Math.round(f.fat*100) });
+      addMeal({ name, kcal: Math.round(f.kcal*100), protein: Math.round(f.protein*100), carbs: Math.round(f.carbs*100), fat: Math.round(f.fat*100), items: [{ name, grams: 100 }] });
       showToast(`Logged ${name.split(" · ")[1].replace(/\s*\(.*\)$/, "")}`);
       renderFoodView(); renderDashboard();
     });
@@ -7233,6 +7304,7 @@
     const amt = isRest ? (servings === 1 ? "" : `${servings} orders`) : `${Math.round(grams)} g`;
     const meal = { name: amt ? `${match} (${amt})` : match, kcal: Math.round(f.kcal*grams), protein: r1(f.protein*grams), carbs: r1(f.carbs*grams), fat: r1(f.fat*grams) };
     if(f.fiber != null) meal.fiber = r1(f.fiber*grams);
+    meal.items = [{ name: match, grams: r1(grams) }];
     addMeal(meal, when);
     renderDashboard(); renderFoodView();
     if(whenTxt) return `${aiPick(["Logged.", "Done.", "Noted."])} ${match}${amt ? `, ${amt}` : ""}${whenTxt}: ${meal.kcal} kcal and ${aiR(meal.protein)} g protein. Tomorrow's plan is at ${aiR(dailyTotals(mealsFor(when)).kcal)} kcal so far.`;

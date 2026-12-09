@@ -1776,6 +1776,11 @@
   .meal-total{ margin:12px 0 4px; font-size:14px; color: var(--text-dim); }
   .meal-total b{ color: var(--text); font-size:17px; }
   html[data-style="comic"] .ma-row, html[data-style="comic"] .mi-step{ background:#fff; border:2px solid var(--ink); color: var(--ink); }
+
+  .update-bar{ flex:0 0 auto; display:flex; align-items:center; gap:10px; padding:10px 12px; margin:0 10px 6px; border-radius:14px; font-size:13.5px; font-weight:600;
+    background: var(--surface-2); border:1.5px solid var(--accent); color: var(--text); z-index:61; }
+  .update-bar[hidden]{ display:none; }
+  .update-bar span{ flex:1; }
 </style>
 </head>
 <body>
@@ -2224,6 +2229,10 @@
 
 </main>
 
+<div class="update-bar" id="updateBar" hidden>
+  <span>A newer version of the app is available.</span>
+  <button type="button" class="btn-primary small" id="updateNowBtn">Update now</button>
+</div>
 <div class="rest-bar" id="restBar" hidden>
   <button type="button" class="rest-bar-main" id="restBarOpen"><span class="rest-bar-label">Rest</span><b class="tabular" id="restBarTime">0:00</b><span class="rest-bar-ex" id="restBarEx"></span></button>
   <button type="button" class="rest-bar-btn" id="restBarPlus">+15s</button>
@@ -2496,6 +2505,10 @@
     </div>
 
     <div class="settings-divider"></div>
+    <div class="settings-field">
+      <label>App version</label>
+      <p class="settings-hint" id="appVersionHint"></p>
+    </div>
     <div class="settings-field">
       <label>Screen diagnostics</label>
       <p class="settings-hint" id="viewportDebugHint" style="font-family: var(--font-mono);">–</p>
@@ -6619,6 +6632,29 @@
       sheet.scrollTop = 0;
     });
   }
+  // ---------- Update check ----------
+  // Phones (especially apps saved to the Home Screen) can keep showing an old
+  // copy after you upload a new one. On open, quietly fetch the live file,
+  // skipping every cache, and offer a one-tap reload if its build differs.
+  const APP_BUILD = "2026-12-09.3";
+  function initUpdateCheck(){
+    const hint = document.getElementById("appVersionHint");
+    if(hint) hint.textContent = `Build ${APP_BUILD}`;
+    if(!/^https?:$/.test(location.protocol) || !window.fetch) return;
+    const check = ()=>{
+      fetch(location.pathname + "?build-check=" + Date.now(), { cache: "no-store" })
+        .then(r=> r.ok ? r.text() : "")
+        .then(txt=>{
+          const m = txt.match(/const APP_BUILD = "([^"]+)"/);
+          if(m && m[1] !== APP_BUILD) document.getElementById("updateBar").hidden = false;
+        }).catch(()=>{});
+    };
+    check();
+    document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) check(); });
+    document.getElementById("updateNowBtn").addEventListener("click", ()=>{
+      location.replace(location.pathname + "?v=" + Date.now());
+    });
+  }
   function renderBackupBanner(){
     const days = new Set([...state.meals.map(m=> m.date), ...state.weight.map(w=> w.date)]).size;
     const last = state.settings.lastBackupAt || 0, snooze = state.settings.backupSnoozeUntil || 0, now = Date.now();
@@ -8533,6 +8569,7 @@
   initHammerIcons();
   initMythIcons();
   initMotion();
+  initUpdateCheck();
   organizeSettings();
   renderBackupBanner();
   document.getElementById("backupNowBtn").addEventListener("click", ()=> exportBackup());

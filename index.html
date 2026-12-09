@@ -1436,6 +1436,69 @@
   html[data-style="comic"] .qty-btn{ background:#fff; color: var(--ink); border:2.5px solid var(--ink); box-shadow: 2px 2px 0 var(--ink); }
   html[data-style="doom"] .eo-item{ background: linear-gradient(180deg, rgba(255,255,255,0.05), transparent 45%), var(--surface); }
   html[data-style="doom"] .eo-name{ font-family: var(--font-doom); letter-spacing:0.02em; }
+
+  /* ---------- Mix days picker ---------- */
+  .mix-sheet{ padding-bottom:0; display:flex; flex-direction:column; }
+  .mix-hint{ font-size:14px; color: var(--text-dim); margin:-6px 0 14px; line-height:1.4; }
+  .mix-days{ display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap:8px; margin-bottom:16px; }
+  .mix-day{ display:flex; align-items:center; gap:8px; padding:11px 10px; border-radius:14px; text-align:left; font-family:inherit;
+    background: var(--surface-2); border:1.5px solid var(--border-strong); color: var(--text); transition: transform 0.15s ease, background 0.2s ease; }
+  .mix-day:active{ transform: scale(0.96); }
+  .mix-day-num{ flex:0 0 auto; width:24px; height:24px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    font-weight:800; font-size:13px; border:1.5px dashed var(--muted); color: var(--muted); }
+  .mix-day-name{ flex:1; min-width:0; font-weight:700; font-size:14px; line-height:1.2; }
+  .mix-day-count{ font-family: var(--font-mono); font-size:11px; color: var(--muted); white-space:nowrap; }
+  /* each picked day gets its own color, matched on its exercises */
+  .mix-c0{ --mix: var(--accent); --mix-ink: var(--on-accent); }
+  .mix-c1{ --mix: #ffb020; --mix-ink: #1a1200; }
+  .mix-c2{ --mix: #4fc3ff; --mix-ink: #001726; }
+  .mix-c3{ --mix: #ff6ad5; --mix-ink: #26001c; }
+  .mix-day.on{ border-color: var(--mix); background: var(--surface-2); background: color-mix(in srgb, var(--mix) 22%, var(--surface-2)); box-shadow: 0 0 0 1px var(--mix) inset; }
+  .mix-day.on .mix-day-num{ background: var(--mix); color: var(--mix-ink); border:none; }
+  .mix-day.on .mix-day-count{ color: var(--text-dim); }
+  .mix-list{ display:flex; flex-direction:column; gap:14px; }
+  .mix-group{ border-left:4px solid var(--mix); padding-left:10px; }
+  .mix-group-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; font-family: var(--font-display); font-weight:700; font-size:13px; letter-spacing:0.12em; text-transform:uppercase; color: var(--mix); }
+  .mix-all{ font-family:inherit; font-size:12px; font-weight:700; letter-spacing:0; text-transform:none; color: var(--text-dim); background:none; border:none; padding:6px 0 6px 10px; text-decoration:underline; }
+  .mix-ex{ display:flex; align-items:center; gap:11px; width:100%; padding:11px 10px; margin-bottom:6px; border-radius:12px; text-align:left; font-family:inherit;
+    background: var(--surface-2); border:1px solid var(--border-strong); color: var(--text); transition: opacity 0.2s ease, background 0.2s ease; }
+  .mix-box{ flex:0 0 auto; width:24px; height:24px; border-radius:7px; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:15px;
+    background: var(--mix); color: var(--mix-ink); border:2px solid var(--mix); }
+  .mix-ex-name{ flex:1; min-width:0; font-weight:600; font-size:15px; line-height:1.25; }
+  .mix-ex-meta{ font-family: var(--font-mono); font-size:11.5px; color: var(--text-dim); white-space:nowrap; }
+  .mix-ex.off{ background: transparent; opacity:0.55; }
+  .mix-ex.off .mix-box{ background: transparent; border-color: var(--muted); }
+  .mix-ex.off .mix-ex-name{ text-decoration: line-through; }
+  .mix-empty{ font-size:13.5px; color: var(--muted); padding:8px 0; }
+  .mix-footer{ position:sticky; bottom:0; margin:14px -20px 0; padding:12px 20px calc(14px + env(safe-area-inset-bottom, 0px)); background: inherit; border-top:1px solid var(--border); }
+  .mix-footer .btn-primary{ width:100%; }
+  .mix-footer .btn-primary:disabled{ opacity:0.5; }
+  .mix-from-tag{ display:table; margin-bottom:4px; padding:2px 7px; border-radius:6px; font-size:10.5px; font-weight:800; letter-spacing:0.04em;
+    background: var(--mix); color: var(--mix-ink); }
+  html[data-style="comic"] .mix-day, html[data-style="comic"] .mix-ex{ background:#fff; border:2.5px solid var(--ink); color: var(--ink); box-shadow: 2px 2px 0 var(--ink); }
+  html[data-style="comic"] .mix-day.on{ background: var(--mix); color: var(--mix-ink); box-shadow: 3px 3px 0 var(--ink); }
+  html[data-style="comic"] .mix-day.on .mix-day-num{ background:#fff; color: var(--ink); border:2px solid var(--ink); }
+  html[data-style="comic"] .mix-day.on .mix-day-count{ color: var(--mix-ink); }
+  html[data-style="comic"] .mix-box{ border-color: var(--ink); }
+  html[data-style="comic"] .mix-group-head{ color: var(--ink); }
+  html[data-style="comic"] .mix-group{ border-left-width:6px; }
+  html[data-style="comic"] .mix-ex.off{ background:#f2f2f2; box-shadow:none; }
+  html[data-style="comic"] .mix-ex-meta, html[data-style="comic"] .mix-hint, html[data-style="comic"] .mix-all{ color:#333; }
+  html[data-style="comic"] .mix-from-tag{ border:1.5px solid var(--ink); }
+  html[data-style="doom"] .mix-c1{ --mix:#ff8a3d; } html[data-style="doom"] .mix-c2{ --mix:#ffd27a; --mix-ink:#2a1200; }
+  html[data-style="doom"] .mix-group-head{ font-family: var(--font-doom); }
+
+  /* ---------- Done-this-week (archived) exercises ---------- */
+  .archived-head{ display:flex; justify-content:space-between; align-items:center; width:100%; margin-top:10px; padding:12px 4px; background:none; border:none; border-top:1px dashed var(--border-strong);
+    font-family: var(--font-display); font-weight:700; font-size:13px; letter-spacing:0.12em; text-transform:uppercase; color: var(--accent-text); }
+  .archived-toggle{ font-family: inherit; letter-spacing:0; text-transform:none; font-size:13px; color: var(--text-dim); text-decoration:underline; }
+  .archived-row{ opacity:0.62; }
+  .archived-row .exercise-row-name{ text-decoration: line-through; text-decoration-color: rgba(255,255,255,0.35); }
+  .day-complete{ text-align:center; padding:22px 10px; font-weight:800; font-size:17px; color: var(--accent-text); }
+  .day-complete small{ display:block; margin-top:6px; font-weight:500; font-size:13.5px; color: var(--text-dim); }
+  .day-all-done{ color: var(--accent-text); }
+  html[data-style="comic"] .archived-head, html[data-style="comic"] .day-complete, html[data-style="comic"] .day-all-done{ color: var(--ink); }
+  html[data-style="comic"] .archived-row .exercise-row-name{ text-decoration-color: rgba(0,0,0,0.4); }
 </style>
 </head>
 <body>
@@ -2062,20 +2125,17 @@
 </div>
 
 <div class="modal-backdrop" id="mixDaysModal" hidden>
-  <div class="modal-sheet">
+  <div class="modal-sheet mix-sheet">
     <div class="modal-header">
-      <span class="modal-title">Mix two days</span>
+      <span class="modal-title">Mix days</span>
       <button class="icon-btn" id="mixDaysClose" aria-label="Close">✕</button>
     </div>
-    <div class="settings-field">
-      <label>First day</label>
-      <select id="mixDaySelectA" class="field-input"></select>
+    <p class="mix-hint">1. Tap the days to combine. &nbsp;2. Untick any exercise you want to skip.</p>
+    <div class="mix-days" id="mixDayChips"></div>
+    <div class="mix-list" id="mixExerciseList"></div>
+    <div class="mix-footer">
+      <button class="btn-primary" id="mixDaysConfirmBtn">Start workout</button>
     </div>
-    <div class="settings-field">
-      <label>Second day</label>
-      <select id="mixDaySelectB" class="field-input"></select>
-    </div>
-    <button class="btn-primary" id="mixDaysConfirmBtn">Combine</button>
   </div>
 </div>
 
@@ -3857,10 +3917,10 @@
   let mixedDayExercises = null; // set when viewing an ad-hoc combination of two days instead of a single program day
   let mixedDayLabel = "";
 
-  function openMixedDay(idA, idB){
-    const dayA = getDay(idA), dayB = getDay(idB);
-    mixedDayLabel = `${dayA.name} + ${dayB.name}`;
-    mixedDayExercises = [...getDayExercises(idA), ...getDayExercises(idB)];
+  // ids: the days picked, in order; skip: exercise names left unticked.
+  function openMixedDay(ids, skip){
+    mixedDayLabel = ids.map(id=> getDay(id).name).join(" + ");
+    mixedDayExercises = mixedExerciseList(ids).filter(ex=> !(skip && skip.has(ex.name)));
     activeDayId = null;
     document.getElementById("dayListWrap").hidden = true;
     document.getElementById("dayDetailWrap").hidden = false;
@@ -3985,13 +4045,35 @@
     document.getElementById("historyWrap").hidden = true;
     renderDayList();
   }
+  // ---------- Finished exercises rest for 7 days ----------
+  // Once every target set of an exercise is logged on a day, it leaves the
+  // to-do list and waits in "Done this week" until 7 days have passed.
+  const ARCHIVE_DAYS = 7;
+  function exerciseArchive(ex){
+    const need = ex.sets || 1;
+    const since = isoDateOffset(todayISO(), -(ARCHIVE_DAYS - 1));
+    const done = getExerciseLogs(ex.name).filter(e=> e.date >= since && e.sets && e.sets.length >= need);
+    if(!done.length) return null;
+    const d = done[done.length - 1].date;
+    return { doneDate: d, backDate: isoDateOffset(d, ARCHIVE_DAYS) };
+  }
+  function shortDate(iso){
+    const d = new Date(iso + "T00:00:00");
+    return d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+  }
+  let showArchived = false;
   function renderDayList(){
     const wrap = document.getElementById("dayList");
     wrap.innerHTML = "";
     PROGRAM.forEach(day=>{
       const row = document.createElement("div");
       row.className = "exercise-row";
-      row.innerHTML = `<span class="exercise-row-name">${day.name}</span><span class="exercise-row-meta tabular">${day.exercises.length} exercises</span><span class="chevron">›</span>`;
+      const exs = getDayExercises(day.id);
+      const arch = exs.map(exerciseArchive).filter(Boolean);
+      const meta = !arch.length ? `${exs.length} exercises`
+        : arch.length === exs.length ? `✓ all done · back ${shortDate(arch.map(a=> a.backDate).sort()[0])}`
+        : `${exs.length - arch.length} to do · ${arch.length} done`;
+      row.innerHTML = `<span class="exercise-row-name">${day.name}</span><span class="exercise-row-meta tabular${arch.length === exs.length && exs.length ? " day-all-done" : ""}">${meta}</span><span class="chevron">›</span>`;
       row.addEventListener("click", ()=> openDay(day.id));
       wrap.appendChild(row);
     });
@@ -4014,20 +4096,29 @@
     const wrap = document.getElementById("dayExerciseList");
     wrap.innerHTML = "";
     document.getElementById("addExerciseRow").hidden = !!mixedDayExercises;
-    const exercises = mixedDayExercises || getDayExercises(activeDayId);
-    exercises.forEach(ex=>{
+    const all = mixedDayExercises || getDayExercises(activeDayId);
+    // In a mixed workout you picked the exercises yourself, so only ones finished today move down.
+    const archOf = new Map(all.map(ex=>{ const a = exerciseArchive(ex); return [ex.name, a && (!mixedDayExercises || a.doneDate === todayISO()) ? a : null]; }));
+    const exercises = all.filter(ex=> !archOf.get(ex.name));
+    const archived = all.filter(ex=> archOf.get(ex.name));
+    if(!exercises.length && archived.length){
+      const back = archived.map(ex=> archOf.get(ex.name).backDate).sort()[0];
+      wrap.insertAdjacentHTML("beforeend", `<div class="day-complete">✓ Everything here is done.<small>Next exercise comes back ${shortDate(back)}.</small></div>`);
+    }
+    const addRow = (ex, arch)=>{
       const last = getLastLoggedSession(ex.name);
       const today = getTodaySession(ex.name);
       const row = document.createElement("div");
-      row.className = "exercise-row";
+      row.className = "exercise-row" + (arch ? " archived-row" : "");
       const cutTrim = (ex.baseSets && ex.baseSets !== ex.sets) ? ` (cut from ${ex.baseSets})` : "";
       const target = ex.repRange ? `${ex.sets}×${ex.repRange[0]}-${ex.repRange[1]}${cutTrim}` : null;
-      const status = today ? `${today.sets.length} set${today.sets.length===1?"":"s"} today` : (last ? `last: ${last.sets.length} set${last.sets.length===1?"":"s"}` : "no data");
-      const meta = target ? `${target} · ${status}` : status;
+      const status = arch ? `back ${shortDate(arch.backDate)}` : today ? `${today.sets.length} set${today.sets.length===1?"":"s"} today` : (last ? `last: ${last.sets.length} set${last.sets.length===1?"":"s"}` : "no data");
+      const meta = target && !arch ? `${target} · ${status}` : status;
       const swapBtn = ex.slotId ? `<button class="icon-btn swap-btn" aria-label="Swap exercise">⇄</button>` : "";
       const recoveryBlock = checkRecoveryBlock(ex.name);
       const restingChip = recoveryBlock ? ` <span class="cut-chip resting-chip">resting</span>` : "";
-      row.innerHTML = `<span class="exercise-row-name">${ex.name}${cutTrim ? ` <span class="cut-chip">cut</span>` : ""}${restingChip}</span><span class="exercise-row-meta tabular">${meta}</span>${swapBtn}<span class="chevron">›</span>`;
+      const fromTag = mixedDayExercises && ex.fromDay ? `<span class="mix-from-tag mix-c${ex.fromIdx % 4}">${ex.fromDay}</span>` : "";
+      row.innerHTML = `<span class="exercise-row-name">${fromTag}${ex.name}${cutTrim ? ` <span class="cut-chip">cut</span>` : ""}${restingChip}</span><span class="exercise-row-meta tabular">${meta}</span>${swapBtn}<span class="chevron">›</span>`;
       row.addEventListener("click", (e)=>{
         if(e.target.closest(".swap-btn")) return;
         const block = checkRecoveryBlock(ex.name);
@@ -4041,7 +4132,17 @@
         });
       }
       wrap.appendChild(row);
-    });
+    };
+    exercises.forEach(ex=> addRow(ex, null));
+    if(archived.length){
+      const head = document.createElement("button");
+      head.type = "button";
+      head.className = "archived-head";
+      head.innerHTML = `<span>✓ Done this week · ${archived.length}</span><span class="archived-toggle">${showArchived ? "Hide" : "Show"}</span>`;
+      head.addEventListener("click", ()=>{ showArchived = !showArchived; renderDayDetail(); });
+      wrap.appendChild(head);
+      if(showArchived) archived.forEach(ex=> addRow(ex, archOf.get(ex.name)));
+    }
   }
   function openGymMode(name, repRange, sets, baseSets){
     currentExercise = name;
@@ -4276,6 +4377,10 @@
       saveState();
       haptic();
       showToast("Set logged");
+    }
+    if(currentExerciseSets && entry.sets.length === currentExerciseSets){
+      const backOn = shortDate(isoDateOffset(today, ARCHIVE_DAYS));
+      setTimeout(()=> showToast(`✓ All sets done · back ${backOn}`), 1700);
     }
     if(isPR || isE1PR || goalJustReached){
       celebrate({
@@ -4602,22 +4707,78 @@
   document.getElementById("dayBackBtn").addEventListener("click", closeDayDetail);
   document.getElementById("historyToggleBtn").addEventListener("click", openHistory);
 
-  function populateMixDaySelects(){
-    const options = PROGRAM.map(d=> `<option value="${d.id}">${d.name}</option>`).join("");
-    const selA = document.getElementById("mixDaySelectA");
-    const selB = document.getElementById("mixDaySelectB");
-    selA.innerHTML = options;
-    selB.innerHTML = options;
-    selA.value = PROGRAM[0].id;
-    selB.value = PROGRAM[1].id;
+  // ---------- Mix days picker ----------
+  let mixSel = [], mixSkip = new Set();
+  // Exercises of the chosen days in order, each tagged with the day it came
+  // from; an exercise that appears in two days is listed once.
+  function mixedExerciseList(ids){
+    const seen = new Set(), out = [];
+    ids.forEach((id, idx)=> getDayExercises(id).forEach(ex=>{
+      if(seen.has(ex.name)) return;
+      seen.add(ex.name);
+      out.push({ ...ex, fromDay: getDay(id).name, fromIdx: idx });
+    }));
+    return out;
   }
+  function renderMixPicker(){
+    document.getElementById("mixDayChips").innerHTML = PROGRAM.map(d=>{
+      const n = mixSel.indexOf(d.id);
+      return `<button type="button" class="mix-day${n >= 0 ? ` on mix-c${n % 4}` : ""}" data-mix-day="${d.id}" aria-pressed="${n >= 0}">` +
+        `<span class="mix-day-num">${n >= 0 ? n + 1 : "+"}</span><span class="mix-day-name">${d.name}</span>` +
+        `<span class="mix-day-count">${getDayExercises(d.id).length} ex</span></button>`;
+    }).join("");
+    const list = mixedExerciseList(mixSel);
+    const listEl = document.getElementById("mixExerciseList");
+    if(!mixSel.length){
+      listEl.innerHTML = `<div class="mix-empty">Pick at least two days above to see their exercises here.</div>`;
+    } else {
+      listEl.innerHTML = mixSel.map((id, idx)=>{
+        const items = list.filter(ex=> ex.fromIdx === idx);
+        const on = items.filter(ex=> !mixSkip.has(ex.name)).length;
+        return `<div class="mix-group mix-c${idx % 4}"><div class="mix-group-head"><span>${idx + 1} · ${getDay(id).name}</span>` +
+          `<button type="button" class="mix-all" data-mix-all="${idx}">${on === items.length ? "Untick all" : "Tick all"}</button></div>` +
+          (items.length ? items.map(ex=>{
+            const off = mixSkip.has(ex.name);
+            const target = ex.repRange ? `${ex.sets}×${ex.repRange[0]}–${ex.repRange[1]}` : `${ex.sets || ""} sets`;
+            return `<button type="button" class="mix-ex${off ? " off" : ""}" data-mix-ex="${ex.name.replace(/"/g, "&quot;")}" aria-pressed="${!off}">` +
+              `<span class="mix-box">${off ? "" : "✓"}</span><span class="mix-ex-name">${ex.name}</span>` +
+              `<span class="mix-ex-meta tabular">${exerciseArchive(ex) ? `done · back ${shortDate(exerciseArchive(ex).backDate)}` : `${target}${ex.muscle ? ` · ${ex.muscle}` : ""}`}</span></button>`;
+          }).join("") : `<div class="mix-empty">Everything here is already in an earlier day.</div>`) + `</div>`;
+      }).join("");
+    }
+    const count = list.filter(ex=> !mixSkip.has(ex.name)).length;
+    const btn = document.getElementById("mixDaysConfirmBtn");
+    btn.disabled = mixSel.length < 2 || !count;
+    btn.textContent = mixSel.length < 2 ? "Pick at least 2 days" : `Start workout · ${count} exercise${count === 1 ? "" : "s"}`;
+  }
+  function openMixPicker(){
+    mixSel = []; mixSkip = new Set();
+    renderMixPicker();
+    document.getElementById("mixDaysModal").hidden = false;
+  }
+  document.getElementById("mixDayChips").addEventListener("click", e=>{
+    const b = e.target.closest("[data-mix-day]"); if(!b) return;
+    const id = b.dataset.mixDay, n = mixSel.indexOf(id);
+    if(n >= 0) mixSel.splice(n, 1);
+    else { mixSel.push(id); getDayExercises(id).forEach(ex=>{ if(exerciseArchive(ex)) mixSkip.add(ex.name); }); }
+    renderMixPicker();
+  });
+  document.getElementById("mixExerciseList").addEventListener("click", e=>{
+    const ex = e.target.closest("[data-mix-ex]");
+    if(ex){ const name = ex.dataset.mixEx; if(mixSkip.has(name)) mixSkip.delete(name); else mixSkip.add(name); renderMixPicker(); return; }
+    const all = e.target.closest("[data-mix-all]");
+    if(all){
+      const idx = +all.dataset.mixAll;
+      const items = mixedExerciseList(mixSel).filter(x=> x.fromIdx === idx);
+      const allOn = items.every(x=> !mixSkip.has(x.name));
+      items.forEach(x=> allOn ? mixSkip.add(x.name) : mixSkip.delete(x.name));
+      renderMixPicker();
+    }
+  });
   document.getElementById("weeklyToggleBtn").addEventListener("click", openWeeklyCheckin);
   document.getElementById("weeklyBackBtn").addEventListener("click", closeWeeklyCheckin);
   document.getElementById("startCatchupBtn").addEventListener("click", startCatchupWorkout);
-  document.getElementById("mixDaysToggleBtn").addEventListener("click", ()=>{
-    populateMixDaySelects();
-    document.getElementById("mixDaysModal").hidden = false;
-  });
+  document.getElementById("mixDaysToggleBtn").addEventListener("click", openMixPicker);
   document.getElementById("mixDaysClose").addEventListener("click", ()=>{
     document.getElementById("mixDaysModal").hidden = true;
   });
@@ -4625,11 +4786,9 @@
     if(e.target.id === "mixDaysModal") document.getElementById("mixDaysModal").hidden = true;
   });
   document.getElementById("mixDaysConfirmBtn").addEventListener("click", ()=>{
-    const idA = document.getElementById("mixDaySelectA").value;
-    const idB = document.getElementById("mixDaySelectB").value;
-    if(idA === idB){ showToast("Pick two different days"); return; }
+    if(mixSel.length < 2){ showToast("Pick at least two days"); return; }
     document.getElementById("mixDaysModal").hidden = true;
-    openMixedDay(idA, idB);
+    openMixedDay(mixSel.slice(), mixSkip);
   });
   document.getElementById("historyBackBtn").addEventListener("click", closeHistory);
   document.getElementById("gymBackBtn").addEventListener("click", closeGymMode);

@@ -2682,11 +2682,12 @@
 <div class="modal-backdrop" id="recoveryBlockModal" hidden>
   <div class="modal-sheet">
     <div class="modal-header">
-      <span class="modal-title">Still recovering</span>
+      <span class="modal-title">Heads-up: recovering</span>
       <button class="icon-btn" id="recoveryBlockClose" aria-label="Close">✕</button>
     </div>
     <p class="recovery-msg" id="recoveryBlockMessage"></p>
-    <button class="btn-primary" id="recoveryBlockOkBtn" style="width:100%;">OK</button>
+    <button class="btn-primary" id="recoveryTrainAnywayBtn" style="width:100%;">Train it anyway</button>
+    <button class="btn-secondary" id="recoveryBlockOkBtn" style="width:100%; margin-top:8px;">Pick something else</button>
   </div>
 </div>
 
@@ -3068,7 +3069,9 @@
   // studies) shows real tolerance ranges roughly 24-72h depending on volume
   // and proximity to failure, so 48h is used here as the single reasonable
   // default rather than a per-exercise/per-intensity model.
-  const RECOVERY_HOURS = 48;
+  // It's a guide, not a lock: a heads-up only under 24 h (the low end of that
+  // range); 24–48 h just shows a "recovering" tag; you can always train.
+  const RECOVERY_HOURS = 48, RECOVERY_WARN_HOURS = 24;
   const MUSCLE_LABELS = {
     chest: "Chest", back: "Back", shoulders: "Shoulders", triceps: "Triceps",
     biceps: "Biceps", traps: "Traps", quads: "Quads", hamstrings: "Hamstrings",
@@ -5107,12 +5110,13 @@
     if(hoursAgo >= RECOVERY_HOURS) return null;
     return { muscle, hoursAgo, lastExercise: last.exerciseName, hoursLeft: RECOVERY_HOURS - hoursAgo };
   }
+  let recoveryPending = null;
   function showRecoveryBlockModal(block){
     const label = MUSCLE_LABELS[block.muscle] || block.muscle;
     const hoursAgo = Math.max(0, Math.round(block.hoursAgo));
     const hoursLeft = Math.max(1, Math.ceil(block.hoursLeft));
     document.getElementById("recoveryBlockMessage").textContent =
-      `${label} was trained ${hoursAgo}h ago (${block.lastExercise}). This app enforces a ${RECOVERY_HOURS}h recovery window per muscle group, so it's not ready yet — try again in about ${hoursLeft}h.`;
+      `${label} was trained only ${hoursAgo}h ago (${block.lastExercise}). Muscles usually need 24–72 hours between hard sessions, so it may not be fully recovered. If it feels fine, go ahead; otherwise pick another muscle today.`;
     document.getElementById("recoveryBlockModal").hidden = false;
   }
   // Every exercise for a day: its program slots (with target sets/rep range)
@@ -5383,14 +5387,17 @@
       const ssPartner = supersetPartner(ex.name);
       const ssTag = ssPartner ? `<span class="ss-tag" title="Superset with ${ssPartner}">SS</span>` : "";
       const recoveryBlock = checkRecoveryBlock(ex.name);
-      const restingChip = recoveryBlock ? ` <span class="cut-chip resting-chip">resting</span>` : "";
+      const restingChip = recoveryBlock ? ` <span class="cut-chip resting-chip" title="${MUSCLE_LABELS[recoveryBlock.muscle] || recoveryBlock.muscle} trained ${Math.round(recoveryBlock.hoursAgo)}h ago">recovering · ${Math.round(recoveryBlock.hoursAgo)}h</span>` : "";
       const fromTag = mixedDayExercises && ex.fromDay ? `<span class="mix-from-tag mix-c${ex.fromIdx % 4}">${ex.fromDay}</span>` : "";
       row.innerHTML = `<span class="exercise-row-name">${fromTag}${ssTag}${ex.name}${cutTrim ? ` <span class="cut-chip">cut</span>` : ""}${restingChip}</span><span class="exercise-row-meta tabular">${meta}</span>${swapBtn}<span class="chevron">›</span>`;
       row.addEventListener("click", (e)=>{
         if(e.target.closest(".swap-btn")) return;
         if(e.target.closest(".edit-ex-btn")){ e.stopPropagation(); openExEdit(ex); return; }
         const block = checkRecoveryBlock(ex.name);
-        if(block){ showRecoveryBlockModal(block); return; }
+        if(block && block.hoursAgo < RECOVERY_WARN_HOURS){
+          recoveryPending = ()=> openGymMode(ex.name, ex.repRange, ex.sets, ex.baseSets);
+          showRecoveryBlockModal(block); return;
+        }
         openGymMode(ex.name, ex.repRange, ex.sets, ex.baseSets);
       });
       if(ex.slotId){
@@ -6749,6 +6756,11 @@
   document.getElementById("recoveryBlockClose").addEventListener("click", ()=>{
     document.getElementById("recoveryBlockModal").hidden = true;
   });
+  document.getElementById("recoveryTrainAnywayBtn").addEventListener("click", ()=>{
+    document.getElementById("recoveryBlockModal").hidden = true;
+    const go = recoveryPending; recoveryPending = null;
+    if(go) go();
+  });
   document.getElementById("recoveryBlockOkBtn").addEventListener("click", ()=>{
     document.getElementById("recoveryBlockModal").hidden = true;
   });
@@ -6805,7 +6817,7 @@
   // Phones (especially apps saved to the Home Screen) can keep showing an old
   // copy after you upload a new one. On open, quietly fetch the live file,
   // skipping every cache, and offer a one-tap reload if its build differs.
-  const APP_BUILD = "2026-12-09.4";
+  const APP_BUILD = "2026-12-10.1";
   function initUpdateCheck(){
     const hint = document.getElementById("appVersionHint");
     if(hint) hint.textContent = `Build ${APP_BUILD}`;

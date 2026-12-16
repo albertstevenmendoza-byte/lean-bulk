@@ -1611,11 +1611,64 @@
   html[data-skin="iron"] .ring-value{ font-weight:900; }
   html[data-skin="iron"] .btn-primary, html[data-skin="iron"] .quick-action-btn.primary{ color: var(--on-accent); }
   html[data-skin="clean"]{ color-scheme: light; --bg:#f4f5f7; --surface:#ffffff; --surface-solid:#ffffff; --surface-2:#eef0f3; --text:#111418; --text-dim:#3a4049; --muted:#6b7380; --border:#e2e5ea; --border-strong:#cfd4db; }
+  html[data-skin="clean"]{ --protein:#c2185b; --carb:#a35f00; --fat:#6a4bb0; }
   html[data-skin="clean"] .card, html[data-skin="clean"] .hud-card, html[data-skin="clean"] .wg{ box-shadow: 0 1px 3px rgba(16,24,40,0.06) !important; }
   html[data-skin="iron"] .modal-sheet, html[data-skin="clean"] .modal-sheet{ background: var(--surface) !important; backdrop-filter:none; -webkit-backdrop-filter:none; }
   html[data-skin="iron"] .toast, html[data-skin="clean"] .toast{ background: var(--surface-2); box-shadow: 0 6px 18px rgba(0,0,0,0.25); }
   html[data-skin="clean"] .topbar{ background: var(--surface) !important; }
   html[data-skin="clean"] .modal-backdrop{ background: rgba(17,20,24,0.35); }
+  /* ---------- Assistant retired: hide its button, briefing strip, console and Voice settings ---------- */
+  #aiTopBtn, #aiStrip, #aiModal, .set-tabs [data-set-tab="voice"], .set-sec[data-sec="voice"]{ display:none !important; }
+  /* ---------- How To photos ---------- */
+  .guide-photos{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:0 0 14px; }
+  .guide-photos figure{ margin:0; }
+  .guide-photos img{ width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:var(--radius-md); border:1px solid var(--border); background:#fff; display:block; }
+  .guide-photos figcaption{ font-size:12.5px; color:var(--muted); margin-top:4px; text-align:center; }
+  html[data-style="comic"] .guide-photos img{ border:3px solid var(--ink); border-radius:0; }
+  /* ---------- Nutrition revamp: plan card, recipes, my foods, grocery ---------- */
+  .food-tabs .seg-btn{ font-size:14px; padding-left:4px; padding-right:4px; }
+  .plan-left{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; text-align:center; margin-bottom:10px; }
+  .plan-left b{ display:block; font-size:22px; font-weight:800; line-height:1.1; }
+  .plan-left small{ font-size:12.5px; color:var(--muted); }
+  .plan-left .over b{ color:var(--danger); }
+  .plan-meal{ font-size:13.5px; color:var(--text-dim); margin-bottom:12px; }
+  .plan-sug-title{ font-size:12.5px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:6px; }
+  .rc-row{ display:flex; align-items:center; gap:10px; padding:10px 0; border-top:1px solid var(--border); }
+  .rc-row:first-child{ border-top:none; }
+  .rc-main{ flex:1; min-width:0; }
+  .rc-name{ font-weight:700; font-size:15px; }
+  .rc-mac{ font-size:13px; color:var(--muted); }
+  .rc-mac .p{ color:var(--protein); } .rc-mac .c{ color:var(--carb); } .rc-mac .f{ color:var(--fat); }
+  .rc-btns{ display:flex; gap:6px; flex:none; }
+  .rc-btns button{ min-height:40px; }
+  .rc-card details{ margin-top:6px; font-size:14px; }
+  .rc-card summary{ cursor:pointer; color:var(--accent-text); font-weight:700; min-height:36px; display:flex; align-items:center; }
+  .rc-card ul, .rc-card ol{ margin:4px 0 8px; padding-left:20px; }
+  .rc-hack{ font-size:13.5px; color:var(--text-dim); margin:4px 0; }
+  .rc-cats{ margin-top:10px; }
+  .more-tools{ margin-top:12px; }
+  .more-tools summary{ cursor:pointer; font-weight:700; color:var(--text-dim); min-height:40px; display:flex; align-items:center; }
+  .more-tools > *:not(summary){ margin-top:8px; }
+  .mf-grid{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; margin:8px 0 10px; }
+  .mf-grid label{ font-size:12px; color:var(--muted); display:flex; flex-direction:column; gap:3px; }
+  .gr-add{ display:flex; gap:8px; margin-bottom:10px; }
+  .gr-add .field-input{ flex:1; }
+  .gr-cat{ font-size:12.5px; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:0.06em; margin:12px 0 4px; }
+  .gr-item{ display:flex; align-items:center; gap:10px; min-height:44px; border-top:1px solid var(--border); }
+  .gr-item input[type=checkbox]{ -webkit-appearance:auto; appearance:auto; width:22px; height:22px; flex:none; accent-color:var(--accent); }
+  .gr-item .gr-name{ flex:1; min-width:0; }
+  .gr-item.done .gr-name{ text-decoration:line-through; opacity:0.55; }
+  .gr-qty{ color:var(--muted); font-size:13.5px; }
+  .gr-del{ color:var(--muted); min-width:36px; min-height:36px; }
+  .gr-pick-row{ display:flex; align-items:center; gap:8px; padding:8px 0; border-top:1px solid var(--border); }
+  .gr-pick-row .rc-main{ flex:1; }
+  .nav-cart{ font-size:22px; line-height:1; filter:grayscale(0.2); }
+  /* ---------- Nav icons: house, dumbbell, scale, cart ---------- */
+  html[data-skin="iron"] .myth-svg [stroke="#1d2530"]{ stroke:#b8bec7; }
+  html[data-skin="iron"] .myth-svg [fill="#2b313b"]{ fill:#6b7380; }
+  .nav-dumbbell{ display:inline-flex; width:44px; height:44px; transition: transform 0.25s ease; }
+  .nav-hero.active .nav-dumbbell{ transform: scale(1.08); }
+  @media (min-width: 1000px){ .nav-hero-badge .nav-dumbbell{ width:24px; height:24px; } }
   /* ---------- Simple Home ---------- */
   html.home-simple #heroStatCard, html.home-simple #healthMetricsCard, html.home-simple #performanceCard,
   html.home-simple #burnCard, html.home-simple #weightTrendCard{ display:none !important; }
@@ -2010,8 +2063,10 @@
   <!-- ===================== FOOD ===================== -->
   <section id="view-food" class="view">
     <div class="seg-toggle food-tabs" id="foodTabs" role="tablist">
-      <button class="seg-btn active" data-food-tab="log" role="tab">Log food</button>
-      <button class="seg-btn" data-food-tab="out" role="tab">🍽 Eat out</button>
+      <button class="seg-btn active" data-food-tab="log" role="tab">Log</button>
+      <button class="seg-btn" data-food-tab="recipes" role="tab">Recipes</button>
+      <button class="seg-btn" data-food-tab="mine" role="tab">My foods</button>
+      <button class="seg-btn" data-food-tab="out" role="tab">Eat out</button>
     </div>
     <div id="foodLogPane">
     <div class="food-day-bar" id="foodDayBar" role="tablist">
@@ -2020,12 +2075,18 @@
       <button class="food-day" data-food-day="1" type="button">Tomorrow</button>
     </div>
     <div class="food-day-banner" id="foodDayBanner" hidden></div>
+    <div class="card left-card" id="leftCard">
+      <div class="card-header">Left for the day</div>
+      <div class="plan-left tabular" id="planLeft"></div>
+      <div class="plan-meal" id="planMeal"></div>
+      <div class="plan-sug-title">Fits what's left</div>
+      <div id="planSuggest"></div>
+    </div>
     <div class="card">
       <div class="card-header">
         <span>Log food</span>
         <div class="card-header-actions">
-          <button class="btn-secondary small" id="scanBtn" type="button">▦ Scan barcode</button>
-        <button class="btn-secondary small" id="compFoodBtn" type="button">% composition</button>
+          <button class="btn-secondary small" id="scanBtn" type="button">▦ Scan</button>
         </div>
       </div>
       <div class="builder-search-wrap">
@@ -2059,6 +2120,9 @@
         </div>
       </div>
 
+      <details class="more-tools">
+        <summary>More ways to log</summary>
+        <button class="btn-secondary small" id="compFoodBtn" type="button">% composition</button>
       <button class="btn-secondary coach-start" id="coachStartBtn" type="button">🎯 Build a meal that hits its macros</button>
       <div id="builderIngredients"></div>
       <div class="coach" id="builderCoach" hidden></div>
@@ -2068,6 +2132,7 @@
         <input type="text" id="builderMealName" class="field-input" placeholder="Meal name (optional)">
         <button class="btn-primary" id="builderLogBtn">Log this meal</button>
       </div>
+      </details>
     </div>
 
     <div class="card" id="quickLogCard">
@@ -2075,6 +2140,11 @@
       <div class="chip-scroll" id="quickLogChips"></div>
     </div>
 
+    <div class="card">
+      <div class="card-header" id="foodLogTitle">Today's log</div>
+      <div class="day-totals tabular" id="foodDayTotals" hidden></div>
+      <div id="foodLogList"></div>
+    </div>
     <div class="card water-card" id="waterCard">
       <div class="card-header"><span>Water</span><span class="water-amt tabular"><b id="waterNow">0.00 L</b> <span id="waterTarget">of 3.0 L</span></span></div>
       <div class="water-track"><div class="water-fill" id="waterFill"></div></div>
@@ -2085,11 +2155,34 @@
       </div>
       <p class="settings-hint">About 35 mL per kg of bodyweight, plus 500 mL on training days. Food and other drinks count too, so treat it as a guide.</p>
     </div>
-    <div class="card">
-      <div class="card-header" id="foodLogTitle">Today's log</div>
-      <div class="day-totals tabular" id="foodDayTotals" hidden></div>
-      <div id="foodLogList"></div>
     </div>
+
+    <div id="recipesPane" hidden>
+      <div class="card">
+        <input type="search" id="recipeSearch" class="field-input" placeholder="Search recipes or ingredients" autocomplete="off" aria-label="Search recipes">
+        <div class="chip-scroll rc-cats" id="recipeCats"></div>
+      </div>
+      <div id="recipeList"></div>
+      <p class="eo-note">One serving each, weighed in grams. Macros are estimates from standard nutrition values.</p>
+    </div>
+
+    <div id="myFoodsPane" hidden>
+      <div class="card">
+        <div class="card-header">Save a food</div>
+        <input type="text" id="mfName" class="field-input" placeholder="Name, e.g. Chobani Flip Mint" autocomplete="off">
+        <div class="mf-grid">
+          <label>kcal<input type="number" inputmode="decimal" id="mfK" class="field-input tabular"></label>
+          <label>Protein g<input type="number" inputmode="decimal" id="mfP" class="field-input tabular"></label>
+          <label>Carbs g<input type="number" inputmode="decimal" id="mfC" class="field-input tabular"></label>
+          <label>Fat g<input type="number" inputmode="decimal" id="mfF" class="field-input tabular"></label>
+        </div>
+        <button class="btn-primary" id="mfSave" type="button">Save to My foods</button>
+        <p class="settings-hint">Tip: paste a log line like <b>Movita Berry Powerful 463 kcal 22p 58c 16f</b> into the name box and the numbers fill in.</p>
+      </div>
+      <div class="card">
+        <div class="card-header">My foods</div>
+        <div id="mfList"></div>
+      </div>
     </div>
 
     <div id="eatOutPane" hidden>
@@ -2105,6 +2198,28 @@
       </div>
       <div id="eoList"></div>
       <p class="eo-note">Numbers come from each chain's published nutrition info. Recipes and portions change, so treat them as close estimates.</p>
+    </div>
+  </section>
+
+  <!-- ===================== GROCERY ===================== -->
+  <section id="view-grocery" class="view">
+    <div class="card">
+      <div class="card-header"><span>Grocery list</span><div class="card-header-actions"><button class="btn-secondary small" id="grClearDone" type="button">Clear checked</button></div></div>
+      <div class="gr-add">
+        <input type="text" id="grInput" class="field-input" placeholder="Add an item, e.g. 2 kg chicken breast" autocomplete="off" aria-label="Add grocery item">
+        <button class="btn-primary small" id="grAddBtn" type="button">Add</button>
+      </div>
+      <div id="grList"></div>
+    </div>
+    <div class="card">
+      <div class="card-header">Shop for recipes</div>
+      <p class="settings-hint">Pick recipes for the week. Their ingredients are added and combined by weight.</p>
+      <div id="grRecipePick"></div>
+    </div>
+    <div class="card">
+      <div class="card-header">Suggested staples</div>
+      <p class="settings-hint">High-protein basics most of your recipes use. Tap to add.</p>
+      <div class="chip-scroll gr-staples" id="grStaples"></div>
     </div>
   </section>
 
@@ -2288,20 +2403,16 @@
 </div>
 <nav class="bottom-nav">
   <div class="bottom-nav-inner">
-    <button class="nav-btn active" data-view="dashboard"><span class="nav-icon icon-myth" data-myth="raven"></span><span>Home</span></button>
+    <button class="nav-btn active" data-view="dashboard"><span class="nav-icon icon-myth" data-myth="house"></span><span>Home</span></button>
     <button class="nav-btn" data-view="food"><span class="nav-icon icon-myth" data-myth="apple"></span><span>Food</span></button>
     <button class="nav-btn nav-hero" data-view="lifts" aria-label="Lifts">
       <span class="nav-hero-badge">
-        <span class="icon-hammer"></span>
-        <svg class="nav-bolts" viewBox="0 0 82 82" aria-hidden="true">
-          <path class="bolt b1" d="M9 20 L17 30 L11 33 L20 45"/>
-          <path class="bolt b2" d="M73 16 L64 28 L70 31 L60 43"/>
-          <path class="bolt b3" d="M70 60 L62 66 L67 70 L57 77"/>
-        </svg>
+        <span class="nav-dumbbell" data-myth="dumbbell"></span>
       </span>
       <span>Lifts</span>
     </button>
-    <button class="nav-btn" data-view="weight"><span class="nav-icon icon-myth" data-myth="atlas"></span><span>Weight</span></button>
+    <button class="nav-btn" data-view="weight"><span class="nav-icon icon-myth" data-myth="scale"></span><span>Weight</span></button>
+    <button class="nav-btn" data-view="grocery"><span class="nav-icon icon-myth" data-myth="cart"></span><span>Grocery</span></button>
   </div>
 </nav>
 
@@ -3156,6 +3267,8 @@
   // ---------- State ----------
   function blankState(){
     return {
+      myFoods: [],     // {id, name, kcal, protein, carbs, fat}
+      grocery: [],     // {id, name, qty, unit, cat, done}
       settings: { calorieTarget: 2450, proteinTarget: 180, carbTarget: 250, fatTarget: 70, soundEnabled: true, heightIn: 66, age: 33, sex: "male", surplus: 300, autoTarget: false, cutMode: false, cutStartDate: null, cutStartWeightLbs: null, cutWeeks: 3, cutDeficitPct: 0.20, goalMode: "bulk", bodyFatPct: null, neckIn: null, waistIn: null, hipIn: null, heroTheme: "standard", accentColor: null, uiStyle: "comic", assistantName: "ORION", assistantVoice: true, assistantVoiceURI: "", assistantAddress: "sir", ttsEngine: "device", ttsOpenAIVoice: "cedar", ttsElevenVoice: "JBFqnCBsd6RMkjVDRZzb", ttsKokoroVoice: "bm_george", countdownLabel: "Goal day", countdownDate: "", widgets: null, idleWidgets: null },
       weight: [],      // {date, lbs}
       meals: [],       // {id, date, name, kcal, protein, carbs, fat}
@@ -4996,10 +5109,152 @@
       </div>`;
     }).join("");
   }
+
+  // ---------- Nutrition revamp: plan, recipes, my foods, grocery ----------
+  const RECIPES = [{"id":"egg-white-oats","col":"everyday","cat":"Breakfast","name":"Egg White Oats","k":499,"p":42,"c":59,"f":12,"hack":"Egg whites stirred into cooking oats turn them fluffy and custard-like; the egg taste disappears.","ing":["50 g dry oats","150 g liquid egg whites","100 g blueberries","12 g peanut butter powder","100 g non-fat Greek yogurt, on top","10 g walnuts"],"steps":["Cook the oats in water.","In the last 2 minutes, pour in the egg whites and stir constantly until thick.","Stir in the peanut butter powder; top with yogurt, berries and walnuts."]},{"id":"cc-pancakes","col":"everyday","cat":"Breakfast","name":"Cottage Cheese Oat Pancakes","k":479,"p":40,"c":60,"f":9,"hack":"Blended cottage cheese and oats replace flour and milk.","ing":["150 g non-fat cottage cheese","100 g liquid egg whites","50 g whole egg (1 large)","50 g dry oats","100 g berries, on top"],"steps":["Blend everything except the berries until smooth; rest 5 minutes.","Cook small pancakes in a nonstick pan on medium-low, flipping when bubbles appear."]},{"id":"baked-custard-oats","col":"everyday","cat":"Breakfast","name":"Baked Custard Oats","k":445,"p":35,"c":54,"f":11,"hack":"The egg-white oat mix, baked, sets into a soft sliceable pudding.","ing":["50 g dry oats","150 g liquid egg whites","100 g non-fat Greek yogurt","60 g mashed ripe banana","10 g walnuts","Cinnamon"],"steps":["Mix everything except the walnuts in a small oven dish.","Bake at 180 °C (350 °F) for 20–25 minutes, until the center barely jiggles.","Top with walnuts."]},{"id":"ew-french-toast","col":"everyday","cat":"Breakfast","name":"Egg White French Toast","k":434,"p":38,"c":51,"f":10,"hack":"Bread soaked in egg whites comes out custardy inside with almost no added fat.","ing":["2 slices whole-wheat bread (about 70 g)","150 g liquid egg whites, cinnamon, vanilla","100 g non-fat Greek yogurt","100 g berries","10 g walnuts"],"steps":["Soak each slice in the egg whites for 30 seconds per side.","Cook in a nonstick pan on medium-low, about 3 minutes per side.","Top with yogurt, berries and walnuts."]},{"id":"steamed-egg","col":"everyday","cat":"Eggs","name":"Steamed Egg Custard + Rice","k":416,"p":33,"c":45,"f":10,"hack":"Korean gyeran-jjim: eggs whisked with an equal weight of water and steamed gently set into a soft, savory custard.","ing":["100 g whole eggs (about 2 large)","150 g liquid egg whites","150 g water or low-sodium broth","Salt, sliced green onion, a few drops of sesame oil (optional)","150 g cooked white rice, on the side"],"steps":["Whisk eggs, whites, water and salt until smooth; pour through a sieve for the silkiest texture.","Pour into a heatproof bowl and cover.","Steam on low for 10–12 minutes, or microwave at 50% power for 4–5 minutes, stirring once.","Stop when the center barely jiggles; top with green onion."]},{"id":"cc-scramble","col":"everyday","cat":"Eggs","name":"Cottage Cheese Scrambled Eggs + Toast + Banana","k":444,"p":37,"c":49,"f":12,"hack":"Cottage cheese folded in at the end makes scrambled eggs creamy without butter or cream.","ing":["100 g whole eggs (about 2 large)","100 g liquid egg whites","75 g non-fat cottage cheese","1 slice whole-wheat toast (about 35 g)","120 g banana, on the side"],"steps":["Scramble eggs and whites in a nonstick pan on low, stirring slowly.","When almost set, fold in the cottage cheese and take off the heat."]},{"id":"cc-egg-salad","col":"everyday","cat":"Eggs","name":"Cottage Cheese Egg Salad Toast","k":428,"p":37,"c":39,"f":13,"hack":"Blended cottage cheese replaces mayo; extra boiled whites add protein without yolk fat.","ing":["2 hard-boiled eggs (about 100 g)","2 extra hard-boiled egg whites (about 66 g)","75 g non-fat cottage cheese, blended smooth","Mustard, salt, pepper, paprika","2 slices whole-wheat toast (about 70 g)","50 g lettuce and tomato"],"steps":["Chop eggs and whites; mix with cottage cheese and seasonings.","Pile onto toast with lettuce and tomato."]},{"id":"egg-bites","col":"everyday","cat":"Eggs","name":"Egg Bite Muffins x4 + Potatoes","k":406,"p":35,"c":39,"f":12,"hack":"Cottage cheese blended into the egg mix makes bites like coffee-shop sous-vide eggs.","ing":["Batch (12 muffins = 3 servings): 300 g whole eggs (6 large), 250 g liquid egg whites, 200 g non-fat cottage cheese, 200 g chopped spinach and bell pepper, 30 g part-skim mozzarella","Per serving: 4 muffins + 150 g boiled golden potatoes"],"steps":["Blend eggs, whites and cottage cheese until smooth.","Divide vegetables and mozzarella into a 12-cup muffin tin; pour the egg mix over.","Bake at 150 °C (300 °F) for 25–30 minutes; the low oven keeps them custardy."]},{"id":"chipotle-wrap","col":"everyday","cat":"Wraps & tacos","name":"Chipotle Egg White Wrap","k":455,"p":55,"c":20,"f":17,"hack":"Egg whites poured thin and cooked flat become the tortilla.","ing":["150 g liquid egg whites + salt, pepper, garlic powder","75 g cooked chicken breast (about 100 g raw) + salt, pepper, paprika","100 g cucumber","100 g tomato","30 g spinach","30 g feta","50 g avocado, mashed","Sauce: 75 g non-fat Greek yogurt, 10 g chipotle in adobo, 10 g lime juice, about 1 g salt"],"steps":["Pour the egg whites thin into a 25 cm nonstick pan on medium-low; cover until the top sets, then flip.","Cool 1 minute; pat tomato and cucumber dry.","Spread avocado first, then fill, sauce and roll."]},{"id":"taco-bowl","col":"everyday","cat":"Bowls","name":"Turkey Taco Bowl","k":547,"p":45,"c":60,"f":13,"hack":"Greek yogurt with lime and taco seasoning stands in for sour cream.","ing":["150 g raw 93/7 ground turkey, cooked with taco seasoning","120 g cooked white rice","80 g canned black beans, rinsed","60 g salsa","50 g non-fat Greek yogurt + lime juice + pinch of taco seasoning","50 g shredded lettuce"],"steps":["Brown the turkey with taco seasoning.","Build the bowl and top with the yogurt sour cream."]},{"id":"alfredo","col":"everyday","cat":"Pasta","name":"Cottage Cheese Alfredo Pasta","k":544,"p":54,"c":61,"f":9,"hack":"Cottage cheese blended with parmesan and garlic becomes a creamy sauce with no butter or cream.","ing":["60 g dry pasta","150 g non-fat cottage cheese","15 g parmesan","1 garlic clove","75 g cooked chicken breast","100 g broccoli"],"steps":["Blend cottage cheese, parmesan and garlic for 1 minute until smooth.","Warm on low heat only; boiling makes it grainy.","Toss with pasta, chicken and broccoli."]},{"id":"flatbread","col":"everyday","cat":"Plates","name":"Cottage Cheese Flatbread Pizza + Apple","k":539,"p":48,"c":51,"f":16,"hack":"Cottage cheese and eggs blended and baked become a crust with almost no flour.","ing":["250 g non-fat cottage cheese, drained 10 minutes in a sieve","100 g whole eggs (about 2 large)","60 g marinara","30 g part-skim mozzarella","50 g peppers, onion and spinach","1 apple (about 180 g), on the side"],"steps":["Blend cottage cheese and eggs; spread thin on parchment.","Bake at 200 °C (400 °F) for 35–45 minutes, until golden and firm.","Add toppings and bake 5 more minutes."]},{"id":"chicken-salad-wrap","col":"everyday","cat":"Wraps & tacos","name":"Greek Yogurt Chicken Salad Wrap","k":572,"p":53,"c":48,"f":19,"hack":"Greek yogurt instead of mayo saves about 300 kcal.","ing":["120 g cooked chicken breast, chopped","75 g non-fat Greek yogurt + mustard, salt, pepper","75 g red grapes, halved","15 g walnuts","1 large whole-wheat tortilla (about 60 g)"],"steps":["Mix chicken, yogurt, grapes and walnuts.","Roll in the tortilla."]},{"id":"bean-bowl","col":"everyday","cat":"Bowls","name":"G-BOMBS Bean Bowl","k":670,"p":45,"c":123,"f":4,"hack":"Dry-sautéed vegetables with no oil; walnuts elsewhere in the day cover the fat.","ing":["382 g cooked pinto beans","170 g broccoli","130 g mushrooms","68 g onion","30 g spinach"],"steps":["Dry-sauté the vegetables in a nonstick pan with a splash of water.","Add the beans and heat through."]},{"id":"choc-ice-cream","col":"everyday","cat":"Sweets","name":"Chocolate PB Banana Ice Cream","k":275,"p":25,"c":43,"f":4,"hack":"Frozen banana acts as the ice; yogurt carries the protein.","ing":["120 g ripe banana, sliced and frozen","150 g non-fat Greek yogurt, cold","10 g unsweetened cocoa (Dutch-process is smoother)","15 g peanut butter powder","Up to 30 g milk, only if the blender stalls"],"steps":["Stir cocoa and peanut butter powder into the yogurt first.","Yogurt in the blender first, frozen banana on top; pulse, scrape, then blend until thick.","Stop as soon as it's smooth; over-blending melts it."]},{"id":"berry-soft-serve","col":"everyday","cat":"Sweets","name":"Berry Cottage Cheese Soft-Serve","k":262,"p":32,"c":32,"f":1,"hack":"Blended cottage cheese adds creaminess and protein without powder.","ing":["200 g non-fat Greek yogurt","100 g non-fat cottage cheese","100 g frozen berries","5 g honey"],"steps":["Blend until no curds remain.","Eat right away."]},{"id":"choc-mousse","col":"everyday","cat":"Sweets","name":"Chocolate PB Cottage Cheese Mousse","k":267,"p":35,"c":27,"f":5,"hack":"Cottage cheese blended for a full minute turns into thick mousse.","ing":["200 g non-fat cottage cheese","24 g peanut butter powder","10 g cocoa","Sweetener to taste"],"steps":["Blend 1 minute until completely smooth.","Chill 30 minutes."]},{"id":"cheesecake-cup","col":"everyday","cat":"Sweets","name":"Cottage Cheese Cheesecake Cup","k":275,"p":27,"c":29,"f":6,"hack":"Cottage cheese, egg and honey blended and baked set into a cheesecake-style custard.","ing":["200 g non-fat cottage cheese","50 g whole egg (1 large)","10 g honey, vanilla","50 g berries, on top"],"steps":["Blend until completely smooth; pour into a ramekin.","Bake at 160 °C (325 °F) for 25–30 minutes, until just set.","Chill at least 2 hours."]},{"id":"flan","col":"everyday","cat":"Sweets","name":"Vanilla Egg White Flan","k":209,"p":27,"c":23,"f":1,"hack":"Egg whites and yogurt microwaved gently set like flan.","ing":["150 g liquid egg whites","100 g non-fat Greek yogurt","5 g honey, vanilla, cinnamon","100 g berries, on top"],"steps":["Whisk everything except the berries.","Microwave at 50% power for 3–4 minutes in 1-minute bursts, stirring between, until set but wobbly."]},{"id":"chia","col":"everyday","cat":"Sweets","name":"Yogurt Chia Pudding","k":275,"p":28,"c":28,"f":7,"hack":"Chia seeds thicken yogurt overnight into pudding.","ing":["150 g non-fat Greek yogurt","100 g skim milk","15 g chia seeds","12 g peanut butter powder","50 g berries"],"steps":["Stir together.","Refrigerate overnight."]},{"id":"jello","col":"everyday","cat":"Sweets","name":"Greek Yogurt Jello Whip","k":185,"p":29,"c":9,"f":1,"hack":"Whisking Greek yogurt into sugar-free Jell-O makes a fluffy mousse.","ing":["1 box sugar-free Jell-O (about 9 g)","240 g boiling water","245 g non-fat Greek yogurt"],"steps":["Dissolve the Jell-O in the boiling water; cool 10 minutes.","Whisk in the yogurt; chill 2 hours."]},{"id":"ew-burrito","col":"everyday","cat":"Breakfast","name":"Egg White Breakfast Burrito","k":586,"p":53,"c":53,"f":17,"hack":"Mostly egg whites with one whole egg for flavor; make 5 at once, wrap in foil and freeze.","ing":["200 g liquid egg whites","50 g whole egg (1 large)","50 g lean turkey breakfast sausage, cooked","60 g black beans, rinsed","50 g peppers and onion","15 g reduced-fat cheddar","40 g salsa","1 large whole-wheat tortilla (about 60 g)"],"steps":["Cook peppers, onion and sausage in a nonstick pan.","Add egg whites and egg; scramble on low until just set.","Fill the tortilla with eggs, beans, cheese and salsa; roll tightly."]},{"id":"savory-cc-bowl","col":"everyday","cat":"Breakfast","name":"Savory Cottage Cheese Bowl","k":391,"p":34,"c":39,"f":12,"hack":"Cottage cheese as a savory base, like a deconstructed bagel with everything seasoning.","ing":["200 g non-fat cottage cheese","100 g cherry tomatoes","100 g cucumber","30 g avocado","1 hard-boiled egg (about 50 g)","Everything bagel seasoning","1 slice whole-wheat toast (about 35 g)"],"steps":["Spoon cottage cheese into a bowl.","Top with chopped tomato, cucumber, avocado and sliced egg.","Season and eat with the toast."]},{"id":"shrimp-fried-rice","col":"everyday","cat":"Bowls","name":"Egg White Shrimp Fried Rice","k":552,"p":62,"c":51,"f":10,"hack":"Half cauliflower rice and extra egg whites double the volume for the same rice.","ing":["150 g raw shrimp","150 g liquid egg whites","50 g whole egg (1 large)","120 g cooked rice, day-old","100 g cauliflower rice","100 g frozen peas and carrots","15 g low-sodium soy sauce","3 g sesame oil","Green onion, garlic"],"steps":["Sear shrimp in a hot nonstick pan; set aside.","Scramble egg whites and egg; set aside.","Stir-fry rice, cauliflower rice and vegetables with garlic; add soy and sesame oil, then shrimp and egg."]},{"id":"salmon-bowl","col":"everyday","cat":"Bowls","name":"Salmon Rice Bowl","k":535,"p":42,"c":56,"f":15,"hack":"Greek yogurt with sriracha replaces Kewpie mayo.","ing":["120 g raw salmon (wild or coho)","150 g cooked rice","50 g shelled edamame","100 g cucumber","30 g avocado","15 g low-sodium soy sauce","Sauce: 30 g non-fat Greek yogurt + sriracha","1 sheet nori"],"steps":["Bake salmon at 200 °C (400 °F) for 12 minutes; flake.","Build the bowl over rice; drizzle soy and sriracha yogurt.","Scoop with torn nori."]},{"id":"shawarma-bowl","col":"everyday","cat":"Bowls","name":"Chicken Shawarma Bowl","k":531,"p":52,"c":57,"f":9,"hack":"Yogurt garlic sauce replaces oil-based toum.","ing":["150 g raw chicken breast + shawarma spices + lemon","120 g cooked rice","50 g chickpeas","100 g cucumber and tomato","30 g red onion","15 g feta","Sauce: 75 g non-fat Greek yogurt + garlic + lemon + salt"],"steps":["Coat chicken in spices and lemon; cook in a hot nonstick pan or air fryer at 200 °C (400 °F) for 15 minutes.","Slice and build the bowl; top with garlic sauce."]},{"id":"egg-roll-bowl","col":"everyday","cat":"Bowls","name":"Egg Roll in a Bowl","k":486,"p":38,"c":48,"f":16,"hack":"All the egg roll filling, no wrapper or frying.","ing":["150 g raw 93/7 ground turkey","200 g coleslaw mix","Garlic, ginger","15 g low-sodium soy sauce","3 g sesame oil","120 g cooked rice","30 g non-fat Greek yogurt + sriracha","Green onion"],"steps":["Brown turkey with garlic and ginger.","Add coleslaw mix and soy; cook until just wilted.","Finish with sesame oil; serve over rice with sriracha yogurt."]},{"id":"turkey-chili","col":"everyday","cat":"Bowls","name":"Turkey Bean Chili","k":492,"p":49,"c":40,"f":16,"hack":"Greek yogurt for sour cream; a batch freezes well in single portions.","ing":["150 g raw 93/7 ground turkey","100 g kidney beans, rinsed","150 g crushed tomatoes","50 g onion and pepper","Chili powder, cumin, garlic","Top: 50 g non-fat Greek yogurt + 15 g reduced-fat cheddar"],"steps":["Brown turkey with onion and pepper.","Add tomatoes, beans and spices; simmer 20 minutes.","Top with yogurt and cheddar."]},{"id":"teriyaki","col":"everyday","cat":"Bowls","name":"Chicken Teriyaki Stir-Fry","k":529,"p":44,"c":70,"f":6,"hack":"Homemade teriyaki from soy, honey and cornstarch; cook in a splash of broth instead of oil.","ing":["150 g raw chicken breast, sliced","200 g frozen stir-fry vegetables","Sauce: 15 g low-sodium soy, 10 g honey, 5 g cornstarch, ginger, garlic, 60 g water","150 g cooked rice","3 g sesame seeds"],"steps":["Cook chicken in a nonstick pan with a splash of broth.","Add vegetables; cook 4 minutes.","Pour in the sauce and stir until glossy; serve over rice."]},{"id":"beef-broccoli","col":"everyday","cat":"Bowls","name":"Beef and Broccoli","k":553,"p":42,"c":69,"f":13,"hack":"Tossing sliced beef in cornstarch and soy keeps it tender without oil-blanching.","ing":["150 g raw flank steak, thinly sliced","200 g broccoli","Sauce: 15 g low-sodium soy, 10 g honey, 5 g cornstarch, garlic, ginger, 60 g water","150 g cooked rice"],"steps":["Toss beef with a pinch of cornstarch and a splash of soy.","Sear in a very hot nonstick pan 2 minutes; set aside.","Steam-fry broccoli with a splash of water; add beef and sauce until glossy."]},{"id":"fajitas","col":"everyday","cat":"Wraps & tacos","name":"Sheet-Pan Chicken Fajitas","k":535,"p":52,"c":60,"f":11,"hack":"Roast in a hot oven with lime juice instead of oil; yogurt crema replaces sour cream.","ing":["150 g raw chicken breast, sliced","150 g bell peppers and onion","Fajita seasoning + lime juice","2 corn tortillas (about 50 g)","80 g black beans","30 g avocado","40 g salsa","Crema: 50 g non-fat Greek yogurt + lime"],"steps":["Toss chicken and vegetables with seasoning and lime on parchment.","Roast at 220 °C (425 °F) for 18–20 minutes.","Serve in warm tortillas with beans, avocado, salsa and crema."]},{"id":"buffalo-wrap","col":"everyday","cat":"Wraps & tacos","name":"Buffalo Chicken Wrap + Orange","k":546,"p":53,"c":53,"f":14,"hack":"Greek yogurt with ranch seasoning replaces ranch dressing.","ing":["120 g cooked chicken breast, shredded","30 g hot sauce (Frank's style)","Ranch: 50 g non-fat Greek yogurt + ranch seasoning","50 g lettuce, celery and carrot","15 g blue cheese crumbles","1 large whole-wheat tortilla (about 60 g)","1 orange (about 150 g), on the side"],"steps":["Toss chicken in hot sauce.","Fill the tortilla with chicken, vegetables, yogurt ranch and blue cheese; roll."]},{"id":"greek-pita","col":"everyday","cat":"Wraps & tacos","name":"Greek Chicken Pita","k":487,"p":55,"c":43,"f":11,"hack":"Thick Greek-yogurt tzatziki with lemon and mint, no oil.","ing":["120 g cooked chicken breast","1 whole-wheat pita (about 64 g)","Tzatziki: 75 g non-fat Greek yogurt + 30 g grated cucumber + garlic + lemon + mint","50 g tomato and red onion","30 g lettuce","20 g feta"],"steps":["Squeeze the grated cucumber dry; mix the tzatziki.","Warm the pita; fill with chicken, vegetables, feta and tzatziki."]},{"id":"tinga","col":"everyday","cat":"Wraps & tacos","name":"Chicken Tinga Tostadas","k":574,"p":54,"c":51,"f":17,"hack":"Baked tostadas and fat-free refried beans; yogurt crema instead of crema mexicana.","ing":["120 g cooked chicken breast, shredded","Tinga: 100 g tomato, 30 g onion, 10 g chipotle in adobo, blended and simmered","3 baked tostadas (about 39 g)","60 g fat-free refried black beans","30 g lettuce","40 g non-fat Greek yogurt + lime","15 g cotija","30 g avocado"],"steps":["Simmer chicken in the tinga sauce 10 minutes.","Spread beans on tostadas; top with chicken, lettuce, crema, cotija and avocado."]},{"id":"shrimp-tacos","col":"everyday","cat":"Wraps & tacos","name":"Shrimp Tacos with Yogurt Slaw","k":486,"p":46,"c":62,"f":8,"hack":"Chipotle-lime Greek yogurt dresses the slaw.","ing":["150 g raw shrimp + chili powder, garlic, lime","3 corn tortillas (about 75 g)","Slaw: 100 g shredded cabbage + 40 g non-fat Greek yogurt + lime + chipotle","30 g avocado","40 g salsa","60 g black beans, on the side"],"steps":["Sear shrimp in a dry, very hot nonstick pan 1–2 minutes per side.","Toss the slaw.","Fill warm tortillas; serve beans on the side."]},{"id":"lentil-bolognese","col":"everyday","cat":"Pasta","name":"Lentil Bolognese","k":582,"p":44,"c":78,"f":10,"hack":"Lentils double the sauce for less meat and add fiber.","ing":["60 g dry pasta","100 g raw 96/4 lean ground beef","100 g cooked lentils","120 g marinara","50 g onion and carrot, finely diced","10 g parmesan"],"steps":["Brown beef with onion and carrot.","Add lentils and marinara; simmer 10 minutes.","Toss with cooked pasta; top with parmesan."]},{"id":"baked-ziti","col":"everyday","cat":"Pasta","name":"Cottage Cheese Baked Ziti","k":600,"p":55,"c":66,"f":12,"hack":"Blended cottage cheese replaces ricotta at under half the calories.","ing":["60 g dry ziti","100 g raw 96/4 lean ground beef","150 g non-fat cottage cheese, blended","120 g marinara","50 g spinach","30 g part-skim mozzarella"],"steps":["Cook ziti 2 minutes short of done.","Brown beef; stir in marinara and spinach.","Mix pasta, sauce and blended cottage cheese in a dish; top with mozzarella.","Bake at 190 °C (375 °F) for 20 minutes."]},{"id":"mac-cheese","col":"everyday","cat":"Pasta","name":"Protein Mac and Cheese","k":601,"p":57,"c":60,"f":14,"hack":"Cottage cheese blended with a little sharp cheddar makes the cheese sauce.","ing":["60 g dry macaroni","Sauce: 150 g non-fat cottage cheese + 30 g sharp cheddar + pinch mustard powder","100 g broccoli","75 g cooked chicken breast"],"steps":["Cook macaroni; steam broccoli in the last 3 minutes.","Blend cottage cheese, cheddar and mustard powder until smooth.","Warm sauce on low with the pasta, broccoli and chicken; don't boil."]},{"id":"turkey-burger","col":"everyday","cat":"Plates","name":"Turkey Burger + Sweet Potato Fries","k":516,"p":38,"c":58,"f":14,"hack":"A spoon of Greek yogurt in the patty keeps lean turkey juicy; fries air-fried with no oil.","ing":["150 g raw 93/7 ground turkey + 20 g non-fat Greek yogurt + garlic and onion powder","1 whole-wheat bun (about 52 g)","50 g lettuce, tomato, onion","Mustard","150 g sweet potato, cut into fries"],"steps":["Air-fry the fries at 200 °C (400 °F) for 18–20 minutes, shaking halfway.","Mix the patty, shape, and cook in a nonstick pan 5 minutes per side (to 74 °C / 165 °F inside).","Build the burger."]},{"id":"tuna-melt","col":"everyday","cat":"Plates","name":"Cottage Cheese Tuna Melt + Apple","k":530,"p":53,"c":61,"f":9,"hack":"Blended cottage cheese replaces mayo in the tuna.","ing":["1 can tuna in water (about 120 g drained)","50 g non-fat cottage cheese, blended","30 g celery and red onion, diced","Mustard, pepper","2 slices whole-wheat bread (about 70 g)","30 g part-skim mozzarella","1 apple (about 180 g)"],"steps":["Mix tuna, cottage cheese, celery, onion and mustard.","Pile on bread, top with mozzarella.","Toast in an oven or air fryer at 200 °C (400 °F) until melted."]},{"id":"air-fryer-chicken","col":"everyday","cat":"Plates","name":"Air Fryer Yogurt Fried Chicken Plate","k":498,"p":54,"c":57,"f":7,"hack":"A Greek yogurt marinade tenderizes and glues the crumb, with no egg wash or oil.","ing":["170 g raw chicken breast, cut into strips","Marinade: 50 g non-fat Greek yogurt + hot sauce + garlic","30 g panko + paprika + salt","100 g corn","100 g green beans","Dip: 20 g Greek yogurt + 5 g honey + mustard"],"steps":["Marinate chicken in yogurt at least 30 minutes.","Press into seasoned panko.","Air-fry at 200 °C (400 °F) for 12–14 minutes, flipping once."]},{"id":"queso-nachos","col":"everyday","cat":"Plates","name":"Cottage Cheese Queso Nachos","k":601,"p":59,"c":59,"f":12,"hack":"Cottage cheese blended with a little cheddar and salsa melts into queso.","ing":["Queso: 100 g non-fat cottage cheese + 30 g reduced-fat cheddar + 20 g salsa + taco seasoning","40 g baked tortilla chips","100 g cooked chicken breast, shredded","60 g black beans","40 g pico de gallo","Jalapeño (optional)"],"steps":["Blend the queso ingredients; microwave 1 minute, stir, then 30 seconds more.","Layer chips, chicken and beans; pour queso over.","Top with pico and jalapeño."]},{"id":"tuna-dip","col":"everyday","cat":"Snacks","name":"Tuna Cottage Cheese Dip + Veggies","k":330,"p":44,"c":32,"f":2,"hack":"Tuna whipped with cottage cheese makes a creamy high-protein dip.","ing":["1 can tuna in water (about 120 g drained)","100 g non-fat cottage cheese","Lemon, garlic powder, paprika, pepper","150 g cucumber + 100 g bell pepper sticks","2 rice cakes (about 18 g)"],"steps":["Blend tuna, cottage cheese, lemon and seasonings until smooth.","Serve with vegetables and rice cakes."]},{"id":"cilantro-crema","col":"everyday","cat":"Sauces","name":"Cilantro Lime Crema (70 g)","k":36,"p":5,"c":3,"f":0,"hack":"Greek yogurt replaces sour cream and crema; cilantro and lime carry the flavor.","ing":["Batch (2 servings, about 140 g): 100 g non-fat Greek yogurt","15 g fresh cilantro, leaves and tender stems","15 g lime juice","1 garlic clove (about 3 g)","5 g jalapeño (optional)","About 1 g salt"],"steps":["Blend everything until smooth and pale green.","Thin with 1–2 teaspoons of water to drizzle."]},{"id":"avocado-cilantro","col":"everyday","cat":"Sauces","name":"Avocado Cilantro Sauce (100 g)","k":70,"p":5,"c":5,"f":4,"hack":"Taco-shop creamy green salsa, with Greek yogurt doing half the work of the avocado.","ing":["Batch (2 servings, about 200 g): 50 g avocado","75 g non-fat Greek yogurt","15 g fresh cilantro","15 g lime juice","15 g jalapeño (1 small)","1 garlic clove","30 g water, salt"],"steps":["Blend until completely smooth.","Add water a little at a time for a pourable sauce."]},{"id":"cilantro-chimichurri","col":"everyday","cat":"Sauces","name":"Light Cilantro Chimichurri (28 g)","k":27,"p":0,"c":1,"f":3,"hack":"Water and vinegar replace most of the oil; 10 g of olive oil covers the whole batch.","ing":["Batch (4 servings, about 115 g): 30 g fresh cilantro","10 g fresh parsley","30 g red wine vinegar","10 g olive oil (or skip it for 0 g fat)","30 g water","1 garlic clove, chili flakes, salt"],"steps":["Finely chop the herbs and garlic, or pulse in a blender.","Stir in vinegar, oil, water, chili flakes and salt.","Rest 10 minutes before using."]},{"id":"salsa-verde","col":"everyday","cat":"Sauces","name":"Tomatillo Salsa Verde (60 g)","k":19,"p":1,"c":4,"f":0,"hack":"Charred tomatillos give body without any oil.","ing":["Batch (about 4–5 servings, 270 g): 200 g tomatillos, husked","15 g jalapeño","30 g white onion","15 g fresh cilantro","1 garlic clove, lime juice, salt"],"steps":["Broil tomatillos, jalapeño, onion and garlic 6–8 minutes until charred in spots.","Blend with cilantro, lime and salt."]},{"id":"chipotle-yogurt","col":"everyday","cat":"Sauces","name":"Chipotle Yogurt Sauce","k":57,"p":8,"c":5,"f":1,"hack":"Four ingredients; the same sauce as the chipotle egg-white wrap.","ing":["75 g non-fat Greek yogurt","10 g chipotle in adobo, finely chopped","10 g lime juice","About 1 g salt"],"steps":["Stir together.","Taste and add chipotle a little at a time; heat varies by can."]},{"id":"tzatziki","col":"everyday","cat":"Sauces","name":"Mint Lemon Tzatziki","k":49,"p":8,"c":4,"f":0,"hack":"Mint and lemon instead of dill, so it doesn't taste like pickles.","ing":["75 g non-fat Greek yogurt","30 g cucumber, grated and squeezed dry","1 garlic clove, grated","Lemon juice, fresh mint, salt"],"steps":["Squeeze the cucumber hard in a towel.","Stir everything together; chill 10 minutes."]},{"id":"sriracha-yogurt","col":"everyday","cat":"Sauces","name":"Sriracha Yogurt Mayo","k":23,"p":3,"c":2,"f":0,"hack":"Greek yogurt replaces Kewpie mayo for about a fifth of the calories.","ing":["30 g non-fat Greek yogurt","5 g sriracha","Squeeze of lime"],"steps":["Stir together."]},{"id":"yogurt-ranch","col":"everyday","cat":"Sauces","name":"Greek Yogurt Ranch","k":37,"p":5,"c":3,"f":0,"hack":"Ranch seasoning stirred into Greek yogurt.","ing":["50 g non-fat Greek yogurt","2 g ranch seasoning mix","Splash of milk to thin (optional)"],"steps":["Stir together; rest 5 minutes so the herbs soften."]},{"id":"honey-mustard","col":"everyday","cat":"Sauces","name":"Honey Mustard Yogurt Dip","k":32,"p":2,"c":5,"f":0,"hack":"Yogurt replaces the mayo in honey mustard.","ing":["20 g non-fat Greek yogurt","5 g honey","5 g Dijon mustard"],"steps":["Stir together."]},{"id":"cc-alfredo-sauce","col":"everyday","cat":"Sauces","name":"Cottage Cheese Alfredo Sauce","k":175,"p":21,"c":12,"f":5,"hack":"Blended cottage cheese and parmesan replace butter and cream.","ing":["150 g non-fat cottage cheese","15 g parmesan","1 garlic clove","Black pepper"],"steps":["Blend 1 minute until completely smooth.","Warm on low only; boiling makes it grainy."]},{"id":"cc-queso","col":"everyday","cat":"Sauces","name":"Cottage Cheese Queso","k":172,"p":19,"c":9,"f":6,"hack":"Cottage cheese blended with a little cheddar melts into queso.","ing":["100 g non-fat cottage cheese","30 g reduced-fat cheddar","20 g salsa","Taco seasoning"],"steps":["Blend until smooth.","Microwave 1 minute, stir, then 30 seconds more."]},{"id":"teriyaki-sauce","col":"everyday","cat":"Sauces","name":"Homemade Teriyaki Sauce","k":57,"p":1,"c":14,"f":0,"hack":"Soy, honey and cornstarch: no oil and far less sugar than bottled.","ing":["15 g low-sodium soy sauce","10 g honey","5 g cornstarch","Grated ginger and garlic","60 g water"],"steps":["Whisk cold.","Pour into the hot pan and stir until glossy, about 1 minute."]},{"id":"peanut-sauce","col":"everyday","cat":"Sauces","name":"PB Powder Peanut Sauce","k":126,"p":13,"c":14,"f":3,"hack":"Peanut butter powder gives satay flavor at about a quarter of the fat.","ing":["24 g peanut butter powder","15 g low-sodium soy sauce","10 g lime juice","5 g honey","Sriracha to taste","40 g warm water"],"steps":["Whisk until smooth; add water for a thinner sauce."]},{"id":"xmas-casserole","col":"christmas","cat":"Breakfast","name":"Christmas Breakfast Casserole + Berries","k":461,"p":40,"c":46,"f":14,"hack":"Blended cottage cheese and extra egg whites replace most of the cream and whole eggs; make it the night before and bake in the morning.","ing":["Batch (9×13 pan = 6 servings): 300 g whole eggs (6 large), 500 g liquid egg whites, 300 g non-fat cottage cheese, blended","340 g lean turkey breakfast sausage, browned","240 g whole-wheat bread, cubed","200 g bell pepper, onion and spinach","60 g reduced-fat cheddar","Per serving: 1/6 of the pan + 150 g berries"],"steps":["Brown the sausage; spread bread, sausage and vegetables in the pan.","Blend eggs, whites and cottage cheese with salt and pepper; pour over. Top with cheddar.","Cover and refrigerate overnight.","Bake at 175 °C (350 °F) for 45–50 minutes, until the center is set."]},{"id":"yogurt-cinnamon-rolls","col":"christmas","cat":"Breakfast","name":"Greek Yogurt Cinnamon Rolls x2 + Egg Whites","k":396,"p":32,"c":55,"f":4,"hack":"Two-ingredient dough: self-rising flour + Greek yogurt, no yeast or rising time. Yogurt icing replaces cream cheese.","ing":["Batch (8 rolls): 240 g self-rising flour + 240 g non-fat Greek yogurt","Filling: 15 g melted butter, 20 g brown sugar, cinnamon","Icing: 120 g non-fat Greek yogurt + 10 g maple syrup + vanilla","Per serving: 2 rolls + 150 g liquid egg whites, scrambled"],"steps":["Knead flour and yogurt into a dough; roll into a rectangle about 25 × 35 cm.","Brush with butter, sprinkle sugar and cinnamon, roll up tightly, cut into 8.","Bake at 190 °C (375 °F) for 20–25 minutes; spread icing while warm."]},{"id":"tamales","col":"christmas","cat":"Dinner","name":"Lighter Chicken Tamales Rojos x2","k":490,"p":41,"c":55,"f":12,"hack":"Greek yogurt and broth replace most of the lard in the masa, and each tamal carries twice the usual chicken.","ing":["Batch (12 tamales): 400 g masa harina, 450 g low-sodium chicken broth, 150 g non-fat Greek yogurt, 30 g lard, baking powder, salt","Filling: 600 g cooked shredded chicken breast + 200 g red chile (guajillo) sauce","12 soaked corn husks","Per serving: 2 tamales"],"steps":["Beat masa harina, broth, yogurt, lard, baking powder and salt into a soft dough that a spoonful floats in water.","Spread a thin layer of masa on each husk; add about 65 g chicken in chile.","Fold and steam standing up for 60–75 minutes, until the masa pulls away from the husk."]},{"id":"pozole","col":"christmas","cat":"Dinner","name":"Chicken Pozole Verde","k":516,"p":52,"c":40,"f":15,"hack":"Chicken breast and a tomatillo-poblano broth keep pozole light without losing the toppings.","ing":["150 g cooked chicken breast, shredded","150 g canned hominy, drained","Broth: 100 g tomatillos + 1 poblano + cilantro + garlic, blended with 300 g low-sodium chicken broth","Toppings: 30 g shredded cabbage, 20 g radish, lime, 30 g avocado","1 tostada (about 13 g)"],"steps":["Simmer the blended green broth for 10 minutes.","Add chicken and hominy; heat through.","Serve with cabbage, radish, lime, avocado and the tostada."]},{"id":"ham-plate","col":"christmas","cat":"Dinner","name":"Honey Glazed Ham Plate","k":489,"p":43,"c":63,"f":8,"hack":"Lean ham with a honey-Dijon glaze, plus cottage cheese mashed potatoes instead of butter and cream.","ing":["180 g lean ham (about 5% fat)","Glaze: 10 g honey + Dijon mustard","Mash: 200 g golden potatoes, boiled + 50 g non-fat cottage cheese, blended + garlic, pepper","100 g green beans, steamed"],"steps":["Brush ham with glaze; bake at 175 °C (350 °F) until hot and sticky.","Blend potatoes with the cottage cheese until smooth.","Plate with green beans."]},{"id":"eggnog","col":"christmas","cat":"Drinks","name":"Protein Eggnog","k":222,"p":30,"c":24,"f":1,"hack":"Pasteurized egg whites and Greek yogurt replace the yolks and heavy cream.","ing":["250 g skim milk","100 g pasteurized liquid egg whites (carton)","100 g non-fat Greek yogurt","10 g maple syrup","Nutmeg, cinnamon, vanilla"],"steps":["Blend until frothy.","Serve cold, or warm gently on low heat while whisking."]},{"id":"champurrado","col":"christmas","cat":"Drinks","name":"Protein Champurrado","k":270,"p":25,"c":43,"f":3,"hack":"Egg whites whisked in at the end thicken it like extra masa while adding protein.","ing":["300 g skim milk","15 g masa harina","10 g unsweetened cocoa","10 g piloncillo or brown sugar","1 cinnamon stick","100 g liquid egg whites"],"steps":["Whisk masa harina into cold milk; add cocoa, piloncillo and cinnamon.","Simmer on low, whisking, 5 minutes until thick.","Off the heat, pour in the egg whites slowly while whisking hard; return to low heat for 1 minute."]},{"id":"peppermint-bark","col":"christmas","cat":"Desserts","name":"Peppermint Yogurt Bark","k":318,"p":27,"c":31,"f":9,"hack":"Frozen Greek yogurt replaces the white-chocolate layer of peppermint bark.","ing":["250 g non-fat Greek yogurt","10 g honey, vanilla, a few drops peppermint extract","20 g dark chocolate (70%), melted","5 g crushed candy cane"],"steps":["Mix yogurt, honey, vanilla and peppermint; spread 1 cm thick on parchment.","Drizzle with chocolate and sprinkle candy cane.","Freeze 3 hours; break into pieces."]},{"id":"gingerbread-cookies","col":"christmas","cat":"Desserts","name":"Gingerbread Protein Cookies x3 + Milk","k":338,"p":24,"c":49,"f":6,"hack":"Oat flour, peanut butter powder and Greek yogurt replace most of the flour and all the butter.","ing":["Batch (10 cookies): 120 g oat flour (blended oats), 48 g peanut butter powder, 100 g non-fat Greek yogurt, 50 g whole egg (1 large), 40 g molasses","Ginger, cinnamon, cloves, 1/2 tsp baking soda","Per serving: 3 cookies + 200 g skim milk"],"steps":["Mix into a thick dough; chill 20 minutes.","Roll into 10 balls and flatten on parchment.","Bake at 175 °C (350 °F) for 9–11 minutes; they firm up as they cool."]},{"id":"pumpkin-cup","col":"christmas","cat":"Desserts","name":"Pumpkin Pie Cheesecake Cup","k":258,"p":26,"c":26,"f":6,"hack":"Cottage cheese, pumpkin and one egg baked low set into a crustless pumpkin-pie custard.","ing":["150 g non-fat cottage cheese","100 g canned pumpkin purée (not pie filling)","50 g whole egg (1 large)","10 g maple syrup","Pumpkin pie spice","30 g non-fat Greek yogurt, on top"],"steps":["Blend everything except the yogurt; pour into a ramekin.","Bake at 160 °C (325 °F) for 30–35 minutes, until the center barely jiggles.","Chill at least 2 hours; top with yogurt."]}];
+  function macroLine(x){ return `<b>${x.k}</b> kcal · <span class="p">${x.p}P</span> <span class="c">${x.c}C</span> <span class="f">${x.f}F</span>`; }
+  function remainingFor(date){
+    const t = dailyTotals(mealsFor(date)), kt = effectiveTarget(), mt = effectiveMacroTargets();
+    return { k: kt - t.kcal, p: mt.protein - t.protein, c: mt.carbs - t.carbs, f: mt.fat - t.fat };
+  }
+  function logRecipe(r){
+    addMeal({ name: r.name, kcal: r.k, protein: r.p, carbs: r.c, fat: r.f });
+    showToast(`Logged ${r.name}`);
+    renderFoodView(); renderDashboard();
+  }
+  function renderLeftCard(){
+    const card = document.getElementById("leftCard"); if(!card) return;
+    const rem = remainingFor(foodLogDate());
+    const cell = (v, label, unit)=> `<div class="${v < 0 ? "over" : ""}"><b>${Math.abs(Math.round(v)).toLocaleString()}${unit}</b><small>${v < 0 ? label + " over" : label}</small></div>`;
+    document.getElementById("planLeft").innerHTML = cell(rem.k, "kcal", "") + cell(rem.p, "protein", "g") + cell(rem.c, "carbs", "g") + cell(rem.f, "fat", "g");
+    const mt = effectiveMacroTargets(), n = mealsPerDay();
+    document.getElementById("planMeal").textContent = `Per meal (${n} a day): about ${Math.round(effectiveTarget()/n)} kcal · ${Math.round(mt.protein/n)}P ${Math.round(mt.carbs/n)}C ${Math.round(mt.fat/n)}F`;
+    // Suggest recipes that fit what's left: close to one meal's calories, protein-forward, not over.
+    const per = Math.max(150, Math.min(rem.k, effectiveTarget()/n * 1.3));
+    const picks = rem.k < 120 ? [] : RECIPES.filter(r=> r.col === "everyday" && r.k <= rem.k + 30 && r.f <= Math.max(rem.f, 0) + 5)
+      .map(r=> ({ r, score: Math.abs(r.k - per)/per - Math.min(r.p, Math.max(rem.p, 0))/Math.max(r.k,1)*6 }))
+      .sort((a,b)=> a.score - b.score).slice(0, 3).map(x=> x.r);
+    document.getElementById("planSuggest").innerHTML = picks.length ? picks.map(r=> `
+      <div class="rc-row"><div class="rc-main"><div class="rc-name">${wEsc(r.name)}</div><div class="rc-mac tabular">${macroLine(r)}</div></div>
+      <div class="rc-btns"><button class="btn-secondary small" data-rc-view="${r.id}" type="button">View</button><button class="btn-primary small" data-rc-log="${r.id}" type="button">Log</button></div></div>`).join("")
+      : `<div class="empty-hint">${rem.k < 120 ? "You're at your target for the day." : "No recipe fits what's left. A Greek yogurt or egg whites will."}</div>`;
+  }
+  let recipeCat = "All";
+  function renderRecipes(){
+    const q = (document.getElementById("recipeSearch").value || "").trim().toLowerCase();
+    const cats = ["All", ...new Set(RECIPES.map(r=> r.col === "christmas" ? "Christmas" : r.cat))];
+    document.getElementById("recipeCats").innerHTML = cats.map(c=> `<button class="food-chip eo-chip${c === recipeCat ? " active" : ""}" data-rc-cat="${wEsc(c)}" type="button">${wEsc(c)}</button>`).join("");
+    const hits = RECIPES.filter(r=> (recipeCat === "All" || (recipeCat === "Christmas" ? r.col === "christmas" : r.col !== "christmas" && r.cat === recipeCat)) &&
+      (!q || (r.name + " " + r.ing.join(" ")).toLowerCase().includes(q)));
+    document.getElementById("recipeList").innerHTML = hits.length ? hits.map(r=> `
+      <div class="card rc-card" id="rc-${r.id}">
+        <div class="rc-row"><div class="rc-main"><div class="rc-name">${wEsc(r.name)}</div><div class="rc-mac tabular">${macroLine(r)}</div></div>
+        <div class="rc-btns"><button class="btn-secondary small" data-rc-gr="${r.id}" type="button" aria-label="Add ingredients to grocery list">🛒</button><button class="btn-primary small" data-rc-log="${r.id}" type="button">Log</button></div></div>
+        <div class="rc-hack"><b>Hack:</b> ${wEsc(r.hack)}</div>
+        <details><summary>Ingredients and steps</summary>
+          <ul>${r.ing.map(i=> `<li>${wEsc(i)}</li>`).join("")}</ul>
+          <ol>${r.steps.map(x=> `<li>${wEsc(x)}</li>`).join("")}</ol>
+        </details>
+      </div>`).join("") : `<div class="card"><div class="empty-hint">No recipes match. Try another word.</div></div>`;
+  }
+  function parseLogLine(text){
+    const m = text.match(/^(.*?)\s+(\d+(?:\.\d+)?)\s*kcal\s+(\d+(?:\.\d+)?)\s*p\s+(\d+(?:\.\d+)?)\s*c\s+(\d+(?:\.\d+)?)\s*f\s*$/i);
+    return m ? { name: m[1].trim(), kcal: +m[2], protein: +m[3], carbs: +m[4], fat: +m[5] } : null;
+  }
+  function renderMyFoods(){
+    const list = state.myFoods || [];
+    document.getElementById("mfList").innerHTML = list.length ? list.map(f=> `
+      <div class="rc-row"><div class="rc-main"><div class="rc-name">${wEsc(f.name)}</div><div class="rc-mac tabular">${macroLine({ k: f.kcal, p: f.protein, c: f.carbs, f: f.fat })}</div></div>
+      <div class="rc-btns"><button class="btn-secondary small" data-mf-del="${f.id}" type="button" aria-label="Delete ${wEsc(f.name)}">✕</button><button class="btn-primary small" data-mf-log="${f.id}" type="button">Log</button></div></div>`).join("")
+      : `<div class="empty-hint">Nothing saved yet. Save the foods you eat often, like your Movita or NRGize orders.</div>`;
+  }
+  // ---- Grocery
+  const GR_CATS = [["Protein", /chicken|turkey|beef|steak|shrimp|salmon|tuna|ham|sausage|egg/],
+    ["Dairy", /yogurt|cottage|cheese|feta|mozzarella|parmesan|cheddar|cotija|milk|butter/],
+    ["Produce", /berr|banana|apple|grape|mango|lime|lemon|orange|tomato|cucumber|spinach|lettuce|onion|pepper|broccoli|mushroom|cabbage|avocado|carrot|celery|potato|zucchini|garlic|cilantro|parsley|dill|mint|bok choy|green bean|tomatillo|jalape|radish|pumpkin|corn/],
+    ["Pantry", /oat|rice|pasta|bread|tortilla|pita|bun|bean|chickpea|lentil|hominy|masa|flour|panko|honey|maple|molasses|sugar|piloncillo|cocoa|chocolate|peanut|walnut|pecan|chia|salsa|marinara|soy|sriracha|chipotle|broth|seasoning|vinegar|oil|jell|tostada|chips|rice cake|cornstarch|ziti|macaroni|noodle|tomatoes/]];
+  function grCat(name){ const n = name.toLowerCase(); for(const [c, re] of GR_CATS) if(re.test(n)) return c; return "Other"; }
+  function grClean(name){ return name.replace(/\(.*?\)/g, "").replace(/,.*$/, "").replace(/^(liquid|non-fat|nonfat|raw|cooked|dry|fresh|frozen|canned)\s+/i, "").replace(/\s+/g, " ").trim(); }
+  function grAdd(name, qty, unit){
+    const list = state.grocery || (state.grocery = []);
+    const key = name.toLowerCase();
+    const hit = list.find(x=> !x.done && x.name.toLowerCase() === key && (x.unit || "") === (unit || ""));
+    if(hit && qty) hit.qty = (hit.qty || 0) + qty;
+    else if(!hit) list.push({ id: generateId(), name, qty: qty || null, unit: unit || "", cat: grCat(name), done: false });
+  }
+  function grAddRecipe(r, servings){
+    r.ing.forEach(line=>{
+      line.split(/\s*\+\s*/).forEach(part=>{
+        const m = part.match(/^(?:[A-Za-z ()/]*:\s*)?(\d+(?:\.\d+)?)\s*(g|kg|ml)\s+(.+)$/i);
+        if(m) grAdd(grClean(m[3]), (+m[1]) * servings * (m[2].toLowerCase() === "kg" ? 1000 : 1), m[2].toLowerCase() === "ml" ? "ml" : "g");
+        else if(!/^(per serving|batch|salt|pepper|about \d)/i.test(part) && part.length < 60) grAdd(grClean(part.replace(/^(?:[A-Za-z ()]*:\s*)/, "")), null, "");
+      });
+    });
+  }
+  function fmtQty(x){ if(!x.qty) return ""; return x.unit === "g" && x.qty >= 1000 ? `${(x.qty/1000).toFixed(x.qty % 1000 ? 1 : 0)} kg` : `${Math.round(x.qty)} ${x.unit}`; }
+  const GR_STAPLES = ["Liquid egg whites", "Non-fat Greek yogurt", "Non-fat cottage cheese", "Chicken breast", "Oats", "Frozen berries", "Bananas", "Spinach", "Peanut butter powder", "Walnuts", "Canned beans", "Rice"];
+  function renderGrocery(){
+    const list = state.grocery || [];
+    const order = ["Protein","Dairy","Produce","Pantry","Other"];
+    document.getElementById("grList").innerHTML = list.length ? order.map(c=>{
+      const items = list.filter(x=> (x.cat || "Other") === c); if(!items.length) return "";
+      return `<div class="gr-cat">${c}</div>` + items.map(x=> `<label class="gr-item${x.done ? " done" : ""}">
+        <input type="checkbox" data-gr-toggle="${x.id}"${x.done ? " checked" : ""}><span class="gr-name">${wEsc(x.name)}</span><span class="gr-qty tabular">${fmtQty(x)}</span>
+        <button class="gr-del" data-gr-del="${x.id}" type="button" aria-label="Remove ${wEsc(x.name)}">✕</button></label>`).join("");
+    }).join("") : `<div class="empty-hint">Your list is empty. Add items above, or pick recipes below.</div>`;
+    document.getElementById("grRecipePick").innerHTML = RECIPES.filter(r=> r.col === "everyday").map(r=> `
+      <div class="gr-pick-row"><div class="rc-main"><div class="rc-name">${wEsc(r.name)}</div><div class="rc-mac tabular">${macroLine(r)}</div></div>
+      <button class="btn-secondary small" data-gr-recipe="${r.id}" type="button">+ Add</button></div>`).join("");
+    document.getElementById("grStaples").innerHTML = GR_STAPLES.map(n=> `<button class="food-chip" data-gr-staple="${wEsc(n)}" type="button">+ ${wEsc(n)}</button>`).join("");
+  }
+  function initNutritionPlus(){
+    const byId = id=> RECIPES.find(r=> r.id === id);
+    document.addEventListener("click", e=>{
+      const lg = e.target.closest("[data-rc-log]"); if(lg){ const r = byId(lg.dataset.rcLog); if(r) logRecipe(r); return; }
+      const vw = e.target.closest("[data-rc-view]"); if(vw){ recipeCat = "All"; document.getElementById("recipeSearch").value = ""; setFoodTab("recipes");
+        const el = document.getElementById(`rc-${vw.dataset.rcView}`); if(el){ el.querySelector("details").open = true; el.scrollIntoView({ block: "start" }); } return; }
+      const gr = e.target.closest("[data-rc-gr], [data-gr-recipe]"); if(gr){ const r = byId(gr.dataset.rcGr || gr.dataset.grRecipe); if(r){ grAddRecipe(r, 1); saveState(); showToast(`Added ${r.name} to grocery list`); if(gr.dataset.grRecipe) renderGrocery(); } return; }
+      const cat = e.target.closest("[data-rc-cat]"); if(cat){ recipeCat = cat.dataset.rcCat; renderRecipes(); return; }
+      const mfl = e.target.closest("[data-mf-log]"); if(mfl){ const f = (state.myFoods||[]).find(x=> x.id === mfl.dataset.mfLog); if(f){ addMeal({ name: f.name, kcal: f.kcal, protein: f.protein, carbs: f.carbs, fat: f.fat }); showToast(`Logged ${f.name}`); renderFoodView(); renderDashboard(); } return; }
+      const mfd = e.target.closest("[data-mf-del]"); if(mfd){ state.myFoods = (state.myFoods||[]).filter(x=> x.id !== mfd.dataset.mfDel); saveState(); renderMyFoods(); return; }
+      const st = e.target.closest("[data-gr-staple]"); if(st){ grAdd(st.dataset.grStaple, null, ""); saveState(); renderGrocery(); return; }
+      const gd = e.target.closest("[data-gr-del]"); if(gd){ e.preventDefault(); state.grocery = (state.grocery||[]).filter(x=> x.id !== gd.dataset.grDel); saveState(); renderGrocery(); return; }
+    });
+    document.addEventListener("change", e=>{
+      const t = e.target.closest("[data-gr-toggle]"); if(!t) return;
+      const x = (state.grocery||[]).find(i=> i.id === t.dataset.grToggle); if(x){ x.done = t.checked; saveState(); renderGrocery(); }
+    });
+    document.getElementById("recipeSearch").addEventListener("input", renderRecipes);
+    document.getElementById("mfName").addEventListener("input", e=>{
+      const f = parseLogLine(e.target.value); if(!f) return;
+      e.target.value = f.name; [["mfK", f.kcal], ["mfP", f.protein], ["mfC", f.carbs], ["mfF", f.fat]].forEach(([id, v])=> document.getElementById(id).value = v);
+    });
+    document.getElementById("mfSave").addEventListener("click", ()=>{
+      const name = document.getElementById("mfName").value.trim();
+      const num = id=> parseFloat(document.getElementById(id).value) || 0;
+      if(!name || num("mfK") <= 0){ showToast("Add a name and calories"); return; }
+      (state.myFoods || (state.myFoods = [])).unshift({ id: generateId(), name, kcal: num("mfK"), protein: num("mfP"), carbs: num("mfC"), fat: num("mfF") });
+      saveState(); ["mfName","mfK","mfP","mfC","mfF"].forEach(id=> document.getElementById(id).value = "");
+      showToast(`Saved ${name}`); renderMyFoods();
+    });
+    const addTyped = ()=>{
+      const inp = document.getElementById("grInput"), v = inp.value.trim(); if(!v) return;
+      const m = v.match(/^(\d+(?:\.\d+)?)\s*(g|kg|ml)\s+(.+)$/i);
+      if(m) grAdd(m[3], (+m[1]) * (m[2].toLowerCase() === "kg" ? 1000 : 1), m[2].toLowerCase() === "ml" ? "ml" : "g"); else grAdd(v, null, "");
+      inp.value = ""; saveState(); renderGrocery();
+    };
+    document.getElementById("grAddBtn").addEventListener("click", addTyped);
+    document.getElementById("grInput").addEventListener("keydown", e=>{ if(e.key === "Enter"){ e.preventDefault(); addTyped(); } });
+    document.getElementById("grClearDone").addEventListener("click", ()=>{ state.grocery = (state.grocery||[]).filter(x=> !x.done); saveState(); renderGrocery(); });
+  }
   function setFoodTab(tab){
     document.querySelectorAll("#foodTabs .seg-btn").forEach(b=> b.classList.toggle("active", b.dataset.foodTab === tab));
     document.getElementById("foodLogPane").hidden = tab !== "log";
     document.getElementById("eatOutPane").hidden = tab !== "out";
+    document.getElementById("recipesPane").hidden = tab !== "recipes";
+    document.getElementById("myFoodsPane").hidden = tab !== "mine";
+    if(tab === "recipes") renderRecipes();
+    if(tab === "mine") renderMyFoods();
     if(tab === "out"){ renderEatOut(); if(typeof revealScan === "function") revealScan(document.getElementById("eatOutPane")); }
   }
   function initEatOut(){
@@ -5034,6 +5289,7 @@
   }
   function renderFoodView(){
     renderQuickLogChips();
+    renderLeftCard();
     renderWater();
     if(!document.getElementById("eatOutPane").hidden) renderEatOut();
 
@@ -5838,12 +6094,21 @@
     saveState(); showToast("Note saved");
   });
   // ---------- Exercise guide ----------
+  // Start/end photos from Free Exercise DB (public domain): github.com/yuhonas/free-exercise-db
+  const GUIDE_PHOTOS = {"Incline Barbell Press": "Barbell_Incline_Bench_Press_-_Medium_Grip", "Bench Press": "Barbell_Bench_Press_-_Medium_Grip", "DB Bench Press": "Dumbbell_Bench_Press", "Flat Bench DB Press": "Dumbbell_Bench_Press", "Incline DB Press": "Incline_Dumbbell_Press", "Supinated Barbell Row": "Reverse_Grip_Bent-Over_Rows", "Barbell Row": "Bent_Over_Barbell_Row", "Chest-Supported Row": "Dumbbell_Incline_Row", "Seated Cable Row": "Seated_Cable_Rows", "Machine Shoulder Press": "Machine_Shoulder_Military_Press", "Seated DB Shoulder Press": "Seated_Dumbbell_Press", "Neutral-Grip Pull-Up": "V-Bar_Pullup", "Pull-Up": "Pullups", "Lat Pulldown": "Full_Range-Of-Motion_Lat_Pulldown", "Wide-Grip Lat Pulldown": "Wide-Grip_Lat_Pulldown", "Dip": "Dips_-_Chest_Version", "Preacher Curl": "Preacher_Curl", "DB Curl": "Dumbbell_Bicep_Curl", "EZ-Bar Curl": "EZ-Bar_Curl", "Incline DB Curl": "Incline_Dumbbell_Curl", "Bayesian Cable Curl": "Standing_One-Arm_Cable_Curl", "Rope Hammer Curl": "Cable_Hammer_Curls_-_Rope_Attachment", "Cable Lateral Raise": "Cable_Seated_Lateral_Raise", "DB Lateral Raise": "Side_Lateral_Raise", "Reverse Pec Deck Fly": "Reverse_Machine_Flyes", "Shrugs": "Dumbbell_Shrug", "Rope Pushdown": "Triceps_Pushdown_-_Rope_Attachment", "Overhead Cable Triceps Extension": "Cable_Rope_Overhead_Triceps_Extension", "Leg Press": "Leg_Press", "Leg Press Calf Raise": "Calf_Press_On_The_Leg_Press_Machine", "Back Squat": "Barbell_Squat", "Goblet Squat": "Goblet_Squat", "Bulgarian Split Squat": "Split_Squat_with_Dumbbells", "Romanian Deadlift": "Romanian_Deadlift", "Deadlift": "Barbell_Deadlift", "Hip Thrust": "Barbell_Hip_Thrust", "Seated Leg Curl": "Seated_Leg_Curl", "Leg Extension": "Leg_Extensions", "Seated Calf Raise": "Seated_Calf_Raise", "Standing Calf Raise": "Standing_Calf_Raises", "Cable Crunch": "Cable_Crunch", "Hanging Leg Raise": "Hanging_Leg_Raise"};
+  const GUIDE_PHOTO_BASE = "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/";
+  function guidePhotosHtml(name){
+    const id = GUIDE_PHOTOS[name];
+    if(!id) return "";
+    const fig = (n, cap)=> `<figure><img src="${GUIDE_PHOTO_BASE}${id}/${n}.jpg" alt="${cap} position" loading="lazy" onerror="this.closest('figure').remove()"><figcaption>${cap}</figcaption></figure>`;
+    return `<div class="guide-photos">${fig(0, "Start")}${fig(1, "Finish")}</div>`;
+  }
   function openGuide(name){
     const g = EXERCISE_GUIDES[name];
     const muscle = getExerciseMuscle(name);
     const q = encodeURIComponent(`${name} exercise form`);
     document.getElementById("guideTitle").textContent = name;
-    document.getElementById("guideBody").innerHTML = (g ? `
+    document.getElementById("guideBody").innerHTML = guidePhotosHtml(name) + (g ? `
       <div class="guide-step"><b>Set up</b><p>${g[0]}</p></div>
       <div class="guide-step"><b>The movement</b><p>${g[1]}</p></div>
       <div class="guide-step cue"><b>Key cue</b><p>${g[2]}</p></div>
@@ -6183,6 +6448,7 @@
     if(name === "food") renderFoodView();
     if(name === "lifts") renderActiveLiftsLevel();
     if(name === "weight") renderWeightView();
+    if(name === "grocery") renderGrocery();
     // Fully open: every column is already visible, so a nav tap just scrolls
     // that column into view and refreshes it (handled above) instead of
     // hiding the others.
@@ -7336,7 +7602,7 @@
     fxBurst((window.innerWidth||400)/2, (window.innerHeight||800)/2, comic ? 36 : 90, comic ? 10 : 7);
     // The assistant congratulates you once the fanfare has played.
     const praise = { "🏆": "Congratulations", "⬆": "Well done", "⚡": "Splendid", "🔋": "Splendid" }[o.icon] || "Well done";
-    setTimeout(()=> aiSpeak(`${praise}, ${aiAddr()}. ${o.title}. ${o.sub}.`), 700);
+    if(!ASSISTANT_RETIRED) setTimeout(()=> aiSpeak(`${praise}, ${aiAddr()}. ${o.title}. ${o.sub}.`), 700);
     let done = false;
     const close = ()=>{
       if(done) return;
@@ -7719,7 +7985,10 @@
     if(!document.getElementById("aiModal").hidden) aiAddMsg("bot", msg); else showToast(msg);
   }
   // Routes speech to the chosen engine: neural cloud voice, or the phone's own.
+  // The talking assistant is retired: it never speaks.
+  const ASSISTANT_RETIRED = true;
   function aiSpeak(text, isTest){
+    if(ASSISTANT_RETIRED) return;
     if(!state.settings.assistantVoice && !isTest) return;
     if(ttsEngine() === "kokoro") return aiSpeakKokoro(text, isTest);
     if(ttsEngine() !== "device" && aiAudio) return aiSpeakCloud(text, isTest);
@@ -8584,7 +8853,49 @@
       `<g class="at-orbit"><ellipse cx="32" cy="18.5" rx="20" ry="6.6" transform="rotate(-24 32 18.5)" fill="none" stroke="#e6b86a" stroke-width="2.3"/></g>` +
       `<path d="M38.5 8.6 l1.3 2.9 2.9 1.3 -2.9 1.3 -1.3 2.9 -1.3 -2.9 -2.9 -1.3 2.9 -1.3 z" style="fill:var(--accent)"/></svg>`;
   }
-  const MYTH_ICONS = { raven: ()=> ravenSVG(), apple: ()=> appleSVG(), hammer: ()=> hammerSVG(), atlas: ()=> atlasSVG() };
+
+  // ---------- Plain nav icons: house, dumbbell, scale, cart (original drawings) ----------
+  const NAV_INK = "#1d2530";
+  function houseSVG(){
+    return `<svg class="myth-svg" viewBox="0 0 64 64" aria-hidden="true">` +
+      `<rect class="myth-outline" x="42" y="11" width="7" height="13" fill="#b0483a" stroke="${NAV_INK}" stroke-width="1.6"/>` +
+      `<rect class="myth-outline" x="13" y="29" width="38" height="29" rx="2" fill="#f4efe4" stroke="${NAV_INK}" stroke-width="1.8"/>` +
+      `<path class="myth-outline" d="M5 32 L32 8 L59 32 Z" style="fill:var(--accent)" stroke="${NAV_INK}" stroke-width="2" stroke-linejoin="round"/>` +
+      `<rect x="26" y="40" width="12" height="18" rx="1.5" fill="#8a5a2b" stroke="${NAV_INK}" stroke-width="1.4"/>` +
+      `<circle cx="35" cy="49.5" r="1.2" fill="#f3c983"/>` +
+      `<rect x="41.5" y="36" width="7" height="7" rx="1" fill="#bfe3ff" stroke="${NAV_INK}" stroke-width="1.2"/>` +
+      `<rect x="15.5" y="36" width="7" height="7" rx="1" fill="#bfe3ff" stroke="${NAV_INK}" stroke-width="1.2"/></svg>`;
+  }
+  function dumbbellSVG(){
+    return `<svg class="myth-svg dumbbell-svg" viewBox="0 0 64 64" aria-hidden="true">` +
+      `<rect class="myth-outline" x="18" y="28.5" width="28" height="7" rx="2" fill="#c9ced6" stroke="${NAV_INK}" stroke-width="1.6"/>` +
+      `<rect class="myth-outline" x="3" y="25" width="5" height="14" rx="1.5" fill="#2b313b" stroke="${NAV_INK}" stroke-width="1.4"/>` +
+      `<rect class="myth-outline" x="56" y="25" width="5" height="14" rx="1.5" fill="#2b313b" stroke="${NAV_INK}" stroke-width="1.4"/>` +
+      `<rect class="myth-outline" x="7" y="15" width="7" height="34" rx="2" fill="#2b313b" stroke="${NAV_INK}" stroke-width="1.6"/>` +
+      `<rect class="myth-outline" x="50" y="15" width="7" height="34" rx="2" fill="#2b313b" stroke="${NAV_INK}" stroke-width="1.6"/>` +
+      `<rect class="myth-outline" x="13" y="20" width="6" height="24" rx="1.5" style="fill:var(--accent)" stroke="${NAV_INK}" stroke-width="1.4"/>` +
+      `<rect class="myth-outline" x="45" y="20" width="6" height="24" rx="1.5" style="fill:var(--accent)" stroke="${NAV_INK}" stroke-width="1.4"/>` +
+      `<path d="M21 30.5 H43" stroke="#fff" stroke-opacity=".6" stroke-width="1.2"/></svg>`;
+  }
+  function scaleSVG(){
+    return `<svg class="myth-svg" viewBox="0 0 64 64" aria-hidden="true">` +
+      `<rect class="myth-outline" x="7" y="9" width="50" height="48" rx="10" fill="#f4efe4" stroke="${NAV_INK}" stroke-width="2"/>` +
+      `<rect x="17" y="15" width="30" height="16" rx="5" fill="${NAV_INK}"/>` +
+      `<path d="M21 28 A11 11 0 0 1 43 28" fill="none" stroke="#5d6f88" stroke-width="1.4"/>` +
+      `<path d="M32 28 L38.5 19.5" style="stroke:var(--accent)" stroke-width="2.4" stroke-linecap="round"/>` +
+      `<circle cx="32" cy="28" r="2" style="fill:var(--accent)"/>` +
+      `<rect x="14" y="37" width="15" height="14" rx="4" fill="#c9ced6" stroke="${NAV_INK}" stroke-width="1.3"/>` +
+      `<rect x="35" y="37" width="15" height="14" rx="4" fill="#c9ced6" stroke="${NAV_INK}" stroke-width="1.3"/></svg>`;
+  }
+  function cartSVG(){
+    return `<svg class="myth-svg" viewBox="0 0 64 64" aria-hidden="true">` +
+      `<path d="M4 12 H13 L20 42 H51" fill="none" stroke="${NAV_INK}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>` +
+      `<path class="myth-outline" d="M15 18 H58 L52 37 H19.5 Z" style="fill:var(--accent)" stroke="${NAV_INK}" stroke-width="2" stroke-linejoin="round"/>` +
+      `<path d="M25 18 L27 37 M35 18 L35.5 37 M45 18 L44 37" stroke="${NAV_INK}" stroke-width="1.2" opacity=".55"/>` +
+      `<circle cx="24" cy="51" r="5" fill="#2b313b" stroke="${NAV_INK}" stroke-width="1.4"/>` +
+      `<circle cx="47" cy="51" r="5" fill="#2b313b" stroke="${NAV_INK}" stroke-width="1.4"/></svg>`;
+  }
+  const MYTH_ICONS = { raven: ()=> ravenSVG(), apple: ()=> appleSVG(), hammer: ()=> hammerSVG(), atlas: ()=> atlasSVG(), house: ()=> houseSVG(), dumbbell: ()=> dumbbellSVG(), scale: ()=> scaleSVG(), cart: ()=> cartSVG() };
   function initMythIcons(){
     document.querySelectorAll("[data-myth]").forEach(el=>{ const f = MYTH_ICONS[el.dataset.myth]; if(f && !el.firstChild) el.innerHTML = f(); });
   }
@@ -8844,6 +9155,7 @@
     note.hidden = !open; e.currentTarget.setAttribute("aria-expanded", open);
   });
   initEatOut();
+  initNutritionPlus();
   document.getElementById("todayDateLabel").textContent = new Date().toLocaleDateString(undefined, { weekday:"short", month:"short", day:"numeric" });
   if(loadRestTimer()) ensureTimerPolling();
   if(isFoldOpen()) renderAllViews(); else renderDashboard();
@@ -8856,7 +9168,7 @@
     const el = document.getElementById("welcomeScreen");
     document.getElementById("welcomeLevel").textContent = `LV ${heroLevel()}`;
     document.getElementById("welcomeClass").textContent = HERO_CLASS_BY_MODE[goalMode()] || HERO_CLASS_BY_MODE.bulk;
-    document.getElementById("bootLastLine").textContent = `${aiName()} ONLINE`;
+    document.getElementById("bootLastLine").textContent = "READY";
     if(currentStyle() === "doom"){
       const cd = countdownInfo();
       document.getElementById("bootL1").innerHTML = "THREAT LEVEL <span>RISING</span>";

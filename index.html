@@ -474,6 +474,9 @@
   .nav-btn.active{ color: var(--accent-text); }
   .nav-btn.active .nav-icon{ filter: drop-shadow(0 0 6px rgba(var(--accent-rgb),0.6)); }
 
+  /* While typing on a phone: hide the bottom nav so the text box stays visible. */
+  html.kb-open .bottom-nav{ display:none !important; }
+
   /* ---------- Modal ---------- */
   .modal-backdrop{ position:fixed; inset:0; background: rgba(0,0,0,0.6); z-index:100; display:flex; align-items:flex-end; justify-content:center; }
   .modal-backdrop[hidden]{ display:none; }
@@ -1599,6 +1602,20 @@
   html[data-style="minimal"] .bottom-nav, html[data-style="minimal"] nav{ background: var(--surface) !important; box-shadow:none !important; }
   html[data-style="minimal"] .card-header, html[data-style="minimal"] .topbar-title{ text-shadow:none !important; letter-spacing:0.04em; }
   html[data-style="minimal"] .btn-primary, html[data-style="minimal"] .quick-action-btn.primary{ box-shadow:none !important; }
+
+  /* ---------- Iron and Clean looks (built on the flat "minimal" base) ----------
+     From fitness-app design research: lifters favor a near-black base with one
+     bright accent and big, high-contrast numbers (Iron), or a light, sleek,
+     minimalist logbook in the style of Strong and Hevy (Clean). */
+  html[data-skin="iron"]{ --bg:#0b0b0f; --surface:#15161b; --surface-solid:#15161b; --surface-2:#1f2128; --text:#f5f6f7; --text-dim:#d4d7dc; --muted:#9aa0a8; --border:#24262d; --border-strong:#353843; }
+  html[data-skin="iron"] .ring-value{ font-weight:900; }
+  html[data-skin="iron"] .btn-primary, html[data-skin="iron"] .quick-action-btn.primary{ color: var(--on-accent); }
+  html[data-skin="clean"]{ color-scheme: light; --bg:#f4f5f7; --surface:#ffffff; --surface-solid:#ffffff; --surface-2:#eef0f3; --text:#111418; --text-dim:#3a4049; --muted:#6b7380; --border:#e2e5ea; --border-strong:#cfd4db; }
+  html[data-skin="clean"] .card, html[data-skin="clean"] .hud-card, html[data-skin="clean"] .wg{ box-shadow: 0 1px 3px rgba(16,24,40,0.06) !important; }
+  html[data-skin="iron"] .modal-sheet, html[data-skin="clean"] .modal-sheet{ background: var(--surface) !important; backdrop-filter:none; -webkit-backdrop-filter:none; }
+  html[data-skin="iron"] .toast, html[data-skin="clean"] .toast{ background: var(--surface-2); box-shadow: 0 6px 18px rgba(0,0,0,0.25); }
+  html[data-skin="clean"] .topbar{ background: var(--surface) !important; }
+  html[data-skin="clean"] .modal-backdrop{ background: rgba(17,20,24,0.35); }
   /* ---------- Simple Home ---------- */
   html.home-simple #heroStatCard, html.home-simple #healthMetricsCard, html.home-simple #performanceCard,
   html.home-simple #burnCard, html.home-simple #weightTrendCard{ display:none !important; }
@@ -2431,19 +2448,18 @@
     <div class="settings-field">
       <label>Countdown widget</label>
       <div style="display:flex; gap:8px;">
-        <input type="text" id="setCountdownLabel" class="field-input" maxlength="24" placeholder="Doomsday" aria-label="Countdown name">
+        <input type="text" id="setCountdownLabel" class="field-input" maxlength="24" placeholder="Goal day" aria-label="Countdown name">
         <input type="date" id="setCountdownDate" class="field-input" aria-label="Countdown date">
       </div>
     </div>
     <div class="settings-divider"></div>
     <div class="settings-field">
       <label>Look</label>
-      <p class="settings-hint">Movie is a glowing hologram HUD. Comic is inked panels on newsprint. Doomsday is an end-of-the-world mood: scorched iron, embers and ash. All original designs.</p>
+      <p class="settings-hint">Comic is inked panels on newsprint. Iron is a near-black gym look with one bright color and big numbers, easy to read mid-set. Clean is a light, uncluttered logbook.</p>
       <div class="seg-toggle" id="uiStyleToggle">
-        <button class="seg-btn" data-ui-style="movie" type="button">🎬 Movie</button>
         <button class="seg-btn" data-ui-style="comic" type="button">💥 Comic</button>
-        <button class="seg-btn" data-ui-style="doom" type="button">☄ Doomsday</button>
-        <button class="seg-btn" data-ui-style="minimal" type="button">◻ Minimal</button>
+        <button class="seg-btn" data-ui-style="iron" type="button">🏋 Iron</button>
+        <button class="seg-btn" data-ui-style="clean" type="button">◻ Clean</button>
       </div>
     </div>
     <div class="settings-field">
@@ -3140,7 +3156,7 @@
   // ---------- State ----------
   function blankState(){
     return {
-      settings: { calorieTarget: 2450, proteinTarget: 180, carbTarget: 250, fatTarget: 70, soundEnabled: true, heightIn: 66, age: 33, sex: "male", surplus: 300, autoTarget: false, cutMode: false, cutStartDate: null, cutStartWeightLbs: null, cutWeeks: 3, cutDeficitPct: 0.20, goalMode: "bulk", bodyFatPct: null, neckIn: null, waistIn: null, hipIn: null, heroTheme: "standard", accentColor: null, uiStyle: "movie", assistantName: "ORION", assistantVoice: true, assistantVoiceURI: "", assistantAddress: "sir", ttsEngine: "device", ttsOpenAIVoice: "cedar", ttsElevenVoice: "JBFqnCBsd6RMkjVDRZzb", ttsKokoroVoice: "bm_george", countdownLabel: "Doomsday", countdownDate: "2026-12-18", widgets: null, idleWidgets: null },
+      settings: { calorieTarget: 2450, proteinTarget: 180, carbTarget: 250, fatTarget: 70, soundEnabled: true, heightIn: 66, age: 33, sex: "male", surplus: 300, autoTarget: false, cutMode: false, cutStartDate: null, cutStartWeightLbs: null, cutWeeks: 3, cutDeficitPct: 0.20, goalMode: "bulk", bodyFatPct: null, neckIn: null, waistIn: null, hipIn: null, heroTheme: "standard", accentColor: null, uiStyle: "comic", assistantName: "ORION", assistantVoice: true, assistantVoiceURI: "", assistantAddress: "sir", ttsEngine: "device", ttsOpenAIVoice: "cedar", ttsElevenVoice: "JBFqnCBsd6RMkjVDRZzb", ttsKokoroVoice: "bm_george", countdownLabel: "Goal day", countdownDate: "", widgets: null, idleWidgets: null },
       weight: [],      // {date, lbs}
       meals: [],       // {id, date, name, kcal, protein, carbs, fat}
       favorites: [],   // {id, name, kcal, protein, carbs, fat}
@@ -3161,6 +3177,9 @@
         const blank = blankState();
         Object.keys(blank).forEach(k=>{ if(parsed[k] === undefined) parsed[k] = blank[k]; });
         Object.keys(blank.settings).forEach(k=>{ if(parsed.settings[k] === undefined) parsed.settings[k] = blank.settings[k]; });
+        // Retired looks (Movie, Doomsday, Minimal) move to Comic; the Doomsday countdown name becomes "Goal day".
+        if(!["comic","iron","clean"].includes(parsed.settings.uiStyle)) parsed.settings.uiStyle = "comic";
+        if(parsed.settings.countdownLabel === "Doomsday") parsed.settings.countdownLabel = "Goal day";
         return parsed;
       }
     }catch(e){ console.warn("Could not read storage", e); }
@@ -6987,10 +7006,13 @@
     const c = state.settings.accentColor || LEGACY_THEME_ACCENT[state.settings.heroTheme] || "#39ff6a";
     return /^#[0-9a-f]{6}$/i.test(c) ? c : "#39ff6a";
   }
-  function currentStyle(){ const s = state.settings.uiStyle; return s === "comic" || s === "doom" || s === "minimal" ? s : "movie"; }
+  // Looks: Comic, Iron (dark gym) and Clean (light). Iron and Clean are built on the
+  // flat, motion-free base ("minimal") plus their own colors ("skin").
+  function currentLook(){ const s = state.settings.uiStyle; return s === "iron" || s === "clean" ? s : "comic"; }
+  function currentStyle(){ return currentLook() === "comic" ? "comic" : "minimal"; }
   // Minimal look = calm by design: it switches off motion the same way Reduce Motion does.
   function prefersReducedMotion(){
-    if(state && state.settings && state.settings.uiStyle === "minimal") return true;
+    if(state && state.settings && currentStyle() === "minimal") return true;
     try{ return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }catch(e){ return false; }
   }
   function hexToRgb(hex){ const n = parseInt(hex.slice(1), 16); return [(n>>16)&255, (n>>8)&255, n&255]; }
@@ -7007,23 +7029,24 @@
     const rgb = hexToRgb(hex);
     const lum = relLum(rgb);
     root.dataset.style = style;
+    root.dataset.skin = currentLook();
     root.style.setProperty("--accent", hex);
     root.style.setProperty("--accent-rgb", rgb.join(","));
     root.style.setProperty("--accent-dim", rgbCss(mixRgb(rgb, [0,0,0], 0.4)));
     // Dark text on bright accents, white on deep ones — keeps button labels readable for any pick.
     root.style.setProperty("--on-accent", lum > 0.35 ? "#0b0d12" : "#ffffff");
     // On newsprint, bright accents (neon green, gold) wash out as text — darken just the text version.
-    const textRgb = (style === "comic" && lum > 0.2) ? mixRgb(rgb, [0,0,0], Math.min(0.62, 0.3 + lum*0.45)) : rgb;
+    const textRgb = ((style === "comic" || currentLook() === "clean") && lum > 0.2) ? mixRgb(rgb, [0,0,0], Math.min(0.62, 0.3 + lum*0.45)) : rgb;
     root.style.setProperty("--accent-text", rgbCss(textRgb));
     const meta = document.querySelector('meta[name="theme-color"]');
-    if(meta) meta.setAttribute("content", style === "comic" ? "#f3e9d2" : style === "doom" ? "#2a201f" : style === "minimal" ? "#15181d" : "#1b2739");
+    if(meta) meta.setAttribute("content", style === "comic" ? "#f3e9d2" : currentLook() === "clean" ? "#f4f5f7" : "#0b0b0f");
     root.classList.toggle("home-simple", state.settings.homeLayout === "simple");
-    document.querySelectorAll(".topbar-kicker, .sb-kicker").forEach(el=>{ el.textContent = style === "doom" ? "Doomsday Protocol" : (el.classList.contains("sb-kicker") ? "Superhero Training Center" : "Superhero"); });
+    document.querySelectorAll(".topbar-kicker, .sb-kicker").forEach(el=>{ el.textContent = el.classList.contains("sb-kicker") ? "Superhero Training Center" : "Superhero"; });
     fx.rgb = rgb.join(",");
     fxConfigure();
   }
   function renderLookUI(){
-    document.querySelectorAll("#uiStyleToggle .seg-btn").forEach(b=> b.classList.toggle("active", b.dataset.uiStyle === currentStyle()));
+    document.querySelectorAll("#uiStyleToggle .seg-btn").forEach(b=> b.classList.toggle("active", b.dataset.uiStyle === currentLook()));
     const acc = currentAccent().toLowerCase();
     let matched = null;
     document.querySelectorAll("#accentSwatches .swatch[data-color]").forEach(b=>{
@@ -7071,18 +7094,11 @@
     document.querySelectorAll("#uiStyleToggle .seg-btn").forEach(btn=>{
       btn.addEventListener("click", ()=>{
         state.settings.uiStyle = btn.dataset.uiStyle;
-        if(btn.dataset.uiStyle === "doom"){
-          // First time into Doomsday: switch the default green to ember and add the countdown widget.
-          if(currentAccent().toLowerCase() === "#39ff6a") state.settings.accentColor = "#ff7a1a";
-          const list = userWidgets();
-          if(!state.settings.doomSetupDone && !list.some(w=> w.id === "countdown")){ list.unshift({ id: "countdown", size: "s" }); state.settings.widgets = list; }
-          state.settings.doomSetupDone = true;
-        }
         saveState();
         applyLook();
         renderLookUI();
         refreshAfterLook();
-        showToast(currentStyle() === "comic" ? "Comic mode — POW!" : currentStyle() === "doom" ? "Doomsday protocol engaged" : currentStyle() === "minimal" ? "Minimal look: calm and motion-free" : "Movie mode online");
+        showToast(currentLook() === "comic" ? "Comic mode — POW!" : currentLook() === "iron" ? "Iron look: dark and focused" : "Clean look: light and simple");
       });
     });
   }
@@ -8202,7 +8218,7 @@
   const DEFAULT_WIDGETS = [ { id: "calories", size: "s" }, { id: "protein", size: "s" }, { id: "weight", size: "m" }, { id: "training", size: "s" }, { id: "streak", size: "s" } ];
   const DEFAULT_IDLE = ["calories", "macros"];
   function countdownInfo(){
-    const label = (state.settings.countdownLabel || "Doomsday").trim() || "Doomsday";
+    const label = (state.settings.countdownLabel || "Goal day").trim() || "Goal day";
     const date = state.settings.countdownDate || "2026-12-18";
     const target = new Date(date + "T00:00:00");
     if(isNaN(target)) return null;
@@ -8499,7 +8515,7 @@
     });
     setInterval(()=>{ if(!document.hidden && loadRestTimer()) refreshLiveWidgets(); }, 1000);
     const cdSave = ()=>{
-      state.settings.countdownLabel = document.getElementById("setCountdownLabel").value.trim() || "Doomsday";
+      state.settings.countdownLabel = document.getElementById("setCountdownLabel").value.trim() || "Goal day";
       state.settings.countdownDate = document.getElementById("setCountdownDate").value || "2026-12-18";
       saveState(); renderWidgets();
       document.getElementById("sbSlotA")._html = null; document.getElementById("sbSlotB")._html = null; renderStandby();
@@ -8508,7 +8524,7 @@
     document.getElementById("setCountdownDate").addEventListener("change", cdSave);
   }
   function renderIdleSettings(){
-    document.getElementById("setCountdownLabel").value = state.settings.countdownLabel || "Doomsday";
+    document.getElementById("setCountdownLabel").value = state.settings.countdownLabel || "Goal day";
     document.getElementById("setCountdownDate").value = state.settings.countdownDate || "2026-12-18";
     const v = idleWidgets();
     document.getElementById("idleSlotA").value = v[0];
@@ -8723,7 +8739,27 @@
   // Size the shell from the live window height (and re-check after folds and
   // rotations, which iOS sometimes reports late). After the keyboard closes,
   // undo the page shift iOS applies, so nothing is left offset.
-  function syncAppHeight(){ document.body.style.height = window.innerHeight + "px"; }
+  // While typing, iOS shrinks the reported height and scrolls the page; resizing
+  // the shell then collapses the scroll area and hides the box being typed in.
+  // So keep the full height while a text box has focus, hide the bottom nav on
+  // touch screens to free up room, and scroll the box into view.
+  function typingInBox(){
+    const a = document.activeElement;
+    return !!a && (a.tagName === "TEXTAREA" || a.tagName === "SELECT" ||
+      (a.tagName === "INPUT" && !/^(checkbox|radio|button|submit|range|color|file)$/i.test(a.type)));
+  }
+  function syncAppHeight(){
+    if(typingInBox()) return;
+    document.body.style.height = window.innerHeight + "px";
+  }
+  document.addEventListener("focusin", ()=>{
+    if(!typingInBox()) return;
+    const box = document.activeElement;
+    if(window.matchMedia && window.matchMedia("(pointer: coarse)").matches){
+      document.documentElement.classList.add("kb-open");
+    }
+    setTimeout(()=>{ try{ box.scrollIntoView({ block:"center" }); }catch(e){} }, 320);
+  });
   window.addEventListener("resize", syncAppHeight);
   window.addEventListener("orientationchange", ()=>{ syncAppHeight(); setTimeout(syncAppHeight, 250); setTimeout(syncAppHeight, 700); });
   if(window.visualViewport) window.visualViewport.addEventListener("resize", ()=> setTimeout(syncAppHeight, 60));
@@ -8732,6 +8768,7 @@
     setTimeout(()=>{
       const a = document.activeElement;
       if(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
+      document.documentElement.classList.remove("kb-open");
       if(window.scrollY || window.pageYOffset){ try{ window.scrollTo(0, 0); }catch(e){} }
       resetZoom();
       syncAppHeight();

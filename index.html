@@ -505,7 +505,7 @@
   .toast.show{ opacity:1; pointer-events:auto; }
   .toast-undo-btn{ color: var(--protein); font-weight:700; margin-left:8px; text-decoration:underline; }
 
-  /* ---------- Half-folded layout (book/tent mode, ~640-999px) ----------
+  /* ---------- iPhone Duo inner display (669px portrait / 951px landscape) and small tablets, 640-999px ----------
      Single view at a time (nav still switches between them) but each view
      reflows into its own internal two-column split to use the extra width. */
   .lifts-placeholder{ display:none; }
@@ -536,7 +536,7 @@
     #view-food.active, #view-weight.active{ max-width: 560px; margin: 0 auto; }
   }
 
-  /* ---------- Fully-open layout (iPhone Duo fully unfolded, 1000px+) ----------
+  /* ---------- iPad / desktop layout, 1000px+ (the iPhone Duo never gets this wide: max 951px) ----------
      All four sections visible at once as columns instead of one at a time —
      this is the actual payoff of the extra screen real estate. The bottom
      nav switches from a show/hide toggle to a "jump to column" control:
@@ -562,9 +562,8 @@
 
   /* ---------- StandBy-style glanceable view ---------- */
   /* Landscape + short height = phone propped on its side (or the Duo's
-     outer screen rotated). The Duo unfolded in landscape is ~626pt tall —
-     well above this 500px cutoff — so it correctly keeps the normal
-     split-view instead of being swallowed by this. */
+     outer screen rotated: 594x368). The Duo's inner display in landscape is
+     585px tall, above this 500px cutoff, so it keeps the normal split view. */
   .standby-view{ display:none; }
   @media (orientation: landscape) and (max-height: 500px){
     .topbar, main, .bottom-nav{ display:none; }
@@ -1880,6 +1879,104 @@
   html[data-style="comic"] .coach-step.on{ background: var(--accent); }
   html[data-style="comic"] .coach-why, html[data-style="comic"] .cb-name, html[data-style="comic"] .cb-num{ color:#333; }
   html[data-style="comic"] .coach-chip b, html[data-style="comic"] .coach-done{ color: var(--ink); }
+
+  /* =====================================================================
+     Usability pass (from the simulated-user audit, Dec 2026)
+     ===================================================================== */
+  /* 1. Readable macro numbers: carbs/fat/protein text passes contrast on Comic newsprint */
+  html[data-style="comic"]{ --protein:#b0144a; --carb:#8a4f00; --fat:#5b3fa0; }
+  /* 2. Eat-out grade badges readable on the light Clean look */
+  html[data-skin="clean"] .eo-grade.lean{ background:#d7f5e3; color:#0f6b36; }
+  html[data-skin="clean"] .eo-grade.solid{ background:#fff0c2; color:#7a5600; }
+  html[data-skin="clean"] .eo-grade.treat{ background:#ffe0e0; color:#a12020; }
+  .eo-grade{ font-size:12px; }
+  /* 3. Bigger tap targets (44px for tabs, 40px+ for chips and small buttons) */
+  .food-tabs .seg-btn, .set-tab{ min-height:44px; }
+  .food-chip.eo-chip, .rc-cats .food-chip, .gr-staples .food-chip{ min-height:42px; min-width:0; justify-content:center; }
+  .term-btn{ position:relative; }
+  .term-btn::after{ content:""; position:absolute; inset:-12px; }
+  #widgetEditBtn, #burnWhyBtn, .btn-secondary.small, .btn-primary.small{ min-height:40px; }
+  /* 4. No text under 12px */
+  .eo-chip, .ring-kicker, .wg-label, .wg-sub{ font-size:max(12px, 1em); }
+  html[data-skin="iron"] .eo-chip, html[data-skin="clean"] .eo-chip{ font-size:13px !important; }
+  .ring-kicker{ font-size:12.5px; }
+  /* 5. Small phones (320-360px): nothing runs off the screen */
+  .card-header{ flex-wrap:wrap; row-gap:8px; }
+  .card-header-actions{ flex-wrap:wrap; flex:1 1 auto; justify-content:flex-end; min-width:0; }
+  .gr-pick-row, .rc-row{ min-width:0; }
+  .rc-name, .gr-pick-row .rc-name{ overflow-wrap:anywhere; }
+  @media (max-width: 360px){
+    html[data-style="comic"] .topbar-title{ font-size:24px; }
+    .nav-btn{ letter-spacing:0.02em !important; font-size:10.5px; }
+    html[data-style="comic"] .nav-btn{ font-size:12px; }
+    .food-tabs .seg-btn{ font-size:13px; }
+  }
+  /* 6. Comic home: macro labels no longer collide with their bars */
+  html[data-style="comic"] .macro-bar-label{ width:74px; font-size:16px; }
+  /* 7. Comic panels pop in faster and less extreme, so screens feel instant */
+  html[data-style="comic"] .rv{ transform: scale(0.94) rotate(-1.5deg); transition-duration: 0.28s, 0.32s, 0.3s; }
+  /* 8. Second pass: muted text and small labels */
+  html[data-style="comic"]{ --muted:#655d4c; }
+  html[data-skin="clean"]{ --muted:#5a616c; }
+  html[data-skin="clean"] .vol-n.low{ color:#8a5a00; }
+  .wg-ring-label span, .result-tag, .cut-chip{ font-size:12px; }
+  .eo-chain{ font-size:12.5px; }
+  .ring-label, .wg-title, .burn-cell-label, .topbar-date, .hud-stat-pct, .gym-input-group label{ font-size:12px; }
+  .modal-sheet .seg-btn, .modal .seg-btn{ min-height:40px; }
+  /* 9. "Left for the day" + recipe rows on narrow phones */
+  .plan-left b{ font-size:clamp(16px, 5.4vw, 22px); }
+  .rc-row{ flex-wrap:wrap; row-gap:8px; }
+  .rc-main{ flex:1 1 150px; }
+  .rc-btns{ margin-left:auto; }
+  html[data-style="comic"] .card-header-actions .btn-secondary.small{ font-size:13px; padding:6px 10px; }
+
+  /* =====================================================================
+     iPhone Duo (foldable). Safari 27.1 viewport sizes, CSS px:
+       outer portrait 382x580 · outer landscape 594x368 (StandBy view)
+       inner portrait 669x867 · inner landscape 951x585 · Split View 385x571
+     ===================================================================== */
+  :root{
+    /* The Duo puts the Dynamic Island on the SIDE of the screen, so the home-screen
+       app gets left/right safe areas. Pad both sides by the larger one so the page
+       stays centred (keeps the gap between columns on the fold). */
+    --side-safe: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+    --split-gap: 28px;
+  }
+  .topbar{ padding-left: calc(20px + var(--side-safe)); padding-right: calc(20px + var(--side-safe)); }
+  main{ padding-left: max(calc(20px + var(--side-safe)), calc((100% - 480px) / 2)); padding-right: max(calc(20px + var(--side-safe)), calc((100% - 480px) / 2)); }
+  .bottom-nav{ padding-left: var(--side-safe); padding-right: var(--side-safe); }
+  .modal-sheet{ padding-left: calc(20px + env(safe-area-inset-left, 0px)); padding-right: calc(20px + env(safe-area-inset-right, 0px)); max-height: 82dvh; }
+
+  /* Short screens (outer display is only ~580px tall): slimmer header, sheets can use more height */
+  @media (max-height: 640px) and (orientation: portrait){
+    .topbar{ padding-top: calc(8px + env(safe-area-inset-top, 0px)); padding-bottom: 6px; }
+    .modal-sheet{ max-height: 90dvh; }
+  }
+
+  /* Inner display: two equal columns, so the gap between them lands on the fold
+     when the phone is half-open like a book (crease runs down the middle). */
+  @media (min-width: 640px) and (max-width: 999px){
+    main{ padding-left: max(calc(20px + var(--side-safe)), calc((100% - 860px) / 2)); padding-right: max(calc(20px + var(--side-safe)), calc((100% - 860px) / 2)); }
+    #view-dashboard.active, #view-lifts.active{ gap: var(--split-gap); }
+    .dash-col-left, .dash-col-right{ flex: 1 1 0 !important; min-width:0; }
+    #view-lifts.active #dayListWrap{ flex: 1 1 0 !important; min-width:0; }
+    #view-lifts.active #dayDetailWrap, #view-lifts.active #gymModeWrap, #view-lifts.active #historyWrap, #view-lifts.active #weeklyWrap{ flex: 1 1 0; }
+    /* Food, Weight and Grocery used to sit in one 560px column across the fold.
+       Now their cards flow into two columns, one per half. */
+    #view-food.active, #view-weight.active{ max-width:none; margin:0; }
+    #foodLogPane, #recipesPane, #myFoodsPane, #eatOutPane, #view-weight.active, #view-grocery.active{ columns: 2; column-gap: var(--split-gap); }
+    #foodLogPane > *, #recipesPane > *, #myFoodsPane > *, #eatOutPane > *, #view-weight > *, #view-grocery > *{ break-inside: avoid; }
+    #foodDayBar, #foodDayBanner, #foodTabs{ column-span: all; }
+    .food-tabs{ max-width: 560px; margin-left:auto; margin-right:auto; }
+    .rv, html[data-style="comic"] .rv{ transform:none; } /* tilted pop-ins jump between columns */
+  }
+
+  /* When Safari reports the fold (Viewport Segments API: a preview flag in Safari 27.1,
+     on by default in Chrome/Edge), widen the gap by the exact width of the hinge. */
+  @media (horizontal-viewport-segments: 2){
+    :root{ --split-gap: calc(28px + env(viewport-segment-left 1 0, 0px) - env(viewport-segment-right 0 0, 0px)); }
+  }
+  .sb-ai{ display:none !important; } /* assistant retired: no ORION line in StandBy */
 </style>
 </head>
 <body>
@@ -6905,6 +7002,20 @@
     if(document.getElementById("view-weight").classList.contains("active")) renderWeightChart("weightChart2","weightTrendStat2");
   });
 
+
+  // iPhone Duo: folding/unfolding changes the width (382 <-> 669px). Redraw charts after
+  // the layout settles; the Device Posture API (Safari 27.1 preview flag) also tells us
+  // when it's propped half-open, which doesn't change the width.
+  (function(){
+    const redraw = ()=> setTimeout(()=>{
+      if(document.getElementById("view-dashboard").classList.contains("active")) renderWeightChart("weightChart","weightTrendStat");
+      if(document.getElementById("view-weight").classList.contains("active")) renderWeightChart("weightChart2","weightTrendStat2");
+    }, 120);
+    const dp = navigator.devicePosture;
+    const mark = ()=> document.documentElement.classList.toggle("posture-folded", !!dp && dp.type === "folded");
+    if(dp && dp.addEventListener){ mark(); dp.addEventListener("change", ()=>{ mark(); redraw(); }); }
+    if(window.screen && screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener("change", redraw);
+  })();
   // ---------- Swipe to delete ----------
   function initSwipeToDelete(container){
     let activeContent = null, startX = 0, startY = 0, baseX = 0, decided = false, dragging = false;

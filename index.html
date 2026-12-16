@@ -1977,6 +1977,26 @@
     :root{ --split-gap: calc(28px + env(viewport-segment-left 1 0, 0px) - env(viewport-segment-right 0 0, 0px)); }
   }
   .sb-ai{ display:none !important; } /* assistant retired: no ORION line in StandBy */
+  /* Grocery: view recipes while building the list */
+  #grRecipeSearch{ margin:4px 0 8px; }
+  .gr-cats{ margin-bottom:6px; }
+  .gr-recipe{ border-top:1px solid var(--border); }
+  .gr-recipe .gr-pick-row{ border-top:none; flex-wrap:wrap; row-gap:8px; }
+  .gr-recipe .rc-main{ flex:1 1 150px; }
+  .gr-recipe.open{ background: var(--surface-2); border-radius:12px; margin:4px -8px; padding:0 8px 10px; border-top-color:transparent; }
+  .gr-recipe-body{ font-size:14px; }
+  .gr-sub{ font-weight:800; font-size:13px; text-transform:uppercase; letter-spacing:0.06em; color: var(--text-dim); margin:12px 0 4px; }
+  .gr-sub span{ text-transform:none; letter-spacing:0; font-weight:600; color: var(--muted); margin-left:6px; }
+  .gr-ing{ list-style:none; margin:0; padding:0; }
+  .gr-ing li{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:4px 0; border-bottom:1px dashed var(--border); }
+  .gr-ing li span{ min-width:0; overflow-wrap:anywhere; }
+  .gr-ing li.have span{ color: var(--muted); }
+  .gr-ing em{ font-style:normal; font-size:12px; font-weight:700; color: var(--good); white-space:nowrap; }
+  .gr-ing-add{ flex:none; width:40px; height:40px; border-radius:10px; border:1px solid var(--border-strong); background: var(--surface); color: var(--text); font-size:20px; font-weight:800; cursor:pointer; }
+  .gr-steps{ margin:0; padding-left:20px; }
+  .gr-steps li{ margin:4px 0; }
+  html[data-style="comic"] .gr-recipe.open{ background:#fff; border:2px solid var(--ink); }
+  html[data-style="comic"] .gr-ing-add{ border:2px solid var(--ink); background:#fff; color: var(--ink); box-shadow:2px 2px 0 var(--ink); }
 </style>
 </head>
 <body>
@@ -2310,7 +2330,9 @@
     </div>
     <div class="card">
       <div class="card-header">Shop for recipes</div>
-      <p class="settings-hint">Pick recipes for the week. Their ingredients are added and combined by weight.</p>
+      <p class="settings-hint">Tap <b>View</b> to see a recipe before you shop. Add the whole recipe, or tap single ingredients you don't already have. Amounts are combined by weight.</p>
+      <input type="search" id="grRecipeSearch" class="field-input" placeholder="Search recipes or ingredients" autocomplete="off" aria-label="Search recipes">
+      <div class="chip-scroll gr-cats" id="grRecipeCats"></div>
       <div id="grRecipePick"></div>
     </div>
     <div class="card">
@@ -5274,17 +5296,48 @@
     if(hit && qty) hit.qty = (hit.qty || 0) + qty;
     else if(!hit) list.push({ id: generateId(), name, qty: qty || null, unit: unit || "", cat: grCat(name), done: false });
   }
-  function grAddRecipe(r, servings){
-    r.ing.forEach(line=>{
+  function grAddRecipe(r, servings){ r.ing.forEach(line=> grAddLine(line, servings)); }
+  function grAddLine(line, servings){
+    {
       line.split(/\s*\+\s*/).forEach(part=>{
         const m = part.match(/^(?:[A-Za-z ()/]*:\s*)?(\d+(?:\.\d+)?)\s*(g|kg|ml)\s+(.+)$/i);
         if(m) grAdd(grClean(m[3]), (+m[1]) * servings * (m[2].toLowerCase() === "kg" ? 1000 : 1), m[2].toLowerCase() === "ml" ? "ml" : "g");
         else if(!/^(per serving|batch|salt|pepper|about \d)/i.test(part) && part.length < 60) grAdd(grClean(part.replace(/^(?:[A-Za-z ()]*:\s*)/, "")), null, "");
       });
-    });
+    }
   }
   function fmtQty(x){ if(!x.qty) return ""; return x.unit === "g" && x.qty >= 1000 ? `${(x.qty/1000).toFixed(x.qty % 1000 ? 1 : 0)} kg` : `${Math.round(x.qty)} ${x.unit}`; }
   const GR_STAPLES = ["Liquid egg whites", "Non-fat Greek yogurt", "Non-fat cottage cheese", "Chicken breast", "Oats", "Frozen berries", "Bananas", "Spinach", "Peanut butter powder", "Walnuts", "Canned beans", "Rice"];
+  let grCatSel = "All";
+  const grOpen = new Set();
+  function grOnList(line){
+    const names = (state.grocery || []).filter(x=> !x.done).map(x=> x.name.toLowerCase());
+    const m = line.match(/^(?:[A-Za-z ()/]*:\s*)?(?:\d+(?:\.\d+)?\s*(?:g|kg|ml)\s+)?(.+)$/i);
+    const n = grClean((m ? m[1] : line).split(/\s*\+\s*/)[0]).toLowerCase();
+    return names.includes(n);
+  }
+  function renderGrRecipes(){
+    const box = document.getElementById("grRecipePick"); if(!box) return;
+    const q = (document.getElementById("grRecipeSearch").value || "").trim().toLowerCase();
+    const cats = ["All", ...new Set(RECIPES.map(r=> r.col === "christmas" ? "Christmas" : r.cat))];
+    document.getElementById("grRecipeCats").innerHTML = cats.map(c=> `<button class="food-chip eo-chip${c === grCatSel ? " active" : ""}" data-gr-cat="${wEsc(c)}" type="button">${wEsc(c)}</button>`).join("");
+    const hits = RECIPES.filter(r=> (grCatSel === "All" || (grCatSel === "Christmas" ? r.col === "christmas" : r.col !== "christmas" && r.cat === grCatSel)) &&
+      (!q || (r.name + " " + r.ing.join(" ")).toLowerCase().includes(q)));
+    box.innerHTML = hits.length ? hits.map(r=>{
+      const open = grOpen.has(r.id);
+      return `<div class="gr-recipe${open ? " open" : ""}">
+        <div class="gr-pick-row"><div class="rc-main"><div class="rc-name">${wEsc(r.name)}</div><div class="rc-mac tabular">${macroLine(r)}</div></div>
+          <div class="rc-btns"><button class="btn-secondary small" data-gr-view="${r.id}" type="button" aria-expanded="${open}">${open ? "Hide" : "View"}</button><button class="btn-primary small" data-gr-recipe="${r.id}" type="button">+ Add</button></div></div>
+        ${open ? `<div class="gr-recipe-body">
+          <div class="rc-hack"><b>Hack:</b> ${wEsc(r.hack)}</div>
+          <div class="gr-sub">Ingredients <span>tap + to add just one</span></div>
+          <ul class="gr-ing">${r.ing.map((i, k)=>{ const have = grOnList(i);
+            return `<li class="${have ? "have" : ""}"><span>${wEsc(i)}</span>${have ? `<em>on list</em>` : `<button class="gr-ing-add" data-gr-ing="${r.id}" data-gr-k="${k}" type="button" aria-label="Add ${wEsc(i)} to grocery list">+</button>`}</li>`; }).join("")}</ul>
+          <div class="gr-sub">Steps</div>
+          <ol class="gr-steps">${r.steps.map(x=> `<li>${wEsc(x)}</li>`).join("")}</ol>
+        </div>` : ""}
+      </div>`; }).join("") : `<div class="empty-hint">No recipes match. Try another word.</div>`;
+  }
   function renderGrocery(){
     const list = state.grocery || [];
     const order = ["Protein","Dairy","Produce","Pantry","Other"];
@@ -5294,9 +5347,7 @@
         <input type="checkbox" data-gr-toggle="${x.id}"${x.done ? " checked" : ""}><span class="gr-name">${wEsc(x.name)}</span><span class="gr-qty tabular">${fmtQty(x)}</span>
         <button class="gr-del" data-gr-del="${x.id}" type="button" aria-label="Remove ${wEsc(x.name)}">✕</button></label>`).join("");
     }).join("") : `<div class="empty-hint">Your list is empty. Add items above, or pick recipes below.</div>`;
-    document.getElementById("grRecipePick").innerHTML = RECIPES.filter(r=> r.col === "everyday").map(r=> `
-      <div class="gr-pick-row"><div class="rc-main"><div class="rc-name">${wEsc(r.name)}</div><div class="rc-mac tabular">${macroLine(r)}</div></div>
-      <button class="btn-secondary small" data-gr-recipe="${r.id}" type="button">+ Add</button></div>`).join("");
+    renderGrRecipes();
     document.getElementById("grStaples").innerHTML = GR_STAPLES.map(n=> `<button class="food-chip" data-gr-staple="${wEsc(n)}" type="button">+ ${wEsc(n)}</button>`).join("");
   }
   function initNutritionPlus(){
@@ -5309,6 +5360,9 @@
       const cat = e.target.closest("[data-rc-cat]"); if(cat){ recipeCat = cat.dataset.rcCat; renderRecipes(); return; }
       const mfl = e.target.closest("[data-mf-log]"); if(mfl){ const f = (state.myFoods||[]).find(x=> x.id === mfl.dataset.mfLog); if(f){ addMeal({ name: f.name, kcal: f.kcal, protein: f.protein, carbs: f.carbs, fat: f.fat }); showToast(`Logged ${f.name}`); renderFoodView(); renderDashboard(); } return; }
       const mfd = e.target.closest("[data-mf-del]"); if(mfd){ state.myFoods = (state.myFoods||[]).filter(x=> x.id !== mfd.dataset.mfDel); saveState(); renderMyFoods(); return; }
+      const gv = e.target.closest("[data-gr-view]"); if(gv){ const id = gv.dataset.grView; grOpen.has(id) ? grOpen.delete(id) : grOpen.add(id); renderGrRecipes(); return; }
+      const gc = e.target.closest("[data-gr-cat]"); if(gc){ grCatSel = gc.dataset.grCat; renderGrRecipes(); return; }
+      const gi = e.target.closest("[data-gr-ing]"); if(gi){ const r = byId(gi.dataset.grIng); const line = r && r.ing[+gi.dataset.grK]; if(line){ grAddLine(line, 1); saveState(); renderGrocery(); showToast("Added to grocery list"); } return; }
       const st = e.target.closest("[data-gr-staple]"); if(st){ grAdd(st.dataset.grStaple, null, ""); saveState(); renderGrocery(); return; }
       const gd = e.target.closest("[data-gr-del]"); if(gd){ e.preventDefault(); state.grocery = (state.grocery||[]).filter(x=> x.id !== gd.dataset.grDel); saveState(); renderGrocery(); return; }
     });
@@ -5317,6 +5371,7 @@
       const x = (state.grocery||[]).find(i=> i.id === t.dataset.grToggle); if(x){ x.done = t.checked; saveState(); renderGrocery(); }
     });
     document.getElementById("recipeSearch").addEventListener("input", renderRecipes);
+    document.getElementById("grRecipeSearch").addEventListener("input", renderGrRecipes);
     document.getElementById("mfName").addEventListener("input", e=>{
       const f = parseLogLine(e.target.value); if(!f) return;
       e.target.value = f.name; [["mfK", f.kcal], ["mfP", f.protein], ["mfC", f.carbs], ["mfF", f.fat]].forEach(([id, v])=> document.getElementById(id).value = v);

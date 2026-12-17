@@ -2259,7 +2259,7 @@
           <button class="btn-primary" id="builderLogBtn" type="button">Log as one meal</button>
         </div>
       </div>
-      <p class="settings-hint log-tip">Tip: type or paste <b>Name 710 kcal 54p 75c 19f</b>. Paste several lines at once to add them all.</p>
+      <p class="settings-hint log-tip">Tip: type or paste <b>Name 710 kcal 54p 75c 19f</b> (add <b>6fib</b> for fiber). Paste several lines at once to add them all.</p>
 
       <details class="more-tools">
         <summary>More ways to log</summary>
@@ -4365,7 +4365,10 @@
     else showToast(d > today ? "Added to tomorrow's plan" : "Added to yesterday");
   }
   function parseNaturalFoodInput(text){
-    const result = { name: text, kcal: null, protein: null, carbs: null, fat: null };
+    const result = { name: text, kcal: null, protein: null, carbs: null, fat: null, fiber: null };
+    // fiber first ("6fib", "6 fiber", "6g fibre") so its "f" is never read as fat
+    const fiberMatch = text.match(/(\d+(?:\.\d+)?)\s*(?:g\s*)?(?:fib|fiber|fibre)\b/i);
+    if(fiberMatch){ result.fiber = parseFloat(fiberMatch[1]); text = text.replace(fiberMatch[0], " "); }
     const kcalMatch = text.match(/(\d+(?:\.\d+)?)\s*(?:kcal|cal|calories)\b/i);
     const proteinMatch = text.match(/(\d+(?:\.\d+)?)\s*(?:g\s*)?(?:p|protein)\b/i);
     const carbMatch = text.match(/(\d+(?:\.\d+)?)\s*(?:g\s*)?(?:c|carbs?)\b/i);
@@ -4972,7 +4975,7 @@
     let kcal = parsed.kcal;
     if(kcal === null) kcal = (parsed.protein||0)*4 + (parsed.carbs||0)*4 + (parsed.fat||0)*9;
     if(!kcal) return false;
-    builderIngredients.push({ name: parsed.name, grams: null, label: "", fiber: null, kcal, protein: parsed.protein||0, carbs: parsed.carbs||0, fat: parsed.fat||0 });
+    builderIngredients.push({ name: parsed.name, grams: null, label: "", fiber: parsed.fiber, kcal, protein: parsed.protein||0, carbs: parsed.carbs||0, fat: parsed.fat||0 });
     renderBuilderIngredients();
     return true;
   }
@@ -6680,7 +6683,7 @@
       const parsed = parseNaturalFoodInput(document.getElementById("smartFoodInput").value);
       let kcal = parsed.kcal;
       if(kcal === null) kcal = Math.round((parsed.protein||0)*4 + (parsed.carbs||0)*4 + (parsed.fat||0)*9);
-      addMeal({ name: parsed.name, kcal, protein: parsed.protein||0, carbs: parsed.carbs||0, fat: parsed.fat||0 });
+      addMeal({ name: parsed.name, kcal, protein: parsed.protein||0, carbs: parsed.carbs||0, fat: parsed.fat||0, ...(parsed.fiber != null ? { fiber: parsed.fiber } : {}) });
       showToast(`Logged ${parsed.name}`);
       clearSmartInput();
       renderFoodView();

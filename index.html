@@ -1997,6 +1997,16 @@
   .gr-steps li{ margin:4px 0; }
   html[data-style="comic"] .gr-recipe.open{ background:#fff; border:2px solid var(--ink); }
   html[data-style="comic"] .gr-ing-add{ border:2px solid var(--ink); background:#fff; color: var(--ink); box-shadow:2px 2px 0 var(--ink); }
+  /* Log food: stack several items, then log */
+  .builder-list-title{ font-weight:800; font-size:13px; text-transform:uppercase; letter-spacing:0.06em; color: var(--text-dim); margin:14px 0 4px; }
+  .builder-list-title span{ text-transform:none; letter-spacing:0; font-weight:600; color: var(--muted); margin-left:6px; }
+  .builder-log-row{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px; }
+  .builder-log-row button{ min-height:44px; }
+  .builder-totals #builderMealName{ margin-top:10px; }
+  .result-add{ flex:none; margin-left:10px; min-height:36px; padding:0 12px; border-radius:10px; border:1px solid var(--border-strong); background: var(--surface); color: var(--text); font-weight:800; font-size:13px; cursor:pointer; }
+  html[data-style="comic"] .result-add{ border:2px solid var(--ink); background:#fff; color: var(--ink); box-shadow:2px 2px 0 var(--ink); }
+  .log-tip{ margin:10px 0 0; }
+  html[data-style="comic"] .builder-log-row button{ font-size:15px; letter-spacing:0.04em; padding:8px 10px; }
 </style>
 </head>
 <body>
@@ -2237,18 +2247,24 @@
         </div>
       </div>
 
-      <details class="more-tools">
-        <summary>More ways to log</summary>
-        <button class="btn-secondary small" id="compFoodBtn" type="button">% composition</button>
-      <button class="btn-secondary coach-start" id="coachStartBtn" type="button">🎯 Build a meal that hits its macros</button>
+      <div class="builder-list-title" id="builderListTitle" hidden>Adding up <span>log them together when you're done</span></div>
       <div id="builderIngredients"></div>
       <div class="coach" id="builderCoach" hidden></div>
       <div class="builder-totals" id="builderTotals" hidden>
         <div class="builder-totals-kcal tabular" id="builderTotalKcal"></div>
         <div class="builder-totals-macros tabular" id="builderTotalMacros"></div>
-        <input type="text" id="builderMealName" class="field-input" placeholder="Meal name (optional)">
-        <button class="btn-primary" id="builderLogBtn">Log this meal</button>
+        <input type="text" id="builderMealName" class="field-input" placeholder="Meal name (optional, for one entry)">
+        <div class="builder-log-row">
+          <button class="btn-secondary" id="builderLogEachBtn" type="button">Log each item</button>
+          <button class="btn-primary" id="builderLogBtn" type="button">Log as one meal</button>
+        </div>
       </div>
+      <p class="settings-hint log-tip">Tip: type or paste <b>Name 710 kcal 54p 75c 19f</b>. Paste several lines at once to add them all.</p>
+
+      <details class="more-tools">
+        <summary>More ways to log</summary>
+        <button class="btn-secondary small" id="compFoodBtn" type="button">% composition</button>
+      <button class="btn-secondary coach-start" id="coachStartBtn" type="button">🎯 Build a meal that hits its macros</button>
       </details>
     </div>
 
@@ -4407,7 +4423,7 @@
     if(hasParsedNumbers){
       let kcal = parsed.kcal;
       if(kcal === null) kcal = Math.round((parsed.protein||0)*4 + (parsed.carbs||0)*4 + (parsed.fat||0)*9);
-      rows += `<div class="builder-result-row" data-parsed="1"><span class="builder-result-name"><span class="result-tag parsed">Typed</span>${parsed.name}</span><span class="builder-result-kcal tabular">${kcal} kcal</span></div>`;
+      rows += `<div class="builder-result-row" data-parsed="1"><span class="builder-result-name"><span class="result-tag parsed">Typed</span>${wEsc(parsed.name)}</span><span class="builder-result-kcal tabular">${kcal} kcal</span><button class="result-add" data-parsed-add="1" type="button" aria-label="Add to list, log later">+ Add</button></div>`;
     }
     historyMatches.forEach(m=>{
       rows += `<div class="builder-result-row" data-history="${m.id}"><span class="builder-result-name"><span class="result-tag history">Recent</span>${m.name}</span><span class="builder-result-kcal tabular">${Math.round(m.kcal)} kcal</span></div>`;
@@ -4834,7 +4850,7 @@
   let builderCoachOn = false;
   function renderBuilderCoach(){
     const el = document.getElementById("builderCoach");
-    const on = builderCoachOn || builderIngredients.length > 0;
+    const on = builderCoachOn; // only when "Build a meal that hits its macros" was tapped
     el.hidden = !on;
     document.getElementById("coachStartBtn").hidden = on;
     if(!on) return;
@@ -4951,6 +4967,28 @@
     renderFoodView();
     renderDashboard();
   }
+  function addTypedToList(text){
+    const parsed = parseNaturalFoodInput(text);
+    let kcal = parsed.kcal;
+    if(kcal === null) kcal = (parsed.protein||0)*4 + (parsed.carbs||0)*4 + (parsed.fat||0)*9;
+    if(!kcal) return false;
+    builderIngredients.push({ name: parsed.name, grams: null, label: "", fiber: null, kcal, protein: parsed.protein||0, carbs: parsed.carbs||0, fat: parsed.fat||0 });
+    renderBuilderIngredients();
+    return true;
+  }
+  function logBuilderEach(){
+    if(!builderIngredients.length) return;
+    const n = builderIngredients.length;
+    builderIngredients.forEach(i=> addMeal({ name: i.name, kcal: Math.round(i.kcal), protein: Math.round(i.protein), carbs: Math.round(i.carbs), fat: Math.round(i.fat),
+      ...(i.fiber ? { fiber: Math.round(i.fiber*10)/10 } : {}), ...(i.grams ? { items: [{ name: i.name, grams: Math.round(i.grams*10)/10 }] } : {}) }));
+    builderIngredients = [];
+    builderCoachOn = false;
+    document.getElementById("builderMealName").value = "";
+    renderBuilderIngredients();
+    showToast(`Logged ${n} item${n === 1 ? "" : "s"}`);
+    renderFoodView();
+    renderDashboard();
+  }
   function removeBuilderIngredient(idx){
     builderIngredients.splice(idx, 1);
     renderBuilderIngredients();
@@ -4963,7 +5001,7 @@
       row.className = "builder-ingredient-row";
       row.innerHTML = `
         <div class="builder-ingredient-main">
-          <div class="builder-ingredient-name">${ing.name} <span class="builder-ingredient-macros">· ${ing.label || `${Math.round(ing.grams)} g`}</span></div>
+          <div class="builder-ingredient-name">${wEsc(ing.name)}${ing.grams ? ` <span class="builder-ingredient-macros">· ${ing.label || `${Math.round(ing.grams)} g`}</span>` : ""}</div>
           <div class="builder-ingredient-macros">${Math.round(ing.kcal)} kcal · ${Math.round(ing.protein)}P ${Math.round(ing.carbs)}C ${Math.round(ing.fat)}F</div>
         </div>
         <button class="icon-btn" data-remove-ing="${i}" aria-label="Remove">✕</button>
@@ -4972,6 +5010,7 @@
     });
 
     const totalsEl = document.getElementById("builderTotals");
+    document.getElementById("builderListTitle").hidden = !builderIngredients.length;
     if(!builderIngredients.length){
       totalsEl.hidden = true;
       renderBuilderCoach();
@@ -4997,7 +5036,7 @@
     const name = nameInput || builderIngredients.map(i=>i.name).join(" + ");
     const fiber = builderIngredients.reduce((a,i)=> a + (i.fiber || 0), 0);
     addMeal({ name, kcal: Math.round(totals.kcal), protein: Math.round(totals.protein), carbs: Math.round(totals.carbs), fat: Math.round(totals.fat), fiber: Math.round(fiber*10)/10,
-      items: builderIngredients.map(i=> ({ name: i.name, grams: Math.round(i.grams*10)/10 })) });
+      items: builderIngredients.map(i=> i.grams ? ({ name: i.name, grams: Math.round(i.grams*10)/10 }) : ({ custom: true, name: i.name, kcal: Math.round(i.kcal), protein: Math.round(i.protein*10)/10, carbs: Math.round(i.carbs*10)/10, fat: Math.round(i.fat*10)/10 })) });
     builderIngredients = [];
     document.getElementById("builderMealName").value = "";
     renderBuilderIngredients();
@@ -6631,6 +6670,12 @@
     const row = e.target.closest(".builder-result-row");
     if(!row) return;
     if(row.dataset.online){ openOnlineSearch(document.getElementById("smartFoodInput").value.trim()); return; }
+    if(e.target.closest("[data-parsed-add]")){
+      addTypedToList(document.getElementById("smartFoodInput").value);
+      clearSmartInput();
+      showToast("Added. Add more, then log below");
+      return;
+    }
     if(row.dataset.parsed){
       const parsed = parseNaturalFoodInput(document.getElementById("smartFoodInput").value);
       let kcal = parsed.kcal;
@@ -6663,6 +6708,20 @@
     if(btn) removeBuilderIngredient(parseInt(btn.dataset.removeIng, 10));
   });
   document.getElementById("builderLogBtn").addEventListener("click", logBuilderMeal);
+  document.getElementById("builderLogEachBtn").addEventListener("click", logBuilderEach);
+  // Paste several "Name 710 kcal 54p 75c 19f" lines at once -> all go on the list
+  document.getElementById("smartFoodInput").addEventListener("paste", e=>{
+    const text = (e.clipboardData || window.clipboardData)?.getData("text") || "";
+    const lines = text.split(/\r?\n/).map(l=> l.trim()).filter(Boolean);
+    if(lines.length < 2) return;
+    const good = lines.filter(l=> /\d\s*(kcal|cal|calories)\b/i.test(l));
+    if(!good.length) return;
+    e.preventDefault();
+    const added = good.filter(l=> addTypedToList(l)).length;
+    clearSmartInput();
+    showToast(`Added ${added} item${added === 1 ? "" : "s"}. Check them, then log`);
+    document.getElementById("builderTotals").scrollIntoView({ block:"center", behavior:"smooth" });
+  });
   document.getElementById("compFoodBtn").addEventListener("click", openCompFoodModal);
   document.getElementById("compFoodClose").addEventListener("click", ()=>{
     document.getElementById("compFoodModal").hidden = true;

@@ -8,6 +8,10 @@
 <meta name="application-name" content="Training Center">
 <meta name="theme-color" content="#1b2739">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2124,6 +2128,29 @@
   html[data-skin="thunder"] .seg-btn.active{ background-color:#5fd0ff; background-image: linear-gradient(180deg, #8fe0ff, #3db8f0); color:#06121f; }
   html[data-skin="thunder"] .hud-stat-label, html[data-skin="thunder"] .hud-card-class{ font-size:12px; }
   html[data-skin="thunder"] .topbar{ padding-bottom: 22px; }
+  /* ---------- Week wrap-up ---------- */
+  .week-end-card{ border-color: var(--accent); }
+  .week-end-text{ margin:0 0 12px; font-size:14px; line-height:1.45; color: var(--text-dim); }
+  .week-end-text b{ color: var(--text); }
+  .week-end-card .btn-primary{ width:100%; min-height:48px; }
+  .carry-chip{ color: var(--accent-text); border-color: var(--accent); }
+  html[data-style="comic"] .week-end-card{ border:3px solid var(--ink); background:#fff6c9; }
+  /* ---------- Paid-user pack ---------- */
+  .safety-list{ list-style:none; margin:0 0 12px; padding:0; }
+  .safety-list li{ display:grid; grid-template-columns:22px 1fr; gap:6px; padding:6px 0; font-size:13.5px; line-height:1.4; border-bottom:1px dashed var(--border); }
+  .safety-list li span{ font-weight:900; }
+  .safety-list li.ok span{ color: var(--good); }
+  .safety-list li.warn span{ color: var(--danger); }
+  .snap-row{ display:grid; grid-template-columns:1fr auto; gap:8px; }
+  .csv-row{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .rep-grid{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+  .rep-cell{ text-align:center; padding:8px 4px; border-radius:10px; background: var(--surface-2); }
+  .rep-cell b{ display:block; font-size:20px; font-weight:800; }
+  .rep-cell small{ display:block; font-size:12px; color: var(--text-dim); margin-top:2px; }
+  .setup-2col{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .setup-skip{ width:100%; min-height:44px; margin-top:8px; }
+  html[data-skin="clean"] .safety-list li.ok span{ color:#13803f; }
+  html[data-style="comic"] .rep-cell{ border:2px solid var(--ink); background:#fff; }
 </style>
 </head>
 <body>
@@ -2251,7 +2278,9 @@
           <span class="hud-stat-pct tabular" id="hudPwrText">–</span>
         </div>
       </div>
+      <div id="weekEndHome"></div>
       <div class="card mission-card" id="missionCard"></div>
+      <div class="card report-card" id="reportCard" hidden></div>
 
     </div>
 
@@ -2479,6 +2508,8 @@
   <!-- ===================== LIFTS ===================== -->
   <section id="view-lifts" class="view">
     <div id="dayListWrap">
+      <div id="weekEndLifts"></div>
+      <div id="carryLifts"></div>
       <div class="card">
         <div class="card-header">
           <span>Training days</span>
@@ -2684,7 +2715,7 @@
   </div>
 </div>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <canvas id="fxBurst" aria-hidden="true"></canvas>
 
 <div class="modal-backdrop" id="widgetGallery" hidden>
@@ -2905,6 +2936,28 @@
 
     <div class="settings-divider"></div>
     <div class="settings-field">
+      <label>Data safety</label>
+      <div id="dataSafety"></div>
+    </div>
+    <div class="settings-divider"></div>
+    <div class="settings-field">
+      <label>Spreadsheet export</label>
+      <p class="settings-hint">CSV files that open in Excel, Numbers or Google Sheets.</p>
+      <div class="csv-row"><button class="btn-secondary small" type="button" data-csv="lifts">Lifts</button><button class="btn-secondary small" type="button" data-csv="food">Food</button><button class="btn-secondary small" type="button" data-csv="weight">Bodyweight</button></div>
+    </div>
+    <div class="settings-divider"></div>
+    <div class="settings-field">
+      <label>Keep screen on during workouts</label>
+      <div class="seg-toggle" id="keepAwakeToggle"><button class="seg-btn" data-awake="1" type="button">On</button><button class="seg-btn" data-awake="0" type="button">Off</button></div>
+      <p class="settings-hint">Stops your phone from locking between sets while an exercise is open.</p>
+    </div>
+    <div class="settings-divider"></div>
+    <div class="settings-field">
+      <label>Your name</label>
+      <input type="text" id="setHeroName" class="field-input" maxlength="18" autocomplete="nickname">
+    </div>
+    <div class="settings-divider"></div>
+    <div class="settings-field">
       <label>Export backup</label>
       <p class="settings-hint">Download everything in this app — lift logs, goals, swaps, weight, meals — as one JSON file. Worth doing before switching phones or clearing browser data, since nothing here syncs on its own.</p>
       <button class="btn-secondary" id="exportBtn" style="width:100%;">Download backup</button>
@@ -2943,6 +2996,25 @@
     <div class="mix-footer">
       <button class="btn-primary" id="mixDaysConfirmBtn">Start workout</button>
     </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="setupSheet" hidden>
+  <div class="modal-sheet mission-sheet">
+    <div class="modal-header"><span class="modal-title">Welcome. Let's set you up.</span></div>
+    <p class="settings-hint">Takes about a minute. Everything can be changed later in Settings.</p>
+    <div class="ms-sec"><label class="ms-label" for="setupName">Your name</label><input type="text" id="setupName" class="field-input" maxlength="18" autocomplete="nickname" placeholder="Shown on your hero card"></div>
+    <div class="ms-sec"><div class="ms-label">Units</div><div class="seg-toggle" id="setupUnits"><button class="seg-btn active" data-u="lb" type="button">Pounds</button><button class="seg-btn" data-u="kg" type="button">Kilograms</button></div></div>
+    <div class="ms-sec"><div class="ms-label">Sex (for calorie math)</div><div class="seg-toggle" id="setupSex"><button class="seg-btn active" data-sex="male" type="button">Male</button><button class="seg-btn" data-sex="female" type="button">Female</button></div></div>
+    <div class="ms-sec setup-2col">
+      <div><label class="ms-label" for="setupAge">Age</label><input type="number" inputmode="numeric" id="setupAge" class="field-input"></div>
+      <div><label class="ms-label" for="setupHeight" id="setupHeightLbl">Height (inches)</label><input type="number" inputmode="decimal" id="setupHeight" class="field-input"></div>
+    </div>
+    <div class="ms-sec"><label class="ms-label" for="setupWeight" id="setupWeightLbl">Bodyweight today (lb)</label><input type="number" inputmode="decimal" id="setupWeight" class="field-input"></div>
+    <div class="ms-sec"><div class="ms-label">Main goal</div><div class="seg-toggle" id="setupGoal"><button class="seg-btn active" data-goal="bulk" type="button">Build muscle</button><button class="seg-btn" data-goal="recomp" type="button">Recomp</button><button class="seg-btn" data-goal="cut" type="button">Lose fat</button></div></div>
+    <div class="ms-sec"><label class="ms-label" for="setupPlan">Training plan</label><select id="setupPlan" class="field-input"></select></div>
+    <button class="btn-primary" id="setupSave" type="button">Start</button>
+    <button class="btn-secondary setup-skip" id="setupSkip" type="button">Skip for now</button>
   </div>
 </div>
 
@@ -3572,12 +3644,18 @@
         // Retired looks (Movie, Doomsday, Minimal) move to Comic; the Doomsday countdown name becomes "Goal day".
         if(!["comic","iron","clean","thunder"].includes(parsed.settings.uiStyle)) parsed.settings.uiStyle = "comic";
         if(parsed.settings.countdownLabel === "Doomsday") parsed.settings.countdownLabel = "Goal day";
+        if(parsed.settings.heroName === undefined) parsed.settings.heroName = "Albert"; // data from before names were settable
         return parsed;
       }
     }catch(e){ console.warn("Could not read storage", e); }
     return blankState();
   }
-  function saveState(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+  function saveState(){
+    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    catch(e){ showToast("Couldn't save: phone storage is full. Download a backup in Settings → Data."); }
+    if(typeof mirrorState === "function") mirrorState();
+  }
+  const HAD_STORED_DATA = !!localStorage.getItem(STORAGE_KEY);
   let state = loadState();
   applyProgram();
 
@@ -4225,8 +4303,11 @@
     renderStandby();
     renderHealthMetricsCard();
     renderPerformanceCard();
+    ensureCarryover();
+    renderWeekEndBanners();
     checkMission();
     renderMissionCard();
+    renderReportCard();
     renderHeroCard();
     renderAiStrip();
     renderWidgets();
@@ -4332,7 +4413,7 @@
     const out = {};
     PROGRAM.forEach(d=> getDayExercises(d.id).forEach(ex=>{
       if(!ex.muscle) return;
-      const n = ex.baseSets || ex.sets || 0;
+      const n = (ex.baseSets || ex.sets || 0) - (ex.carry || 0); // make-up sets are temporary, not part of the plan
       out[ex.muscle] = (out[ex.muscle] || 0) + n;
       secondaryOf(ex.name, ex.muscle).forEach(([mu, f])=>{ out[mu] = (out[mu] || 0) + n * f; });
     }));
@@ -4467,7 +4548,7 @@
     for(let round = 0; need > 0 && round < 3; round++){
       for(const s of slots){
         if(need <= 0) break;
-        const cur = (s.ex.baseSets || s.ex.sets || 0) + (add[s.ex.slotId] || 0);
+        const cur = (s.ex.baseSets || s.ex.sets || 0) - (s.ex.carry || 0) + (add[s.ex.slotId] || 0);
         if(cur >= 6) continue; // ~6 hard sets per exercise per session is plenty
         add[s.ex.slotId] = (add[s.ex.slotId] || 0) + 1; need--;
       }
@@ -4479,7 +4560,7 @@
     Object.entries(add).forEach(([id, n])=>{
       const { ex, day } = slots.find(s=> s.ex.slotId === id);
       const ed = slotEdit(id) || {};
-      state.slotEdits[id] = { sets: (ex.baseSets || ex.sets) + n, lo: ex.repRange[0], hi: ex.repRange[1], rest: ex.rest || 90, muscle: ed.muscle || null };
+      state.slotEdits[id] = { sets: (ex.baseSets || ex.sets) - (ex.carry || 0) + n, lo: ex.repRange[0], hi: ex.repRange[1], rest: ex.rest || 90, muscle: ed.muscle || null };
       parts[ex.name] = (parts[ex.name] || 0) + n;
     });
     saveState();
@@ -4651,6 +4732,352 @@
     renderDashboard();
     showToast("Mission saved");
   });
+  // ---------- Week wrap-up: "Your week is almost up" + make-up sets ----------
+  // Training weeks run Monday to Sunday. What matters for growth is the week's
+  // total hard sets, with diminishing returns per session (Pelland et al. 2024;
+  // Remmert et al. 2025: ~11 sets per muscle in one session before extra sets
+  // stop adding much). So:
+  //  - On Saturday and Sunday, unfinished sets get packed into one catch-up
+  //    workout, capped at a session's worth (weak points first).
+  //  - Anything still unfinished when the week ends carries into next week as
+  //    a few extra sets on those same exercises (capped so no day balloons).
+  const CATCHUP_MAX_SETS = 24, CATCHUP_MAX_PER_MUSCLE = 10;
+  const CARRY_MAX_PER_SLOT = 2, CARRY_MAX_TOTAL = 12;
+  var ignoreCarry = false; // var: getDayExercises may run before this block
+  function weekStartISO(iso){
+    const d = new Date((iso || todayISO()) + "T00:00:00");
+    const back = (d.getDay() + 6) % 7; // days since Monday
+    return isoDateOffset(iso || todayISO(), -back);
+  }
+  function weekDaysLeft(){ return 6 - dayIndex(todayISO(), weekStartISO()); } // 0 on Sunday
+  // Planned vs logged sets for every program exercise in the week starting `ws`.
+  function weekDeficits(ws){
+    const we = isoDateOffset(ws, 6);
+    const rows = new Map();
+    ignoreCarry = ws !== weekStartISO(); // last week's plan is the plan without this week's make-up sets
+    PROGRAM.forEach(day=> getDayExercises(day.id).forEach(ex=>{
+      if(!ex.sets) return;
+      const r = rows.get(ex.name) || { ex, planned: 0, slots: [] };
+      r.planned += ex.sets;
+      if(ex.slotId) r.slots.push({ slotId: ex.slotId, sets: ex.sets, day });
+      rows.set(ex.name, r);
+    }));
+    ignoreCarry = false;
+    const out = [];
+    rows.forEach(r=>{
+      const logged = getExerciseLogs(r.ex.name).filter(e=> e.date >= ws && e.date <= we).reduce((a, e)=> a + e.sets.length, 0);
+      const left = Math.max(0, r.planned - logged);
+      if(left > 0) out.push({ ...r, logged, left });
+    });
+    return out;
+  }
+  function deficitPriority(d){
+    const weak = weakMuscleSet(), pri = (state.mission && state.mission.priority) || [];
+    return (weak.has(d.ex.muscle) ? 2 : 0) + (pri.includes(d.ex.muscle) ? 1 : 0);
+  }
+  // One session's worth of the unfinished sets: weak points and priorities first,
+  // then the heavy compound lifts (low reps) before isolation work.
+  function buildCatchupPlan(){
+    const defs = weekDeficits(weekStartISO());
+    defs.sort((a, b)=> (deficitPriority(b) - deficitPriority(a)) || ((a.ex.repRange ? a.ex.repRange[0] : 9) - (b.ex.repRange ? b.ex.repRange[0] : 9)) || (b.left - a.left));
+    const perMuscle = {}; let total = 0; const plan = [];
+    defs.forEach(d=>{
+      const mu = d.ex.muscle || "other";
+      const room = Math.min(d.left, CATCHUP_MAX_SETS - total, CATCHUP_MAX_PER_MUSCLE - (perMuscle[mu] || 0));
+      if(room <= 0) return;
+      perMuscle[mu] = (perMuscle[mu] || 0) + room; total += room;
+      // sets already logged today stay counted, so a half-finished lift isn't treated as done
+      const doneToday = (getTodaySession(d.ex.name) || { sets: [] }).sets.length;
+      plan.push({ ...d.ex, sets: room + doneToday, baseSets: room + doneToday, catchup: room, carry: 0 });
+    });
+    const allLeft = defs.reduce((a, d)=> a + d.left, 0);
+    return { plan, total, allLeft, exercises: defs.length };
+  }
+  function startWeekCatchup(){
+    const c = buildCatchupPlan();
+    if(!c.plan.length){ showToast("Nothing left to finish this week"); return; }
+    switchView("lifts");
+    mixedDayExercises = c.plan;
+    mixedDayLabel = "Finish the week";
+    activeDayId = null;
+    ["weeklyWrap", "dayListWrap", "historyWrap", "gymModeWrap"].forEach(id=>{ const el = document.getElementById(id); if(el) el.hidden = true; });
+    document.getElementById("dayDetailWrap").hidden = false;
+    document.getElementById("dayDetailName").textContent = mixedDayLabel;
+    renderDayDetail();
+    if(c.allLeft > c.total) showToast(`${c.total} of ${c.allLeft} sets today. The rest carry into next week.`);
+  }
+  function weekEndBannerHtml(){
+    const left = weekDaysLeft();
+    if(left > 1) return "";
+    const defs = weekDeficits(weekStartISO());
+    if(!defs.length) return "";
+    const sets = defs.reduce((a, d)=> a + d.left, 0);
+    const c = buildCatchupPlan();
+    const when = left === 0 ? "Today is the last day of your training week." : "Your week ends tomorrow.";
+    const covers = c.total < sets ? `A catch-up workout can fit ${c.total} of them (one session's worth); the rest carry into next week.` : "One catch-up workout covers all of it.";
+    return `<div class="card week-end-card">
+      <div class="card-header"><span>⏳ Your week is almost up</span></div>
+      <p class="week-end-text">${when} <b>${sets} set${sets === 1 ? "" : "s"}</b> left across ${defs.length} exercise${defs.length === 1 ? "" : "s"}. ${covers}</p>
+      <button class="btn-primary" type="button" data-week-catchup="1">Build my catch-up workout</button>
+      <p class="settings-hint">Anything you don't finish by Sunday is added to next week automatically.</p>
+    </div>`;
+  }
+  function renderWeekEndBanners(){
+    const html = weekEndBannerHtml();
+    ["weekEndHome", "weekEndLifts"].forEach(id=>{ const el = document.getElementById(id); if(el) el.innerHTML = html; });
+  }
+  document.addEventListener("click", e=>{ if(e.target.closest("[data-week-catchup]")) startWeekCatchup(); });
+
+  // When a new week starts, last week's unfinished sets become make-up sets.
+  function ensureCarryover(){
+    const ws = weekStartISO();
+    if(state.carryover && state.carryover.week === ws) return;
+    const prev = isoDateOffset(ws, -7);
+    const trainedLastWeek = Object.values(state.workouts).some(es=> es.some(e=> e.date >= prev && e.date < ws && e.sets.length));
+    const add = {}, names = {};
+    if(trainedLastWeek){ // a week fully off (trip, sickness) restarts clean instead of doubling up
+      const defs = weekDeficits(prev).filter(d=> d.slots.length);
+      defs.sort((a, b)=> (deficitPriority(b) - deficitPriority(a)) || (b.left - a.left));
+      let total = 0;
+      defs.forEach(d=>{
+        let left = Math.min(d.left, CARRY_MAX_PER_SLOT * d.slots.length);
+        d.slots.forEach(s=>{
+          if(left <= 0 || total >= CARRY_MAX_TOTAL) return;
+          const n = Math.min(CARRY_MAX_PER_SLOT, left, CARRY_MAX_TOTAL - total);
+          add[s.slotId] = n; names[s.slotId] = d.ex.name; left -= n; total += n;
+        });
+      });
+    }
+    state.carryover = { week: ws, add, names };
+    saveState();
+  }
+  function carryFor(slotId){
+    if(ignoreCarry || !state.carryover || state.carryover.week !== weekStartISO()) return 0;
+    return (state.carryover.add || {})[slotId] || 0;
+  }
+  function carryoverNoteHtml(){
+    const co = state.carryover;
+    if(!co || co.week !== weekStartISO()) return "";
+    const items = Object.entries(co.add || {});
+    if(!items.length) return "";
+    const by = {};
+    items.forEach(([id, n])=>{ const nm = co.names[id] || id; by[nm] = (by[nm] || 0) + n; });
+    const total = items.reduce((a, [, n])=> a + n, 0);
+    return `<div class="card carry-card"><div class="card-header"><span>Make-up sets this week</span><span class="card-header-stat">+${total}</span></div>
+      <p class="week-end-text">Last week ended with unfinished sets, so these were added to this week's days: ${Object.entries(by).map(([nm, n])=> `${wEsc(nm)} +${n}`).join(", ")}. They're tagged "make-up" in each day.</p></div>`;
+  }
+  // ---------- Data safety (paid-user pack) ----------
+  // 1. Ask the browser to treat this app's storage as persistent (not auto-cleared).
+  // 2. Keep a second copy of everything in IndexedDB, plus 7 daily snapshots.
+  // 3. If the main copy ever disappears, restore from the second copy on launch.
+  // Safari clears website storage after 7 days of Safari use without a visit;
+  // Home Screen apps keep their own counter, so installing is the strongest protection.
+  const IDB_NAME = "trainingCenter", IDB_STORE = "kv";
+  var storagePersisted = null;
+  function idbOpen(){
+    return new Promise((res, rej)=>{
+      if(!window.indexedDB) return rej(new Error("no idb"));
+      const r = indexedDB.open(IDB_NAME, 1);
+      r.onupgradeneeded = ()=> r.result.createObjectStore(IDB_STORE);
+      r.onsuccess = ()=> res(r.result); r.onerror = ()=> rej(r.error);
+    });
+  }
+  async function idbPut(key, val){
+    try{ const db = await idbOpen(); await new Promise((res, rej)=>{ const tx = db.transaction(IDB_STORE, "readwrite"); tx.objectStore(IDB_STORE).put(val, key); tx.oncomplete = res; tx.onerror = ()=> rej(tx.error); }); return true; }
+    catch(e){ return false; }
+  }
+  async function idbGet(key){
+    try{ const db = await idbOpen(); return await new Promise((res, rej)=>{ const r = db.transaction(IDB_STORE, "readonly").objectStore(IDB_STORE).get(key); r.onsuccess = ()=> res(r.result); r.onerror = ()=> rej(r.error); }); }
+    catch(e){ return null; }
+  }
+  async function idbKeys(){
+    try{ const db = await idbOpen(); return await new Promise((res, rej)=>{ const r = db.transaction(IDB_STORE, "readonly").objectStore(IDB_STORE).getAllKeys(); r.onsuccess = ()=> res(r.result || []); r.onerror = ()=> rej(r.error); }); }
+    catch(e){ return []; }
+  }
+  async function idbDel(key){
+    try{ const db = await idbOpen(); await new Promise((res)=>{ const tx = db.transaction(IDB_STORE, "readwrite"); tx.objectStore(IDB_STORE).delete(key); tx.oncomplete = res; tx.onerror = res; }); }catch(e){}
+  }
+  var mirrorTimer = null; // var: saveState can run before this block
+  function mirrorState(){
+    clearTimeout(mirrorTimer);
+    mirrorTimer = setTimeout(async ()=>{
+      const json = JSON.stringify(state);
+      await idbPut("state", json);
+      const snapKey = "snap:" + todayISO();
+      await idbPut(snapKey, json);
+      const snaps = (await idbKeys()).filter(k=> String(k).startsWith("snap:")).sort();
+      for(const k of snaps.slice(0, Math.max(0, snaps.length - 7))) await idbDel(k);
+    }, 800);
+  }
+  async function dataSafetyBoot(){
+    try{ if(navigator.storage && navigator.storage.persist) storagePersisted = await navigator.storage.persist(); }catch(e){}
+    if(!HAD_STORED_DATA){
+      const copy = await idbGet("state");
+      if(copy){
+        try{ localStorage.setItem(STORAGE_KEY, copy); sessionStorage.setItem("tcRestored", "1"); location.reload(); return; }catch(e){}
+      }
+      openSetupSheet(); // a true first launch
+    } else {
+      if(sessionStorage.getItem("tcRestored")){ sessionStorage.removeItem("tcRestored"); showToast("Your data was restored from the app's backup copy"); }
+      mirrorState();
+    }
+    renderDataSafety();
+  }
+  function isInstalled(){ try{ return !!(navigator.standalone || (window.matchMedia && matchMedia("(display-mode: standalone)").matches)); }catch(e){ return false; } }
+  async function renderDataSafety(){
+    const el = document.getElementById("dataSafety"); if(!el) return;
+    const last = state.settings.lastBackupAt;
+    const snaps = (await idbKeys()).filter(k=> String(k).startsWith("snap:")).sort().reverse();
+    const row = (ok, text)=> `<li class="${ok ? "ok" : "warn"}"><span>${ok ? "✓" : "!"}</span>${text}</li>`;
+    el.innerHTML = `<ul class="safety-list">
+      ${row(true, "Saved on this phone after every change")}
+      ${row(snaps.length > 0, snaps.length ? `Second copy kept, with ${snaps.length} daily snapshot${snaps.length > 1 ? "s" : ""}` : "Second copy starts after your next change")}
+      ${row(isInstalled(), isInstalled() ? "Installed on your Home Screen (safest from automatic clearing)" : "Not installed. In Safari tap Share, then <b>Add to Home Screen</b>, and open it from there. Safari can clear sites you haven't opened in a while; Home Screen apps are protected.")}
+      ${row(storagePersisted === true, storagePersisted === true ? "Browser agreed to keep this storage" : "Browser hasn't promised to keep this storage yet (installing usually fixes this)")}
+      ${row(last && Date.now() - last < 30 * 864e5, last ? `Last file backup: ${shortDate(new Date(last).toISOString().slice(0, 10))}` : "No backup file yet. Download one below and keep it in Files or iCloud Drive.")}
+    </ul>
+    ${snaps.length ? `<label class="ms-label" for="snapPick">Go back to an earlier day</label>
+      <div class="snap-row"><select id="snapPick" class="field-input">${snaps.map(k=> `<option value="${k}">${shortDate(String(k).slice(5))}</option>`).join("")}</select>
+      <button class="btn-secondary small" type="button" id="snapRestoreBtn">Restore</button></div>
+      <p class="settings-hint">Replaces everything with that day's copy. Download a backup first if you're unsure.</p>` : ""}`;
+    const b = document.getElementById("snapRestoreBtn");
+    if(b) b.addEventListener("click", async ()=>{
+      if(b.dataset.armed !== "1"){ b.dataset.armed = "1"; b.textContent = "Tap again to restore"; setTimeout(()=>{ b.dataset.armed = ""; b.textContent = "Restore"; }, 4000); return; }
+      const json = await idbGet(document.getElementById("snapPick").value);
+      if(!json){ showToast("That snapshot is gone"); return; }
+      localStorage.setItem(STORAGE_KEY, json); location.reload();
+    });
+  }
+
+  // ---------- Spreadsheet export (CSV) ----------
+  async function downloadText(filename, data, mime){
+    if(window.claude && typeof window.claude.use === "function"){
+      try{ const d = await window.claude.use("downloads"); if(d){ await d.save({ filename, data }); showToast("Saved"); return; } }catch(err){ if(err && err.code === "declined") return; }
+    }
+    try{
+      const url = URL.createObjectURL(new Blob([data], { type: mime }));
+      const a = document.createElement("a"); a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+      showToast("Downloaded " + filename);
+    }catch(e){ showToast("Couldn't download — try a different browser"); }
+  }
+  const csvCell = v=> { const s = v == null ? "" : String(v); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+  const csv = rows=> rows.map(r=> r.map(csvCell).join(",")).join("\n");
+  function exportCsv(kind){
+    const u = wUnit(), bu = bwUnit();
+    if(kind === "lifts"){
+      const rows = [["date", "exercise", "muscle", "set", `weight_${u}`, "reps", "rir", `est_1rm_${u}`]];
+      Object.keys(state.workouts).forEach(name=> getExerciseLogs(name).forEach(e=> e.sets.forEach((s, i)=>
+        rows.push([e.date, name, getExerciseMuscle(name) || "", i + 1, liftU(s.weight), s.reps, s.rir == null ? "" : s.rir, s.weight > 0 ? liftU(Math.round(epley1RM(s.weight, s.reps))) : ""]))));
+      rows.splice(1, rows.length, ...rows.slice(1).sort((a, b)=> String(a[0]).localeCompare(String(b[0]))));
+      downloadText(`lifts-${todayISO()}.csv`, csv(rows), "text/csv");
+    } else if(kind === "food"){
+      const rows = [["date", "food", "kcal", "protein_g", "carbs_g", "fat_g", "fiber_g"]];
+      state.meals.slice().sort((a, b)=> a.date.localeCompare(b.date)).forEach(m=> rows.push([m.date, m.name, m.kcal, m.protein, m.carbs, m.fat, m.fiber == null ? "" : m.fiber]));
+      downloadText(`food-${todayISO()}.csv`, csv(rows), "text/csv");
+    } else {
+      const rows = [["date", `weight_${bu}`]];
+      sortedWeight().forEach(w=> rows.push([w.date, bwU(w.lbs)]));
+      downloadText(`bodyweight-${todayISO()}.csv`, csv(rows), "text/csv");
+    }
+  }
+  document.addEventListener("click", e=>{ const b = e.target.closest("[data-csv]"); if(b) exportCsv(b.dataset.csv); });
+
+  // ---------- Keep the screen on during a workout ----------
+  let wakeLock = null;
+  async function keepAwake(on){
+    try{
+      if(on && state.settings.keepAwake !== false && "wakeLock" in navigator && !wakeLock){
+        wakeLock = await navigator.wakeLock.request("screen");
+        wakeLock.addEventListener("release", ()=>{ wakeLock = null; });
+      } else if(!on && wakeLock){ await wakeLock.release(); wakeLock = null; }
+    }catch(e){ wakeLock = null; }
+  }
+  document.addEventListener("visibilitychange", ()=>{
+    if(!document.hidden && currentExercise && !document.getElementById("gymModeWrap").hidden) keepAwake(true);
+  });
+
+  // ---------- Your last 30 days (shows the value of the work) ----------
+  function thirtyDayReport(){
+    const today = todayISO(), since = isoDateOffset(today, -29), mid = isoDateOffset(today, -14);
+    const sessions = new Set(); let sets = 0;
+    const gains = [];
+    Object.keys(state.workouts).forEach(name=>{
+      const es = state.workouts[name].filter(e=> e.date >= since && e.sets.length);
+      es.forEach(e=>{ sessions.add(e.date); sets += e.sets.length; });
+      const early = bestE1(name, since, mid), late = bestE1(name, mid);
+      if(early > 0 && late > 0) gains.push(late / early - 1);
+    });
+    const firstLog = [...Object.values(state.workouts).flat().map(e=> e.date), ...state.meals.map(m=> m.date), ...state.weight.map(w=> w.date)].sort()[0];
+    if(!firstLog || dayIndex(today, firstLog) < 13) return null;
+    const w = sortedWeight().filter(p=> p.date >= isoDateOffset(today, -45));
+    const tr = w.length ? weightTrendSeries(w) : [];
+    const startPt = tr.find(p=> p.date >= since), endPt = tr[tr.length - 1];
+    const days = {}; state.meals.forEach(m=>{ if(m.date >= since && m.date < today) days[m.date] = (days[m.date] || 0) + (m.protein || 0); });
+    const pTarget = effectiveMacroTargets().protein;
+    const loggedDays = Object.keys(days).length;
+    const hitDays = Object.values(days).filter(p=> p >= pTarget * 0.9).length;
+    const ms = (state.mission && state.mission.trophies || []).filter(t=> t.date >= since).length;
+    return {
+      sessions: sessions.size, sets,
+      strength: gains.length ? gains.reduce((a, b)=> a + b, 0) / gains.length * 100 : null, lifts: gains.length,
+      weight: startPt && endPt && startPt !== endPt ? endPt.lbs - startPt.lbs : null,
+      protein: loggedDays ? { hit: hitDays, of: loggedDays } : null, trophies: ms
+    };
+  }
+  function renderReportCard(){
+    const el = document.getElementById("reportCard"); if(!el) return;
+    const r = thirtyDayReport();
+    el.hidden = !r; if(!r) return;
+    const cell = (big, small)=> `<div class="rep-cell"><b class="tabular">${big}</b><small>${small}</small></div>`;
+    el.innerHTML = `<div class="card-header"><span>Your last 30 days</span></div><div class="rep-grid">
+      ${cell(r.sessions, "training days")}
+      ${cell(r.sets, "hard sets")}
+      ${cell(r.strength == null ? "–" : `${r.strength >= 0 ? "+" : ""}${r.strength.toFixed(1)}%`, r.strength == null ? "strength (needs 4 wks)" : `avg strength, ${r.lifts} lifts`)}
+      ${cell(r.weight == null ? "–" : `${r.weight >= 0 ? "+" : ""}${bwU(Math.abs(r.weight)) * Math.sign(r.weight || 1)} ${bwUnit()}`, "trend weight")}
+      ${cell(r.protein ? `${r.protein.hit}/${r.protein.of}` : "–", "days protein hit")}
+      ${cell(r.trophies, "milestones & fixes")}
+    </div>`;
+  }
+
+  // ---------- First launch setup ----------
+  function openSetupSheet(){
+    const s = state.settings;
+    document.getElementById("setupName").value = s.heroName || "";
+    document.querySelectorAll("#setupUnits .seg-btn").forEach(b=> b.classList.toggle("active", (s.units || "lb") === b.dataset.u));
+    document.querySelectorAll("#setupSex .seg-btn").forEach(b=> b.classList.toggle("active", (s.sex || "male") === b.dataset.sex));
+    document.querySelectorAll("#setupGoal .seg-btn").forEach(b=> b.classList.toggle("active", goalMode() === b.dataset.goal));
+    document.getElementById("setupPlan").innerHTML = Object.entries(PROGRAMS).map(([k, p])=> `<option value="${k}"${programKey() === k ? " selected" : ""}>${wEsc(p.name)} · ${wEsc(p.level)}</option>`).join("");
+    document.getElementById("setupSheet").hidden = false;
+  }
+  ["setupUnits", "setupSex", "setupGoal"].forEach(id=> document.getElementById(id).addEventListener("click", e=>{
+    const b = e.target.closest(".seg-btn"); if(!b) return;
+    document.querySelectorAll(`#${id} .seg-btn`).forEach(x=> x.classList.toggle("active", x === b));
+  }));
+  document.getElementById("setupSkip").addEventListener("click", ()=>{ document.getElementById("setupSheet").hidden = true; state.settings.heroName = state.settings.heroName || "Hero"; saveState(); renderDashboard(); });
+  document.getElementById("setupSave").addEventListener("click", ()=>{
+    const s = state.settings, pick = id=> (document.querySelector(`#${id} .seg-btn.active`) || {}).dataset || {};
+    s.heroName = (document.getElementById("setupName").value || "").trim().slice(0, 18) || "Hero";
+    s.units = pick("setupUnits").u === "kg" ? "kg" : "lb";
+    s.sex = pick("setupSex").sex === "female" ? "female" : "male";
+    const age = parseInt(document.getElementById("setupAge").value, 10); if(age >= 13 && age <= 90) s.age = age;
+    const ft = parseFloat(document.getElementById("setupHeight").value);
+    if(ft > 0) s.heightIn = s.units === "kg" ? Math.round(ft / 2.54) : Math.round(ft);
+    const g = pick("setupGoal").goal; if(g){ s.goalMode = g; s.cutMode = g === "cut"; }
+    s.program = document.getElementById("setupPlan").value || s.program; applyProgram();
+    const bw = parseFloat(document.getElementById("setupWeight").value);
+    if(bw > 0) state.weight.push({ date: todayISO(), lbs: Math.round(fromU(bw) * 100) / 100 });
+    saveState(); applyLook();
+    document.getElementById("setupSheet").hidden = true;
+    renderDashboard(); renderDayList();
+    showToast(`Welcome, ${s.heroName}. Next: set your mission.`);
+    setTimeout(openMissionModal, 600);
+  });
+  document.getElementById("setupUnits").addEventListener("click", ()=>{
+    const kg = (document.querySelector("#setupUnits .seg-btn.active") || {}).dataset.u === "kg";
+    document.getElementById("setupHeightLbl").textContent = kg ? "Height (cm)" : "Height (inches)";
+    document.getElementById("setupWeightLbl").textContent = kg ? "Bodyweight today (kg)" : "Bodyweight today (lb)";
+  });
   // ---------- Hero Stat Card (original hero-HUD dashboard) ----------
   // Flavor text only — original names/classes, no trademarked characters.
   const HERO_CLASS_BY_MODE = {
@@ -4666,7 +5093,7 @@
   }
   function renderHeroCard(){
     document.getElementById("hudLevelBadge").textContent = `LV ${heroLevel()}`;
-    document.getElementById("hudHeroName").textContent = "ALBERT";
+    document.getElementById("hudHeroName").textContent = (state.settings.heroName || "Hero").toUpperCase();
     document.getElementById("hudHeroClass").textContent = `${rankTitle(heroLevel())} · ${(HERO_CLASS_BY_MODE[goalMode()] || HERO_CLASS_BY_MODE.bulk).split(" — ")[1]}`;
 
     // STR: performance trend, centered at 50% (flat), +/- scaled by % change.
@@ -6148,7 +6575,8 @@
     const programExercises = day.exercises.filter(ex=> !removed[ex.id]).map(ex=>{
       const ed = slotEdit(ex.id) || {};
       const sets = ed.sets || ex.sets, repRange = ed.lo ? [ed.lo, ed.hi] : ex.repRange;
-      return { slotId: ex.id, name: state.overrides[ex.id] || ex.name, defaultName: ex.name, sets: deloadSets(cutAdjustedSets(sets, repRange)), baseSets: sets, repRange, muscle: ed.muscle || ex.muscle, rest: ed.rest || ex.restSeconds };
+      const carry = carryFor(ex.id);
+      return { slotId: ex.id, name: state.overrides[ex.id] || ex.name, defaultName: ex.name, sets: deloadSets(cutAdjustedSets(sets, repRange)) + carry, carry, baseSets: sets + carry, repRange, muscle: ed.muscle || ex.muscle, rest: ed.rest || ex.restSeconds };
     });
     const extras = (state.extraExercises[dayId] || []).map(name=>{
       const ed = extraMeta(dayId, name);
@@ -6340,6 +6768,9 @@
   }
   let volumeExpanded = false;
   function renderDayList(){
+    ensureCarryover();
+    renderWeekEndBanners();
+    const cl = document.getElementById("carryLifts"); if(cl) cl.innerHTML = carryoverNoteHtml();
     renderVolume();
     renderPlanCard();
     renderDeloadCard();
@@ -6404,7 +6835,8 @@
       const recoveryBlock = checkRecoveryBlock(ex.name);
       const restingChip = recoveryBlock ? ` <span class="cut-chip resting-chip" title="${MUSCLE_LABELS[recoveryBlock.muscle] || recoveryBlock.muscle} trained ${Math.round(recoveryBlock.hoursAgo)}h ago">recovering · ${Math.round(recoveryBlock.hoursAgo)}h</span>` : "";
       const fromTag = mixedDayExercises && ex.fromDay ? `<span class="mix-from-tag mix-c${ex.fromIdx % 4}">${ex.fromDay}</span>` : "";
-      const weakTag = !arch && weakSet.has(ex.muscle) ? ` <span class="cut-chip weak-chip">weak point · do first</span>` : "";
+      const weakTag = (!arch && weakSet.has(ex.muscle) ? ` <span class="cut-chip weak-chip">weak point · do first</span>` : "") +
+        (ex.carry ? ` <span class="cut-chip carry-chip">+${ex.carry} make-up</span>` : "") + (ex.catchup ? ` <span class="cut-chip carry-chip">${ex.catchup} left this week</span>` : "");
       row.innerHTML = `<span class="exercise-row-name">${fromTag}${ssTag}${ex.name}${cutTrim ? ` <span class="cut-chip">cut</span>` : ""}${weakTag}${restingChip}</span><span class="exercise-row-meta tabular">${meta}</span>${swapBtn}<span class="chevron">›</span>`;
       row.addEventListener("click", (e)=>{
         if(e.target.closest(".swap-btn")) return;
@@ -6448,6 +6880,7 @@
     document.getElementById("gymModeWrap").hidden = false;
     document.getElementById("gymExerciseName").textContent = name;
     renderGymMode();
+    keepAwake(true);
   }
   function closeGymMode(){
     currentExercise = null;
@@ -6456,6 +6889,7 @@
     currentExerciseBaseSets = null;
     document.getElementById("dayDetailWrap").hidden = false;
     document.getElementById("gymModeWrap").hidden = true;
+    keepAwake(false);
     renderDayDetail();
   }
   // Epley formula: a standard estimated-1RM used across strength training.
@@ -7830,11 +8264,11 @@
     const sheet = document.querySelector("#settingsModal .modal-sheet");
     if(!sheet || sheet.querySelector(".set-tabs")) return;
     const SECTIONS = [
-      ["basics", "Basics", ["Units", "Sound", "Hide finished", "Height", "Age", "Sex", "Help"]],
+      ["basics", "Basics", ["Your name", "Units", "Sound", "Hide finished", "Keep screen", "Height", "Age", "Sex", "Help"]],
       ["food", "Goal & food", ["Goal mode", "Meals per day", "Cut length", "Known maintenance", "Body fat", "Neck", "Waist", "Hip"]],
       ["look", "Look", ["Look", "Home screen", "Accent", "Idle screen", "Countdown"]],
       ["voice", "Voice", ["Assistant", "Voice engine", "Free AI", "Neural", "Phone voice", "Address"]],
-      ["data", "Data", ["Export", "Import", "Screen diagnostics"]]
+      ["data", "Data", ["Data safety", "Spreadsheet", "Export", "Import", "Screen diagnostics"]]
     ];
     const header = sheet.querySelector(".modal-header"), save = document.getElementById("settingsSaveBtn");
     const groups = {}; SECTIONS.forEach(([k])=> groups[k] = []);
@@ -9947,6 +10381,18 @@
   if(loadRestTimer()) ensureTimerPolling();
   if(isFoldOpen()) renderAllViews(); else renderDashboard();
   renderStandby();
+  dataSafetyBoot();
+  // Offline support + Home Screen install (needs sw.js next to index.html; harmless without it).
+  if("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js").catch(()=>{});
+  (function(){
+    const nm = document.getElementById("setHeroName");
+    nm.value = state.settings.heroName || "";
+    nm.addEventListener("change", ()=>{ state.settings.heroName = nm.value.trim().slice(0, 18) || "Hero"; saveState(); renderHeroCard(); showToast("Name saved"); });
+    const paint = ()=> document.querySelectorAll("#keepAwakeToggle .seg-btn").forEach(b=> b.classList.toggle("active", (b.dataset.awake === "1") === (state.settings.keepAwake !== false)));
+    paint();
+    document.getElementById("keepAwakeToggle").addEventListener("click", e=>{ const b = e.target.closest(".seg-btn"); if(!b) return; state.settings.keepAwake = b.dataset.awake === "1"; saveState(); paint(); });
+    document.getElementById("settingsBtn").addEventListener("click", ()=> setTimeout(()=>{ nm.value = state.settings.heroName || ""; renderDataSafety(); }, 60));
+  })();
 
   // ---------- Welcome screen ----------
   // Brief entrance on a real app open only (page load) -- auto-dismisses

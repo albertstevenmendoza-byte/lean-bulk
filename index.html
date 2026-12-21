@@ -1834,6 +1834,18 @@
   /* meal foods editor */
   .mi-row{ display:flex; align-items:center; gap:6px; padding:9px 0; border-bottom:1px solid var(--border); }
   .mi-row.custom{ display:block; }
+  .mi-row.minus{ border-left:3px solid var(--danger); padding-left:8px; }
+  .mi-minus-note{ font-size:11px; font-weight:800; color: var(--danger); margin-bottom:4px; text-transform:uppercase; letter-spacing:.04em; }
+  .minus-chip{ display:inline-block; margin:0 6px 3px 0; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:800; vertical-align:1px;
+    background: rgba(255,90,90,0.14); border:1px solid var(--danger); color: var(--danger); }
+  .result-tag.minus{ background: rgba(255,90,90,0.16); color: var(--danger); }
+  .leftover-box{ display:flex; flex-direction:column; gap:8px; margin-bottom:12px; }
+  .leftover-row{ display:flex; align-items:center; gap:8px; }
+  .leftover-lab{ font-size:13px; font-weight:700; color: var(--text-dim); margin-bottom:-4px; }
+  .leftover-row .field-input{ flex:1; min-width:0; }
+  .leftover-row .btn-secondary{ flex:none; min-height:44px; }
+  .mt-off{ display:block; font-size:12px; color: var(--text-dim); margin-top:2px; font-weight:600; }
+  html[data-style="comic"] .minus-chip{ background:#fff; border:1.5px solid var(--danger); }
   .mi-top{ display:flex; gap:6px; align-items:center; }
   .mi-cname{ flex:1; }
   .mi-nums{ display:grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap:6px; margin-top:6px; }
@@ -2440,7 +2452,7 @@
           <button class="btn-primary" id="builderLogBtn" type="button">Log as one meal</button>
         </div>
       </div>
-      <p class="settings-hint log-tip">Tip: type or paste <b>Name 710 kcal 54p 75c 19f</b> (add <b>6fib</b> for fiber). Paste several lines at once to add them all.</p>
+      <p class="settings-hint log-tip">Tip: type or paste <b>Name 710 kcal 54p 75c 19f</b> (add <b>6fib</b> for fiber). Paste several lines at once to add them all. Start a line with <b>−</b> to take off food you didn't eat.</p>
 
       <details class="more-tools">
         <summary>More ways to log</summary>
@@ -3119,6 +3131,18 @@
       <div class="meal-add-results" id="mealAddResults"></div>
       <button class="btn-secondary small" id="mealAddCustom" type="button">+ Add food by its numbers</button>
     </div>
+    <label class="meal-sec">Didn't finish it? <small>take off what's left</small></label>
+    <div class="leftover-box" id="leftoverBox">
+      <span class="leftover-lab">I ate about</span>
+      <div class="portion-toggle meal-portions">
+        <button type="button" class="portion-btn" data-ate="0.25">¼</button><button type="button" class="portion-btn" data-ate="0.5">½</button><button type="button" class="portion-btn" data-ate="0.75">¾</button>
+      </div>
+      <span class="leftover-lab">Or type what's left</span>
+      <div class="leftover-row">
+        <input type="text" id="leftoverInput" class="field-input" placeholder="650 kcal 38p 99c 12f" autocomplete="off" enterkeyhint="done" aria-label="What's left, like 650 kcal 38p 99c 12f">
+        <button type="button" class="btn-secondary small" id="leftoverGo">Take off</button>
+      </div>
+    </div>
     <label class="meal-sec">Scale the whole meal</label>
     <div class="portion-toggle meal-portions" id="mealPortions">
       <button type="button" class="portion-btn" data-scale="0.5">½</button><button type="button" class="portion-btn" data-scale="0.75">¾</button>
@@ -3778,6 +3802,10 @@
     document.getElementById(`${key}BarFill`).style.width = pct + "%";
     document.getElementById(`${key}BarText`).textContent = `${Math.round(value)} / ${target}g`;
   }
+  // take-off (leftover) entries are stored as negative numbers
+  const sgn = v=> { const r = Math.round(v || 0); return r < 0 ? "\u2212" + Math.abs(r) : String(r); };
+  const s1 = v=> { const r = Math.round((v || 0)*10)/10; return r < 0 ? "\u2212" + Math.abs(r) : String(r); };
+  const minusChip = m=> (m.kcal || 0) < 0 ? `<span class="minus-chip">Taken off</span>` : "";
   function renderDashMealList(meals){
     const wrap = document.getElementById("dashMealList");
     wrap.innerHTML = "";
@@ -3788,7 +3816,7 @@
     meals.slice().reverse().slice(0,6).forEach(m=>{
       const row = document.createElement("div");
       row.className = "meal-row";
-      row.innerHTML = `<div class="meal-row-main" data-open-meal="${m.id}" role="button" tabindex="0"><span class="meal-row-name">${m.name}</span><span class="meal-row-macros tabular">${Math.round(m.kcal)} kcal · ${Math.round(m.protein)}g protein</span></div><span class="chevron">›</span>`;
+      row.innerHTML = `<div class="meal-row-main" data-open-meal="${m.id}" role="button" tabindex="0"><span class="meal-row-name">${minusChip(m)}${m.name}</span><span class="meal-row-macros tabular">${sgn(m.kcal)} kcal · ${sgn(m.protein)}g protein</span></div><span class="chevron">›</span>`;
       wrap.appendChild(row);
     });
   }
@@ -5236,6 +5264,7 @@
       ["⏳", "Week wrap-up", "On the weekend, one tap builds a catch-up workout from your unfinished sets. Anything left carries into next week as make-up sets.", ()=> guideShow("lifts", "#volumeCard", backToDayList)],
       ["📈", "Your last 30 days", "Training days, hard sets, strength change, weight trend, protein days and milestones at a glance.", ()=> guideShow("dashboard", "#reportCard")],
       ["⚡", "Thunder look", "A Norse storm-god theme with lightning, runes and Norse ranks.", ()=> guideSettings("look")],
+      ["➖", "Take off leftovers", "Didn't finish? Open the meal and tap how much you ate, or type what's left (650 kcal 38p 99c 12f). You can also log a line starting with − (minus) to take it off.", ()=> guideShow("food", "#foodLogList", ()=> setFoodTab("log"))],
       ["🔔", "What changed", "A heads-up whenever the app adjusts your targets or plan on its own, with the reason.", ()=> { closeFeatureGuide(); openChangesHistory(); }],
       ["🛡", "Data safety and offline", "A second copy of your data, 7 daily snapshots, auto-restore, spreadsheet export, and it works with no signal once installed.", ()=> guideSettings("data")]
     ]],
@@ -5556,16 +5585,23 @@
     const d = date || foodLogDate(), today = todayISO();
     const before = dailyTotals(todaysMeals());
     const entry = { id: generateId(), date: d, t: Date.now(), ...meal };
+    if((+entry.kcal || 0) < 0) entry.minus = true; else delete entry.minus;
     if(d > today){ entry.planned = true; delete entry.t; }
     if(d < today) delete entry.t; // a catch-up entry has no meal time
     state.meals.push(entry);
     saveState();
     haptic();
+    if(entry.minus){ if(d === today) return; }
     if(d === today){ fxImpact("food"); checkDailyTargetCelebrations(before); }
     else showToast(d > today ? "Added to tomorrow's plan" : "Added to yesterday");
   }
   function parseNaturalFoodInput(text){
-    const result = { name: text, kcal: null, protein: null, carbs: null, fat: null, fiber: null };
+    const result = { name: text, kcal: null, protein: null, carbs: null, fat: null, fiber: null, minus: false };
+    // "-Leftovers 650 kcal 38p" or "Leftovers -650 kcal" takes food off instead of adding it
+    if(/^\s*[-\u2212\u2013]/.test(text) || /[-\u2212\u2013]\s*\d+(?:\.\d+)?\s*(?:kcal|cal|calories)\b/i.test(text)){
+      result.minus = true;
+      text = text.replace(/^\s*[-\u2212\u2013]\s*/, "").replace(/[-\u2212\u2013](?=\s*\d)/g, "");
+    }
     // fiber first ("6fib", "6 fiber", "6g fibre") so its "f" is never read as fat
     const fiberMatch = text.match(/(\d+(?:\.\d+)?)\s*(?:g\s*)?(?:fib|fiber|fibre)\b/i);
     if(fiberMatch){ result.fiber = parseFloat(fiberMatch[1]); text = text.replace(fiberMatch[0], " "); }
@@ -5580,10 +5616,12 @@
     let name = text;
     [kcalMatch, proteinMatch, carbMatch, fatMatch].forEach(m=>{ if(m) name = name.replace(m[0], ""); });
     name = name.replace(/\s+/g, " ").trim();
-    result.name = name || "Quick entry";
+    result.name = name || (result.minus ? "Not eaten" : "Quick entry");
+    if(result.minus) ["kcal","protein","carbs","fat","fiber"].forEach(k=>{ if(result[k] != null) result[k] = -result[k]; });
     return result;
   }
   function addFavoriteFromMeal(meal){
+    if((meal.kcal || 0) < 0) return;
     if(state.favorites.some(f=> f.name.toLowerCase() === meal.name.toLowerCase())) return;
     state.favorites.push({ id: generateId(), name: meal.name, kcal: meal.kcal, protein: meal.protein, carbs: meal.carbs, fat: meal.fat, fiber: meal.fiber });
     saveState();
@@ -5626,7 +5664,7 @@
     if(hasParsedNumbers){
       let kcal = parsed.kcal;
       if(kcal === null) kcal = Math.round((parsed.protein||0)*4 + (parsed.carbs||0)*4 + (parsed.fat||0)*9);
-      rows += `<div class="builder-result-row" data-parsed="1"><span class="builder-result-name"><span class="result-tag parsed">Typed</span>${wEsc(parsed.name)}</span><span class="builder-result-kcal tabular">${kcal} kcal</span><button class="result-add" data-parsed-add="1" type="button" aria-label="Add to list, log later">+ Add</button></div>`;
+      rows += `<div class="builder-result-row" data-parsed="1"><span class="builder-result-name"><span class="result-tag ${parsed.minus ? "minus" : "parsed"}">${parsed.minus ? "Take off" : "Typed"}</span>${wEsc(parsed.name)}</span><span class="builder-result-kcal tabular">${parsed.minus ? "\u2212" + Math.abs(kcal) : kcal} kcal</span><button class="result-add" data-parsed-add="1" type="button" aria-label="Add to list, log later">+ Add</button></div>`;
     }
     historyMatches.forEach(m=>{
       rows += `<div class="builder-result-row" data-history="${m.id}"><span class="builder-result-name"><span class="result-tag history">Recent</span>${m.name}</span><span class="builder-result-kcal tabular">${Math.round(m.kcal)} kcal</span></div>`;
@@ -5795,7 +5833,7 @@
     const scale = m.portion && m.portion !== 1 && !m.items ? 1 : (m.portion || 1);
     if(m.items && m.items.length && m.items.every(it=> it.custom || FOOD_DATABASE[it.name]))
       return m.items.map(it=> it.custom ? { ...it } : { ...it, grams: it.grams * (m.items && m.portion ? m.portion : 1) });
-    return [{ custom: true, name: stripAmount(m.baseName || m.name), kcal: m.kcal, protein: m.protein, carbs: m.carbs, fat: m.fat, fiber: m.fiber != null ? m.fiber : null }];
+    return [{ custom: true, ...((m.kcal || 0) < 0 ? { minus: true } : {}), name: stripAmount(m.baseName || m.name), kcal: m.kcal, protein: m.protein, carbs: m.carbs, fat: m.fat, fiber: m.fiber != null ? m.fiber : null }];
   }
   function renderMealTotals(){
     const t = mealTotals(mealDraftItems);
@@ -5803,7 +5841,8 @@
     document.getElementById("mealSplit").innerHTML = `<div class="ms-bar"><i class="p" style="width:${p/tot*100}%"></i><i class="c" style="width:${c/tot*100}%"></i><i class="f" style="width:${f/tot*100}%"></i></div>` +
       `<div class="ms-legend tabular"><span class="p">Protein ${Math.round(p/tot*100)}%</span><span class="c">Carbs ${Math.round(c/tot*100)}%</span><span class="f">Fat ${Math.round(f/tot*100)}%</span></div>`;
     renderCoach(document.getElementById("mealCoach"), t, (name, grams)=>{ mealDraftItems.push({ name, grams }); renderMealItems(); }, mealDraftItems);
-    document.getElementById("mealTotal").innerHTML = `<b>${Math.round(t.kcal).toLocaleString()} kcal</b> · ${r1m(t.protein)}P ${r1m(t.carbs)}C ${r1m(t.fat)}F${t.fiberKnown ? ` · ${r1m(t.fiber)} g fiber` : ""}`;
+    const off = mealDraftItems.filter(it=> it.minus).reduce((a, it)=> a + Math.abs(+it.kcal || 0), 0);
+    document.getElementById("mealTotal").innerHTML = `<b>${sgn(t.kcal)} kcal</b> · ${s1(t.protein)}P ${s1(t.carbs)}C ${s1(t.fat)}F${t.fiberKnown ? ` · ${s1(t.fiber)} g fiber` : ""}${off && mealDraftItems.some(it=> !it.minus) ? `<small class="mt-off">after taking off ${Math.round(off)} kcal you didn't eat</small>` : ""}`;
     const kt = effectiveTarget(), mt = effectiveMacroTargets();
     document.getElementById("mealShare").textContent = `That's ${Math.round(t.kcal/kt*100)}% of your calories and ${Math.round(t.protein/mt.protein*100)}% of your protein for the day.${t.protein >= proteinDoseG() ? " ✓ A full protein dose." : ""}`;
   }
@@ -5813,8 +5852,8 @@
     el.innerHTML = mealDraftItems.map((it, i)=>{
       const m = itemMacros(it), del = `<button class="icon-btn" data-mi-del="${i}" aria-label="Remove ${wEsc(it.name)}">✕</button>`;
       if(it.custom){
-        const num = (k, lab)=> `<label class="mi-num"><span>${lab}</span><input type="number" inputmode="decimal" class="field-input tabular" data-mi-c="${i}" data-k="${k}" value="${it[k] != null ? r1m(+it[k]) : ""}"></label>`;
-        return `<div class="mi-row custom"><div class="mi-top"><input type="text" class="field-input mi-cname" data-mi-name="${i}" value="${wEsc(it.name)}" aria-label="Food name">${del}</div>` +
+        const num = (k, lab)=> `<label class="mi-num"><span>${lab}</span><input type="number" inputmode="decimal" class="field-input tabular" data-mi-c="${i}" data-k="${k}" value="${it[k] != null ? r1m(it.minus ? Math.abs(+it[k]) : +it[k]) : ""}"></label>`;
+        return `<div class="mi-row custom${it.minus ? " minus" : ""}">${it.minus ? `<div class="mi-minus-note">Taken off: not eaten</div>` : ""}<div class="mi-top"><input type="text" class="field-input mi-cname" data-mi-name="${i}" value="${wEsc(it.name)}" aria-label="Food name">${del}</div>` +
           `<div class="mi-nums">${num("kcal","kcal")}${num("protein","P")}${num("carbs","C")}${num("fat","F")}</div></div>`;
       }
       const rest = RESTAURANT_ITEMS.has(it.name), sv = foodServing(it.name);
@@ -5841,6 +5880,9 @@
     if(!days.includes(m.date)) days.unshift(m.date);
     document.getElementById("mealDay").innerHTML = days.map(d=> `<option value="${d}"${d === m.date ? " selected" : ""}>${d === today ? "Today" : d === isoDateOffset(today, 1) ? "Tomorrow" : d === isoDateOffset(today, -1) ? "Yesterday" : shortDate(d)}</option>`).join("");
     document.getElementById("mealAddInput").value = ""; document.getElementById("mealAddResults").innerHTML = "";
+    document.getElementById("leftoverInput").value = "";
+    document.getElementById("leftoverBox").previousElementSibling.hidden = document.getElementById("leftoverBox").hidden = (m.kcal || 0) < 0;
+    document.getElementById("mealFav").hidden = (m.kcal || 0) < 0;
     renderMealItems();
     document.getElementById("mealModal").hidden = false;
   }
@@ -5857,7 +5899,7 @@
       refreshItemLine(i); renderMealTotals(); return;
     }
     const c = e.target.closest("[data-mi-c]");
-    if(c){ const v = parseFloat(c.value); mealDraftItems[+c.dataset.miC][c.dataset.k] = v >= 0 ? v : 0; renderMealTotals(); return; }
+    if(c){ const v = parseFloat(c.value), it = mealDraftItems[+c.dataset.miC]; it[c.dataset.k] = Number.isFinite(v) ? (it.minus ? -Math.abs(v) : v) : 0; renderMealTotals(); return; }
     const n = e.target.closest("[data-mi-name]");
     if(n) mealDraftItems[+n.dataset.miName].name = n.value;
   });
@@ -5905,15 +5947,45 @@
     });
     renderMealItems(); showToast(`Scaled to ${b.textContent}`);
   });
+  // "Didn't finish it?": either scale by how much you ate, or add a taken-off line
+  document.getElementById("leftoverBox").addEventListener("click", e=>{
+    const b = e.target.closest("[data-ate]");
+    if(b){
+      const f = parseFloat(b.dataset.ate);
+      mealDraftItems = mealDraftItems.filter(it=> !it.minus);
+      mealDraftItems.forEach(it=>{
+        if(it.custom){ ["kcal","protein","carbs","fat","fiber"].forEach(k=>{ if(it[k] != null) it[k] = r1m(it[k]*f); }); }
+        else it.grams = r1m(it.grams*f);
+      });
+      renderMealItems(); haptic(); showToast(`Set to the ${b.textContent} you ate. Tap Save changes`);
+      return;
+    }
+    if(e.target.closest("#leftoverGo")) takeOffLeftover();
+  });
+  document.getElementById("leftoverInput").addEventListener("keydown", e=>{ if(e.key === "Enter"){ e.preventDefault(); takeOffLeftover(); } });
+  function takeOffLeftover(){
+    const inp = document.getElementById("leftoverInput"), txt = inp.value.trim();
+    if(!txt){ inp.focus(); showToast("Type what's left, like 650 kcal 38p 99c 12f"); return; }
+    const p = parseNaturalFoodInput(txt.replace(/^\s*[-\u2212\u2013]\s*/, ""));
+    const ab = v=> Math.abs(v || 0);
+    let kcal = p.kcal != null ? ab(p.kcal) : ab(p.protein)*4 + ab(p.carbs)*4 + ab(p.fat)*9;
+    if(!kcal){ showToast("Add the calories, like 650 kcal"); return; }
+    const name = p.name && p.name !== "Quick entry" && p.name !== "Not eaten" ? p.name : "Leftovers";
+    mealDraftItems.push({ custom: true, minus: true, name, kcal: -Math.round(kcal), protein: -r1m(ab(p.protein)), carbs: -r1m(ab(p.carbs)), fat: -r1m(ab(p.fat)), fiber: p.fiber != null ? -r1m(ab(p.fiber)) : null });
+    inp.value = "";
+    renderMealItems(); haptic(); showToast(`Took off ${Math.round(kcal)} kcal. Tap Save changes`);
+  }
   document.getElementById("mealSave").addEventListener("click", ()=>{
     const m = state.meals.find(x=> x.id === mealOpenId); if(!m) return;
     if(!mealDraftItems.length){ showToast("Add a food, or use Delete to remove the meal"); return; }
     const before = JSON.parse(JSON.stringify(m));
     const t = mealTotals(mealDraftItems);
+    if(mealDraftItems.some(it=> !it.minus)) ["kcal","protein","carbs","fat","fiber"].forEach(k=>{ if(t[k] < 0) t[k] = 0; });
     m.kcal = Math.round(t.kcal); m.protein = r1m(t.protein); m.carbs = r1m(t.carbs); m.fat = r1m(t.fat);
     if(t.fiberKnown) m.fiber = r1m(t.fiber); else delete m.fiber;
+    if(m.kcal < 0) m.minus = true; else delete m.minus;
     m.items = mealDraftItems.map(it=> it.custom
-      ? { custom: true, name: (it.name || "Custom food").trim(), kcal: Math.round(+it.kcal || 0), protein: r1m(+it.protein || 0), carbs: r1m(+it.carbs || 0), fat: r1m(+it.fat || 0), ...(it.fiber != null ? { fiber: r1m(+it.fiber) } : {}) }
+      ? { custom: true, ...(it.minus ? { minus: true } : {}), name: (it.name || "Custom food").trim(), kcal: Math.round(+it.kcal || 0), protein: r1m(+it.protein || 0), carbs: r1m(+it.carbs || 0), fat: r1m(+it.fat || 0), ...(it.fiber != null ? { fiber: r1m(+it.fiber) } : {}) }
       : { name: it.name, grams: r1m(it.grams) });
     delete m.portion; delete m.original; delete m.baseName;
     // Name: keep what you typed; an automatic single-food name follows its amount.
@@ -6205,7 +6277,7 @@
       row.innerHTML = `
         <div class="builder-ingredient-main">
           <div class="builder-ingredient-name">${wEsc(ing.name)}${ing.grams ? ` <span class="builder-ingredient-macros">· ${ing.label || `${Math.round(ing.grams)} g`}</span>` : ""}</div>
-          <div class="builder-ingredient-macros">${Math.round(ing.kcal)} kcal · ${Math.round(ing.protein)}P ${Math.round(ing.carbs)}C ${Math.round(ing.fat)}F</div>
+          <div class="builder-ingredient-macros">${ing.kcal < 0 ? `<span class="minus-chip">Take off</span>` : ""}${sgn(ing.kcal)} kcal · ${sgn(ing.protein)}P ${sgn(ing.carbs)}C ${sgn(ing.fat)}F</div>
         </div>
         <button class="icon-btn" data-remove-ing="${i}" aria-label="Remove">✕</button>
       `;
@@ -6239,7 +6311,7 @@
     const name = nameInput || builderIngredients.map(i=>i.name).join(" + ");
     const fiber = builderIngredients.reduce((a,i)=> a + (i.fiber || 0), 0);
     addMeal({ name, kcal: Math.round(totals.kcal), protein: Math.round(totals.protein), carbs: Math.round(totals.carbs), fat: Math.round(totals.fat), fiber: Math.round(fiber*10)/10,
-      items: builderIngredients.map(i=> i.grams ? ({ name: i.name, grams: Math.round(i.grams*10)/10 }) : ({ custom: true, name: i.name, kcal: Math.round(i.kcal), protein: Math.round(i.protein*10)/10, carbs: Math.round(i.carbs*10)/10, fat: Math.round(i.fat*10)/10 })) });
+      items: builderIngredients.map(i=> i.grams ? ({ name: i.name, grams: Math.round(i.grams*10)/10 }) : ({ custom: true, ...(i.kcal < 0 ? { minus: true } : {}), name: i.name, kcal: Math.round(i.kcal), protein: Math.round(i.protein*10)/10, carbs: Math.round(i.carbs*10)/10, fat: Math.round(i.fat*10)/10 })) });
     builderIngredients = [];
     document.getElementById("builderMealName").value = "";
     renderBuilderIngredients();
@@ -6406,6 +6478,7 @@
     const seen = new Set();
     const recent = [];
     state.meals.slice().sort((a,b)=> b.date.localeCompare(a.date)).forEach(m=>{
+      if((m.kcal || 0) < 0) return;
       const key = m.name.toLowerCase();
       if(!seen.has(key)){ seen.add(key); recent.push(m); }
     });
@@ -6695,8 +6768,8 @@
         <div class="swipe-content">
           <div class="meal-row">
             <div class="meal-row-main" data-open-meal="${m.id}" role="button" tabindex="0">
-              <span class="meal-row-name">${m.planned ? `<button class="planned-chip" data-eaten="${m.id}" type="button">${m.date > todayISO() ? "Planned" : "Planned · tap when eaten"}</button>` : ""}${m.name}</span>
-              <span class="meal-row-macros tabular">${Math.round(m.kcal)} kcal · ${Math.round(m.protein)}P ${Math.round(m.carbs)}C ${Math.round(m.fat)}F${m.fiber ? ` · ${Math.round(m.fiber)}g fiber` : ""}${m.t ? ` · ${new Date(m.t).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}` : ""}</span>
+              <span class="meal-row-name">${m.planned ? `<button class="planned-chip" data-eaten="${m.id}" type="button">${m.date > todayISO() ? "Planned" : "Planned · tap when eaten"}</button>` : ""}${minusChip(m)}${m.name}</span>
+              <span class="meal-row-macros tabular">${sgn(m.kcal)} kcal · ${sgn(m.protein)}P ${sgn(m.carbs)}C ${sgn(m.fat)}F${m.fiber ? ` · ${sgn(m.fiber)}g fiber` : ""}${m.t ? ` · ${new Date(m.t).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}` : ""}</span>
             </div>
             <div class="meal-row-actions">
               <span class="chevron" aria-hidden="true">›</span>
@@ -7893,7 +7966,7 @@
       let kcal = parsed.kcal;
       if(kcal === null) kcal = Math.round((parsed.protein||0)*4 + (parsed.carbs||0)*4 + (parsed.fat||0)*9);
       addMeal({ name: parsed.name, kcal, protein: parsed.protein||0, carbs: parsed.carbs||0, fat: parsed.fat||0, ...(parsed.fiber != null ? { fiber: parsed.fiber } : {}) });
-      showToast(`Logged ${parsed.name}`);
+      showToast(parsed.minus ? `Took off ${Math.abs(Math.round(kcal))} kcal` : `Logged ${parsed.name}`);
       clearSmartInput();
       renderFoodView();
       renderDashboard();

@@ -1834,6 +1834,18 @@
   /* meal foods editor */
   .mi-row{ display:flex; align-items:center; gap:6px; padding:9px 0; border-bottom:1px solid var(--border); }
   .mi-row.custom{ display:block; }
+  .mi-row.minus{ border-left:3px solid var(--danger); padding-left:8px; }
+  .mi-minus-note{ font-size:11px; font-weight:800; color: var(--danger); margin-bottom:4px; text-transform:uppercase; letter-spacing:.04em; }
+  .minus-chip{ display:inline-block; margin:0 6px 3px 0; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:800; vertical-align:1px;
+    background: rgba(255,90,90,0.14); border:1px solid var(--danger); color: var(--danger); }
+  .result-tag.minus{ background: rgba(255,90,90,0.16); color: var(--danger); }
+  .leftover-box{ display:flex; flex-direction:column; gap:8px; margin-bottom:12px; }
+  .leftover-row{ display:flex; align-items:center; gap:8px; }
+  .leftover-lab{ font-size:13px; font-weight:700; color: var(--text-dim); margin-bottom:-4px; }
+  .leftover-row .field-input{ flex:1; min-width:0; }
+  .leftover-row .btn-secondary{ flex:none; min-height:44px; }
+  .mt-off{ display:block; font-size:12px; color: var(--text-dim); margin-top:2px; font-weight:600; }
+  html[data-style="comic"] .minus-chip{ background:#fff; border:1.5px solid var(--danger); }
   .mi-top{ display:flex; gap:6px; align-items:center; }
   .mi-cname{ flex:1; }
   .mi-nums{ display:grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap:6px; margin-top:6px; }
@@ -2151,6 +2163,35 @@
   .setup-skip{ width:100%; min-height:44px; margin-top:8px; }
   html[data-skin="clean"] .safety-list li.ok span{ color:#13803f; }
   html[data-style="comic"] .rep-cell{ border:2px solid var(--ink); background:#fff; }
+  /* ---------- Feature guide ---------- */
+  .guide-sheet{ max-height: 88dvh; overflow-y:auto; }
+  .fg-sec{ font-weight:800; font-size:13px; text-transform:uppercase; letter-spacing:0.08em; color: var(--accent-text); margin:16px 0 4px; }
+  .fg-row{ display:flex; align-items:center; gap:12px; padding:10px 0; border-top:1px solid var(--border); }
+  .fg-ic{ flex:none; width:36px; height:36px; display:flex; align-items:center; justify-content:center; font-size:20px; border-radius:10px; background: var(--surface-2); }
+  .fg-main{ flex:1; min-width:0; }
+  .fg-title{ font-weight:800; font-size:15px; }
+  .fg-desc{ font-size:13px; color: var(--text-dim); line-height:1.4; margin-top:2px; }
+  .fg-row .btn-secondary.small{ flex:none; }
+  .guide-nudge{ display:flex; flex-direction:column; gap:10px; }
+  .guide-nudge-main b{ display:block; font-size:15px; }
+  .guide-nudge-main span{ font-size:13px; color: var(--text-dim); }
+  .guide-nudge-btns{ display:grid; grid-template-columns:1fr auto; gap:8px; }
+  .guide-flash{ outline:3px solid var(--accent) !important; outline-offset:4px; border-radius:12px; transition: outline-color 0.3s; }
+  html[data-style="comic"] .fg-ic{ border:2px solid var(--ink); background:#fff; }
+  html[data-style="comic"] .guide-nudge{ background:#fff6c9; border:3px solid var(--ink); }
+  .fg-row .btn-secondary.small{ font-size:13px; padding:8px 10px; min-height:40px; letter-spacing:0.02em; }
+  .fg-title{ overflow-wrap:anywhere; }
+  /* ---------- What changed ---------- */
+  .chg-row{ display:flex; gap:12px; padding:10px 0; border-top:1px solid var(--border); }
+  .chg-row:first-of-type{ border-top:none; }
+  .chg-ic{ flex:none; width:34px; height:34px; display:flex; align-items:center; justify-content:center; font-size:18px; border-radius:10px; background: var(--surface-2); }
+  .chg-main{ flex:1; min-width:0; }
+  .chg-title{ font-weight:800; font-size:14.5px; }
+  .chg-why{ font-size:13px; color: var(--text-dim); line-height:1.4; margin-top:2px; }
+  .chg-date{ font-size:12px; color: var(--muted); margin-top:3px; }
+  .chg-btns{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px; }
+  .changes-card{ border-color: var(--accent); }
+  html[data-style="comic"] .chg-ic{ border:2px solid var(--ink); background:#fff; }
 </style>
 </head>
 <body>
@@ -2278,6 +2319,11 @@
           <span class="hud-stat-pct tabular" id="hudPwrText">–</span>
         </div>
       </div>
+      <div class="card guide-nudge" id="guideNudge" hidden>
+        <div class="guide-nudge-main"><b>See everything this app can do</b><span>A quick tour of every feature, with a Show me button for each.</span></div>
+        <div class="guide-nudge-btns"><button class="btn-primary small" type="button" data-guide="open">Open the tour</button><button class="btn-secondary small" type="button" data-guide="dismiss">Later</button></div>
+      </div>
+      <div class="card changes-card" id="changesCard" hidden></div>
       <div id="weekEndHome"></div>
       <div class="card mission-card" id="missionCard"></div>
       <div class="card report-card" id="reportCard" hidden></div>
@@ -2406,7 +2452,7 @@
           <button class="btn-primary" id="builderLogBtn" type="button">Log as one meal</button>
         </div>
       </div>
-      <p class="settings-hint log-tip">Tip: type or paste <b>Name 710 kcal 54p 75c 19f</b> (add <b>6fib</b> for fiber). Paste several lines at once to add them all.</p>
+      <p class="settings-hint log-tip">Tip: type or paste <b>Name 710 kcal 54p 75c 19f</b> (add <b>6fib</b> for fiber). Paste several lines at once to add them all. Start a line with <b>−</b> to take off food you didn't eat.</p>
 
       <details class="more-tools">
         <summary>More ways to log</summary>
@@ -2800,6 +2846,7 @@
     </div>
     <div class="settings-field">
       <label>Help</label>
+      <button class="btn-secondary" id="openGuideBtn" type="button" style="width:100%; margin-bottom:8px;">✨ Feature guide: everything the app can do</button>
       <button class="btn-secondary" id="openGlossaryBtn" type="button" style="width:100%;">What the terms mean</button>
     </div>
     <div class="settings-field" id="cutWeeksField">
@@ -2999,6 +3046,28 @@
   </div>
 </div>
 
+<div class="modal-backdrop" id="changesModal" hidden>
+  <div class="modal-sheet guide-sheet">
+    <div class="modal-header">
+      <span class="modal-title">What changed</span>
+      <button class="icon-btn" id="changesClose" aria-label="Close">✕</button>
+    </div>
+    <p class="settings-hint">Everything the app adjusted on its own, newest first, with the reason.</p>
+    <div id="changesList"></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="featureGuide" hidden>
+  <div class="modal-sheet guide-sheet">
+    <div class="modal-header">
+      <span class="modal-title">Everything in the app</span>
+      <button class="icon-btn" id="featureGuideClose" aria-label="Close">✕</button>
+    </div>
+    <p class="settings-hint">Tap Show me to jump straight to any feature.</p>
+    <div id="guideList"></div>
+  </div>
+</div>
+
 <div class="modal-backdrop" id="setupSheet" hidden>
   <div class="modal-sheet mission-sheet">
     <div class="modal-header"><span class="modal-title">Welcome. Let's set you up.</span></div>
@@ -3061,6 +3130,18 @@
       <input type="text" id="mealAddInput" class="field-input" placeholder="+ Add a food (search)" autocomplete="off">
       <div class="meal-add-results" id="mealAddResults"></div>
       <button class="btn-secondary small" id="mealAddCustom" type="button">+ Add food by its numbers</button>
+    </div>
+    <label class="meal-sec">Didn't finish it? <small>take off what's left</small></label>
+    <div class="leftover-box" id="leftoverBox">
+      <span class="leftover-lab">I ate about</span>
+      <div class="portion-toggle meal-portions">
+        <button type="button" class="portion-btn" data-ate="0.25">¼</button><button type="button" class="portion-btn" data-ate="0.5">½</button><button type="button" class="portion-btn" data-ate="0.75">¾</button>
+      </div>
+      <span class="leftover-lab">Or type what's left</span>
+      <div class="leftover-row">
+        <input type="text" id="leftoverInput" class="field-input" placeholder="650 kcal 38p 99c 12f" autocomplete="off" enterkeyhint="done" aria-label="What's left, like 650 kcal 38p 99c 12f">
+        <button type="button" class="btn-secondary small" id="leftoverGo">Take off</button>
+      </div>
     </div>
     <label class="meal-sec">Scale the whole meal</label>
     <div class="portion-toggle meal-portions" id="mealPortions">
@@ -3721,6 +3802,10 @@
     document.getElementById(`${key}BarFill`).style.width = pct + "%";
     document.getElementById(`${key}BarText`).textContent = `${Math.round(value)} / ${target}g`;
   }
+  // take-off (leftover) entries are stored as negative numbers
+  const sgn = v=> { const r = Math.round(v || 0); return r < 0 ? "\u2212" + Math.abs(r) : String(r); };
+  const s1 = v=> { const r = Math.round((v || 0)*10)/10; return r < 0 ? "\u2212" + Math.abs(r) : String(r); };
+  const minusChip = m=> (m.kcal || 0) < 0 ? `<span class="minus-chip">Taken off</span>` : "";
   function renderDashMealList(meals){
     const wrap = document.getElementById("dashMealList");
     wrap.innerHTML = "";
@@ -3731,7 +3816,7 @@
     meals.slice().reverse().slice(0,6).forEach(m=>{
       const row = document.createElement("div");
       row.className = "meal-row";
-      row.innerHTML = `<div class="meal-row-main" data-open-meal="${m.id}" role="button" tabindex="0"><span class="meal-row-name">${m.name}</span><span class="meal-row-macros tabular">${Math.round(m.kcal)} kcal · ${Math.round(m.protein)}g protein</span></div><span class="chevron">›</span>`;
+      row.innerHTML = `<div class="meal-row-main" data-open-meal="${m.id}" role="button" tabindex="0"><span class="meal-row-name">${minusChip(m)}${m.name}</span><span class="meal-row-macros tabular">${sgn(m.kcal)} kcal · ${sgn(m.protein)}g protein</span></div><span class="chevron">›</span>`;
       wrap.appendChild(row);
     });
   }
@@ -4304,10 +4389,13 @@
     renderHealthMetricsCard();
     renderPerformanceCard();
     ensureCarryover();
+    watchTargets();
     renderWeekEndBanners();
     checkMission();
+    renderChangesCard();
     renderMissionCard();
     renderReportCard();
+    renderGuideNudge();
     renderHeroCard();
     renderAiStrip();
     renderWidgets();
@@ -4512,6 +4600,14 @@
     const weak = weakPoints();
     const keys = weak.map(w=> w.key);
     const fixed = (m.openWeak || []).filter(k=> !keys.includes(k));
+    weak.filter(w=> !(m.openWeak || []).includes(w.key)).forEach(w=>{
+      const name = muscleName(w.muscle);
+      noteChange("🛠", `New weak point: ${name}${w.kind === "stall" ? " (plateau)" : ""}`,
+        (w.kind === "volume" ? `${name} is getting ${w.done} of ${w.target} hard sets a week.` : `No new best on ${name} lifts in 3 weeks.`) +
+        ` Its exercises now come first in your training days, and level-ups wait until it's fixed. The Mission card says exactly what to do.`, false);
+    });
+    fixed.forEach(k=> noteChange("✅", `Weak point fixed: ${muscleName(k.split(":")[1])}`, "Nice work. Held level-ups are released once every weak point is fixed.", false));
+    newHits.forEach(({ g, i })=> noteChange("🎯", `Milestone: ${goalLabel(g)} · ${Math.round(MILESTONES[i] * 100)}%`, keys.length ? "Earned. The level-up is held until your weak points are fixed." : "Earned and claimed as a level-up.", false));
     fixed.forEach(k=>{
       const [kind, mu] = k.split(":");
       m.trophies.unshift({ date: today, icon: "🛠", text: `Weak point fixed · ${muscleName(mu)}${kind === "stall" ? " (plateau)" : ""}` });
@@ -4850,6 +4946,11 @@
     }
     state.carryover = { week: ws, add, names };
     saveState();
+    const total = Object.values(add).reduce((a, n)=> a + n, 0);
+    if(total){
+      const by = {}; Object.entries(add).forEach(([id, n])=>{ by[names[id]] = (by[names[id]] || 0) + n; });
+      noteChange("➕", `Make-up sets added this week: +${total}`, `Last week ended with unfinished sets, so these were added to this week's days: ${Object.entries(by).map(([nm, n])=> `${nm} +${n}`).join(", ")}. They last this week only.`);
+    }
   }
   function carryFor(slotId){
     if(ignoreCarry || !state.carryover || state.carryover.week !== weekStartISO()) return 0;
@@ -5077,6 +5178,161 @@
     const kg = (document.querySelector("#setupUnits .seg-btn.active") || {}).dataset.u === "kg";
     document.getElementById("setupHeightLbl").textContent = kg ? "Height (cm)" : "Height (inches)";
     document.getElementById("setupWeightLbl").textContent = kg ? "Bodyweight today (kg)" : "Bodyweight today (lb)";
+  });
+  // ---------- What changed: every automatic adjustment, with the reason ----------
+  // The app changes things on its own (calorie and macro targets, make-up sets,
+  // weak points). Each change is logged here with why, shown on Home until you
+  // tap "Got it", and kept in a history you can open from the feature guide.
+  function noteChange(icon, title, why, toast){
+    if(!state.changes) state.changes = [];
+    state.changes.unshift({ id: generateId(), date: todayISO(), icon, title, why, seen: false });
+    if(state.changes.length > 60) state.changes.length = 60;
+    saveState();
+    if(toast !== false) showToast(`${icon} ${title}`);
+  }
+  function watchTargets(){
+    const m = computeAdaptiveModel();
+    const mt = effectiveMacroTargets();
+    const now = { kcal: Math.round(effectiveTarget()), protein: Math.round(mt.protein), carbs: Math.round(mt.carbs), fat: Math.round(mt.fat) };
+    const last = state.lastTargets;
+    if(!last){ state.lastTargets = now; saveState(); return; } // first look: just remember
+    const parts = [];
+    if(Math.abs(now.kcal - last.kcal) >= 50) parts.push(`calories ${last.kcal.toLocaleString()} → ${now.kcal.toLocaleString()}`);
+    [["protein", "protein"], ["carbs", "carbs"], ["fat", "fat"]].forEach(([k, label])=>{ if(Math.abs(now[k] - last[k]) >= 5) parts.push(`${label} ${last[k]}g → ${now[k]}g`); });
+    if(!parts.length) return;
+    let why = "Your goal or targets in Settings changed.";
+    if(m){
+      const bits = [];
+      if(m.observed != null) bits.push(`Your food logs and weigh-ins put your maintenance at about ${Math.round(m.maintenance).toLocaleString()} kcal.`);
+      (m.notes || []).forEach(n=> bits.push(n));
+      if(bits.length) why = bits.join(" ");
+    }
+    state.lastTargets = now;
+    const t = parts.join(", ");
+    noteChange("🔥", `Targets updated: ${t.charAt(0).toUpperCase() + t.slice(1)}`, why);
+  }
+  function renderChangesCard(){
+    const el = document.getElementById("changesCard"); if(!el) return;
+    const unseen = (state.changes || []).filter(c=> !c.seen);
+    el.hidden = !unseen.length;
+    if(!unseen.length) return;
+    el.innerHTML = `<div class="card-header"><span>What changed</span><span class="card-header-stat">${unseen.length} new</span></div>` +
+      unseen.slice(0, 5).map(c=> `<div class="chg-row"><span class="chg-ic" aria-hidden="true">${c.icon}</span><div class="chg-main"><div class="chg-title">${wEsc(c.title)}</div><div class="chg-why">${wEsc(c.why)}</div><div class="chg-date">${shortDate(c.date)}</div></div></div>`).join("") +
+      (unseen.length > 5 ? `<p class="settings-hint">+${unseen.length - 5} more in the history.</p>` : "") +
+      `<div class="chg-btns"><button class="btn-primary small" type="button" data-chg="seen">Got it</button><button class="btn-secondary small" type="button" data-chg="all">All changes</button></div>`;
+  }
+  function openChangesHistory(){
+    const all = state.changes || [];
+    document.getElementById("changesList").innerHTML = all.length ? all.map(c=> `<div class="chg-row"><span class="chg-ic" aria-hidden="true">${c.icon}</span><div class="chg-main"><div class="chg-title">${wEsc(c.title)}</div><div class="chg-why">${wEsc(c.why)}</div><div class="chg-date">${shortDate(c.date)}</div></div></div>`).join("")
+      : `<p class="settings-hint">Nothing yet. When the app adjusts your targets or plan on its own, it shows up here with the reason.</p>`;
+    document.getElementById("changesModal").hidden = false;
+  }
+  document.addEventListener("click", e=>{
+    const b = e.target.closest("[data-chg]"); if(!b) return;
+    if(b.dataset.chg === "seen"){ (state.changes || []).forEach(c=> c.seen = true); saveState(); renderChangesCard(); }
+    else openChangesHistory();
+  });
+  document.getElementById("changesClose").addEventListener("click", ()=> document.getElementById("changesModal").hidden = true);
+  document.getElementById("changesModal").addEventListener("click", e=>{ if(e.target.id === "changesModal") e.target.hidden = true; });
+  // ---------- Feature guide: everything the app can do, with "Show me" ----------
+  function guideShow(view, sel, prep){
+    closeFeatureGuide();
+    if(document.getElementById("settingsModal") && !document.getElementById("settingsModal").hidden) document.getElementById("settingsModal").hidden = true;
+    if(view) switchView(view);
+    setTimeout(()=>{
+      if(prep) prep();
+      const el = sel && document.querySelector(sel);
+      if(!el) return;
+      el.scrollIntoView({ block: "center", behavior: "smooth" });
+      el.classList.add("guide-flash");
+      setTimeout(()=> el.classList.remove("guide-flash"), 2200);
+    }, 250);
+  }
+  function guideSettings(tab){
+    closeFeatureGuide();
+    document.getElementById("settingsBtn").click();
+    setTimeout(()=>{ const t = document.querySelector(`[data-set-tab="${tab}"]`); if(t) t.click(); }, 120);
+  }
+  function backToDayList(){
+    ["weeklyWrap", "historyWrap", "gymModeWrap", "dayDetailWrap"].forEach(id=>{ const el = document.getElementById(id); if(el) el.hidden = true; });
+    document.getElementById("dayListWrap").hidden = false;
+  }
+  const FEATURES = [
+    ["New", [
+      ["🎯", "Mission and level-ups", "Set a bodyweight or lift goal. Each milestone (10, 25, 50, 75, 100%) is a level-up, with ranks and a trophy case.", ()=> guideShow("dashboard", "#missionCard")],
+      ["🛠", "Weak points", "Any muscle short on weekly sets or stuck for 3 weeks is flagged, moved first in your day, and holds level-ups until fixed. Fix plan adds the sets for you.", ()=> guideShow("dashboard", "#missionCard")],
+      ["⏳", "Week wrap-up", "On the weekend, one tap builds a catch-up workout from your unfinished sets. Anything left carries into next week as make-up sets.", ()=> guideShow("lifts", "#volumeCard", backToDayList)],
+      ["📈", "Your last 30 days", "Training days, hard sets, strength change, weight trend, protein days and milestones at a glance.", ()=> guideShow("dashboard", "#reportCard")],
+      ["⚡", "Thunder look", "A Norse storm-god theme with lightning, runes and Norse ranks.", ()=> guideSettings("look")],
+      ["➖", "Take off leftovers", "Didn't finish? Open the meal and tap how much you ate, or type what's left (650 kcal 38p 99c 12f). You can also log a line starting with − (minus) to take it off.", ()=> guideShow("food", "#foodLogList", ()=> setFoodTab("log"))],
+      ["🔔", "What changed", "A heads-up whenever the app adjusts your targets or plan on its own, with the reason.", ()=> { closeFeatureGuide(); openChangesHistory(); }],
+      ["🛡", "Data safety and offline", "A second copy of your data, 7 daily snapshots, auto-restore, spreadsheet export, and it works with no signal once installed.", ()=> guideSettings("data")]
+    ]],
+    ["Home", [
+      ["🔥", "Calories and macros", "Your calorie ring plus protein, carbs, fat and fiber bars for today.", ()=> guideShow("dashboard", "#calRingFill")],
+      ["🦸", "Hero card", "Your level and rank, plus strength trend (STR), weekly completion (VIT) and today's protein (PWR).", ()=> guideShow("dashboard", "#heroStatCard")],
+      ["🧩", "Widgets", "Tap Edit to pick the small cards you want on Home.", ()=> guideShow("dashboard", "#widgetGrid")]
+    ]],
+    ["Food", [
+      ["⌨", "Fast logging", "Type or paste lines like \"Name 710 kcal 54p 75c 19f 5fib\". Paste several at once, then log them together or one by one.", ()=> guideShow("food", "#smartFoodInput", ()=> setFoodTab("log"))],
+      ["🍽", "Left for the day", "What's left of today's targets, a per-meal guide, and recipes that fit.", ()=> guideShow("food", "#leftCard", ()=> setFoodTab("log"))],
+      ["▦", "Barcode scan", "Scan a package to pull its nutrition.", ()=> guideShow("food", "#scanBtn", ()=> setFoodTab("log"))],
+      ["🥗", "Recipes", "66 high-protein recipes, sauces and holiday dishes. Log one or send its ingredients to your grocery list.", ()=> guideShow("food", "#foodTabs", ()=> setFoodTab("recipes"))],
+      ["⭐", "My foods", "Save foods you eat often and log them in one tap.", ()=> guideShow("food", "#foodTabs", ()=> setFoodTab("mine"))],
+      ["🍔", "Eat out", "Better picks at restaurant chains, graded Lean, Solid or Treat.", ()=> guideShow("food", "#foodTabs", ()=> setFoodTab("out"))],
+      ["💧", "Water", "Track glasses of water for the day.", ()=> guideShow("food", "#waterCard", ()=> setFoodTab("log"))]
+    ]],
+    ["Lifts", [
+      ["📋", "Training plans", "Five plans from beginner full-body to advanced power plus hypertrophy. Switch anytime.", ()=> guideShow("lifts", "#planCard", backToDayList)],
+      ["⏱", "Gym mode", "Log sets with a rest timer, RIR, PR alerts, estimated 1RM and a forecast for your goal weight. Open any exercise.", ()=> guideShow("lifts", "#dayList", backToDayList)],
+      ["📷", "How-to photos", "Start and finish photos for each exercise, inside gym mode.", ()=> guideShow("lifts", "#dayList", backToDayList)],
+      ["⇄", "Swap and edit", "Swap an exercise for a proven alternative, or change its sets, reps, rest and superset partner.", ()=> guideShow("lifts", "#dayList", backToDayList)],
+      ["🔀", "Mix days", "Combine two training days into one session and untick what to skip.", ()=> guideShow("lifts", "#mixDaysToggleBtn", backToDayList)],
+      ["✅", "This week", "See every exercise you've hit or missed in the last 7 days and start a catch-up.", ()=> guideShow("lifts", "#weeklyToggleBtn", backToDayList)],
+      ["📊", "Sets per muscle", "Weekly hard sets for each muscle against the 10–20 set range.", ()=> guideShow("lifts", "#volumeCard", backToDayList)],
+      ["😴", "Recovery and deload", "Muscles trained in the last 48 hours are tagged, and the app suggests a lighter week when you need one.", ()=> guideShow("lifts", "#dayList", backToDayList)],
+      ["🕘", "History", "Every past session with total volume.", ()=> guideShow("lifts", "#historyToggleBtn", backToDayList)]
+    ]],
+    ["Weight and grocery", [
+      ["⚖", "Trend weight", "A smoothed trend line that ignores day-to-day water swings.", ()=> guideShow("weight", "#weightInput")],
+      ["🧠", "Smart calorie target", "Learns your real maintenance from your logs and weigh-ins and adjusts your target.", ()=> guideSettings("food")],
+      ["🛒", "Grocery list", "Add items, tap staples, or view a recipe and add only the ingredients you need. Amounts combine by weight.", ()=> guideShow("grocery", "#grInput")]
+    ]],
+    ["Everywhere", [
+      ["🎨", "Four looks", "Comic, Iron, Clean and Thunder, plus your own accent color.", ()=> guideSettings("look")],
+      ["🕰", "StandBy view", "Turn your phone sideways on a stand for a big clock with your calories and macros.", null],
+      ["📱", "Install as an app", "In Safari: Share, then Add to Home Screen. Opens full screen and keeps your data safest.", ()=> guideSettings("data")],
+      ["💾", "Backups and spreadsheets", "Download a full backup, restore an earlier day, or export lifts, food and weight as CSV.", ()=> guideSettings("data")],
+      ["📖", "Glossary", "Plain-English meanings of terms like RIR, e1RM and deload.", ()=> { closeFeatureGuide(); document.getElementById("openGlossaryBtn").click(); }]
+    ]]
+  ];
+  function openFeatureGuide(){
+    const list = document.getElementById("guideList");
+    let n = 0;
+    list.innerHTML = FEATURES.map(([sec, items])=> `<div class="fg-sec">${sec === "New" ? "✨ New" : wEsc(sec)}</div>` + items.map(([ic, title, desc, go])=>{
+      const i = n++;
+      return `<div class="fg-row"><span class="fg-ic" aria-hidden="true">${ic}</span><div class="fg-main"><div class="fg-title">${wEsc(title)}</div><div class="fg-desc">${wEsc(desc)}</div></div>` +
+        (go ? `<button class="btn-secondary small" type="button" data-fg="${i}">Show me</button>` : "") + `</div>`;
+    }).join("")).join("");
+    document.getElementById("featureGuide").hidden = false;
+    if(!state.settings.seenGuide){ state.settings.seenGuide = true; saveState(); renderGuideNudge(); }
+  }
+  function closeFeatureGuide(){ document.getElementById("featureGuide").hidden = true; }
+  const FG_ACTIONS = FEATURES.flatMap(([, items])=> items.map(it=> it[3]));
+  document.getElementById("guideList").addEventListener("click", e=>{
+    const b = e.target.closest("[data-fg]"); if(!b) return;
+    const go = FG_ACTIONS[+b.dataset.fg]; if(go) go();
+  });
+  document.getElementById("featureGuideClose").addEventListener("click", closeFeatureGuide);
+  document.getElementById("featureGuide").addEventListener("click", e=>{ if(e.target.id === "featureGuide") closeFeatureGuide(); });
+  document.getElementById("openGuideBtn").addEventListener("click", ()=>{ document.getElementById("settingsModal").hidden = true; openFeatureGuide(); });
+  function renderGuideNudge(){
+    const el = document.getElementById("guideNudge"); if(!el) return;
+    el.hidden = !!state.settings.seenGuide;
+  }
+  document.addEventListener("click", e=>{
+    if(e.target.closest("[data-guide='open']")) openFeatureGuide();
+    if(e.target.closest("[data-guide='dismiss']")){ state.settings.seenGuide = true; saveState(); renderGuideNudge(); }
   });
   // ---------- Hero Stat Card (original hero-HUD dashboard) ----------
   // Flavor text only — original names/classes, no trademarked characters.
@@ -5329,16 +5585,23 @@
     const d = date || foodLogDate(), today = todayISO();
     const before = dailyTotals(todaysMeals());
     const entry = { id: generateId(), date: d, t: Date.now(), ...meal };
+    if((+entry.kcal || 0) < 0) entry.minus = true; else delete entry.minus;
     if(d > today){ entry.planned = true; delete entry.t; }
     if(d < today) delete entry.t; // a catch-up entry has no meal time
     state.meals.push(entry);
     saveState();
     haptic();
+    if(entry.minus){ if(d === today) return; }
     if(d === today){ fxImpact("food"); checkDailyTargetCelebrations(before); }
     else showToast(d > today ? "Added to tomorrow's plan" : "Added to yesterday");
   }
   function parseNaturalFoodInput(text){
-    const result = { name: text, kcal: null, protein: null, carbs: null, fat: null, fiber: null };
+    const result = { name: text, kcal: null, protein: null, carbs: null, fat: null, fiber: null, minus: false };
+    // "-Leftovers 650 kcal 38p" or "Leftovers -650 kcal" takes food off instead of adding it
+    if(/^\s*[-\u2212\u2013]/.test(text) || /[-\u2212\u2013]\s*\d+(?:\.\d+)?\s*(?:kcal|cal|calories)\b/i.test(text)){
+      result.minus = true;
+      text = text.replace(/^\s*[-\u2212\u2013]\s*/, "").replace(/[-\u2212\u2013](?=\s*\d)/g, "");
+    }
     // fiber first ("6fib", "6 fiber", "6g fibre") so its "f" is never read as fat
     const fiberMatch = text.match(/(\d+(?:\.\d+)?)\s*(?:g\s*)?(?:fib|fiber|fibre)\b/i);
     if(fiberMatch){ result.fiber = parseFloat(fiberMatch[1]); text = text.replace(fiberMatch[0], " "); }
@@ -5353,10 +5616,12 @@
     let name = text;
     [kcalMatch, proteinMatch, carbMatch, fatMatch].forEach(m=>{ if(m) name = name.replace(m[0], ""); });
     name = name.replace(/\s+/g, " ").trim();
-    result.name = name || "Quick entry";
+    result.name = name || (result.minus ? "Not eaten" : "Quick entry");
+    if(result.minus) ["kcal","protein","carbs","fat","fiber"].forEach(k=>{ if(result[k] != null) result[k] = -result[k]; });
     return result;
   }
   function addFavoriteFromMeal(meal){
+    if((meal.kcal || 0) < 0) return;
     if(state.favorites.some(f=> f.name.toLowerCase() === meal.name.toLowerCase())) return;
     state.favorites.push({ id: generateId(), name: meal.name, kcal: meal.kcal, protein: meal.protein, carbs: meal.carbs, fat: meal.fat, fiber: meal.fiber });
     saveState();
@@ -5399,7 +5664,7 @@
     if(hasParsedNumbers){
       let kcal = parsed.kcal;
       if(kcal === null) kcal = Math.round((parsed.protein||0)*4 + (parsed.carbs||0)*4 + (parsed.fat||0)*9);
-      rows += `<div class="builder-result-row" data-parsed="1"><span class="builder-result-name"><span class="result-tag parsed">Typed</span>${wEsc(parsed.name)}</span><span class="builder-result-kcal tabular">${kcal} kcal</span><button class="result-add" data-parsed-add="1" type="button" aria-label="Add to list, log later">+ Add</button></div>`;
+      rows += `<div class="builder-result-row" data-parsed="1"><span class="builder-result-name"><span class="result-tag ${parsed.minus ? "minus" : "parsed"}">${parsed.minus ? "Take off" : "Typed"}</span>${wEsc(parsed.name)}</span><span class="builder-result-kcal tabular">${parsed.minus ? "\u2212" + Math.abs(kcal) : kcal} kcal</span><button class="result-add" data-parsed-add="1" type="button" aria-label="Add to list, log later">+ Add</button></div>`;
     }
     historyMatches.forEach(m=>{
       rows += `<div class="builder-result-row" data-history="${m.id}"><span class="builder-result-name"><span class="result-tag history">Recent</span>${m.name}</span><span class="builder-result-kcal tabular">${Math.round(m.kcal)} kcal</span></div>`;
@@ -5568,7 +5833,7 @@
     const scale = m.portion && m.portion !== 1 && !m.items ? 1 : (m.portion || 1);
     if(m.items && m.items.length && m.items.every(it=> it.custom || FOOD_DATABASE[it.name]))
       return m.items.map(it=> it.custom ? { ...it } : { ...it, grams: it.grams * (m.items && m.portion ? m.portion : 1) });
-    return [{ custom: true, name: stripAmount(m.baseName || m.name), kcal: m.kcal, protein: m.protein, carbs: m.carbs, fat: m.fat, fiber: m.fiber != null ? m.fiber : null }];
+    return [{ custom: true, ...((m.kcal || 0) < 0 ? { minus: true } : {}), name: stripAmount(m.baseName || m.name), kcal: m.kcal, protein: m.protein, carbs: m.carbs, fat: m.fat, fiber: m.fiber != null ? m.fiber : null }];
   }
   function renderMealTotals(){
     const t = mealTotals(mealDraftItems);
@@ -5576,7 +5841,8 @@
     document.getElementById("mealSplit").innerHTML = `<div class="ms-bar"><i class="p" style="width:${p/tot*100}%"></i><i class="c" style="width:${c/tot*100}%"></i><i class="f" style="width:${f/tot*100}%"></i></div>` +
       `<div class="ms-legend tabular"><span class="p">Protein ${Math.round(p/tot*100)}%</span><span class="c">Carbs ${Math.round(c/tot*100)}%</span><span class="f">Fat ${Math.round(f/tot*100)}%</span></div>`;
     renderCoach(document.getElementById("mealCoach"), t, (name, grams)=>{ mealDraftItems.push({ name, grams }); renderMealItems(); }, mealDraftItems);
-    document.getElementById("mealTotal").innerHTML = `<b>${Math.round(t.kcal).toLocaleString()} kcal</b> · ${r1m(t.protein)}P ${r1m(t.carbs)}C ${r1m(t.fat)}F${t.fiberKnown ? ` · ${r1m(t.fiber)} g fiber` : ""}`;
+    const off = mealDraftItems.filter(it=> it.minus).reduce((a, it)=> a + Math.abs(+it.kcal || 0), 0);
+    document.getElementById("mealTotal").innerHTML = `<b>${sgn(t.kcal)} kcal</b> · ${s1(t.protein)}P ${s1(t.carbs)}C ${s1(t.fat)}F${t.fiberKnown ? ` · ${s1(t.fiber)} g fiber` : ""}${off && mealDraftItems.some(it=> !it.minus) ? `<small class="mt-off">after taking off ${Math.round(off)} kcal you didn't eat</small>` : ""}`;
     const kt = effectiveTarget(), mt = effectiveMacroTargets();
     document.getElementById("mealShare").textContent = `That's ${Math.round(t.kcal/kt*100)}% of your calories and ${Math.round(t.protein/mt.protein*100)}% of your protein for the day.${t.protein >= proteinDoseG() ? " ✓ A full protein dose." : ""}`;
   }
@@ -5586,8 +5852,8 @@
     el.innerHTML = mealDraftItems.map((it, i)=>{
       const m = itemMacros(it), del = `<button class="icon-btn" data-mi-del="${i}" aria-label="Remove ${wEsc(it.name)}">✕</button>`;
       if(it.custom){
-        const num = (k, lab)=> `<label class="mi-num"><span>${lab}</span><input type="number" inputmode="decimal" class="field-input tabular" data-mi-c="${i}" data-k="${k}" value="${it[k] != null ? r1m(+it[k]) : ""}"></label>`;
-        return `<div class="mi-row custom"><div class="mi-top"><input type="text" class="field-input mi-cname" data-mi-name="${i}" value="${wEsc(it.name)}" aria-label="Food name">${del}</div>` +
+        const num = (k, lab)=> `<label class="mi-num"><span>${lab}</span><input type="number" inputmode="decimal" class="field-input tabular" data-mi-c="${i}" data-k="${k}" value="${it[k] != null ? r1m(it.minus ? Math.abs(+it[k]) : +it[k]) : ""}"></label>`;
+        return `<div class="mi-row custom${it.minus ? " minus" : ""}">${it.minus ? `<div class="mi-minus-note">Taken off: not eaten</div>` : ""}<div class="mi-top"><input type="text" class="field-input mi-cname" data-mi-name="${i}" value="${wEsc(it.name)}" aria-label="Food name">${del}</div>` +
           `<div class="mi-nums">${num("kcal","kcal")}${num("protein","P")}${num("carbs","C")}${num("fat","F")}</div></div>`;
       }
       const rest = RESTAURANT_ITEMS.has(it.name), sv = foodServing(it.name);
@@ -5614,6 +5880,9 @@
     if(!days.includes(m.date)) days.unshift(m.date);
     document.getElementById("mealDay").innerHTML = days.map(d=> `<option value="${d}"${d === m.date ? " selected" : ""}>${d === today ? "Today" : d === isoDateOffset(today, 1) ? "Tomorrow" : d === isoDateOffset(today, -1) ? "Yesterday" : shortDate(d)}</option>`).join("");
     document.getElementById("mealAddInput").value = ""; document.getElementById("mealAddResults").innerHTML = "";
+    document.getElementById("leftoverInput").value = "";
+    document.getElementById("leftoverBox").previousElementSibling.hidden = document.getElementById("leftoverBox").hidden = (m.kcal || 0) < 0;
+    document.getElementById("mealFav").hidden = (m.kcal || 0) < 0;
     renderMealItems();
     document.getElementById("mealModal").hidden = false;
   }
@@ -5630,7 +5899,7 @@
       refreshItemLine(i); renderMealTotals(); return;
     }
     const c = e.target.closest("[data-mi-c]");
-    if(c){ const v = parseFloat(c.value); mealDraftItems[+c.dataset.miC][c.dataset.k] = v >= 0 ? v : 0; renderMealTotals(); return; }
+    if(c){ const v = parseFloat(c.value), it = mealDraftItems[+c.dataset.miC]; it[c.dataset.k] = Number.isFinite(v) ? (it.minus ? -Math.abs(v) : v) : 0; renderMealTotals(); return; }
     const n = e.target.closest("[data-mi-name]");
     if(n) mealDraftItems[+n.dataset.miName].name = n.value;
   });
@@ -5678,15 +5947,45 @@
     });
     renderMealItems(); showToast(`Scaled to ${b.textContent}`);
   });
+  // "Didn't finish it?": either scale by how much you ate, or add a taken-off line
+  document.getElementById("leftoverBox").addEventListener("click", e=>{
+    const b = e.target.closest("[data-ate]");
+    if(b){
+      const f = parseFloat(b.dataset.ate);
+      mealDraftItems = mealDraftItems.filter(it=> !it.minus);
+      mealDraftItems.forEach(it=>{
+        if(it.custom){ ["kcal","protein","carbs","fat","fiber"].forEach(k=>{ if(it[k] != null) it[k] = r1m(it[k]*f); }); }
+        else it.grams = r1m(it.grams*f);
+      });
+      renderMealItems(); haptic(); showToast(`Set to the ${b.textContent} you ate. Tap Save changes`);
+      return;
+    }
+    if(e.target.closest("#leftoverGo")) takeOffLeftover();
+  });
+  document.getElementById("leftoverInput").addEventListener("keydown", e=>{ if(e.key === "Enter"){ e.preventDefault(); takeOffLeftover(); } });
+  function takeOffLeftover(){
+    const inp = document.getElementById("leftoverInput"), txt = inp.value.trim();
+    if(!txt){ inp.focus(); showToast("Type what's left, like 650 kcal 38p 99c 12f"); return; }
+    const p = parseNaturalFoodInput(txt.replace(/^\s*[-\u2212\u2013]\s*/, ""));
+    const ab = v=> Math.abs(v || 0);
+    let kcal = p.kcal != null ? ab(p.kcal) : ab(p.protein)*4 + ab(p.carbs)*4 + ab(p.fat)*9;
+    if(!kcal){ showToast("Add the calories, like 650 kcal"); return; }
+    const name = p.name && p.name !== "Quick entry" && p.name !== "Not eaten" ? p.name : "Leftovers";
+    mealDraftItems.push({ custom: true, minus: true, name, kcal: -Math.round(kcal), protein: -r1m(ab(p.protein)), carbs: -r1m(ab(p.carbs)), fat: -r1m(ab(p.fat)), fiber: p.fiber != null ? -r1m(ab(p.fiber)) : null });
+    inp.value = "";
+    renderMealItems(); haptic(); showToast(`Took off ${Math.round(kcal)} kcal. Tap Save changes`);
+  }
   document.getElementById("mealSave").addEventListener("click", ()=>{
     const m = state.meals.find(x=> x.id === mealOpenId); if(!m) return;
     if(!mealDraftItems.length){ showToast("Add a food, or use Delete to remove the meal"); return; }
     const before = JSON.parse(JSON.stringify(m));
     const t = mealTotals(mealDraftItems);
+    if(mealDraftItems.some(it=> !it.minus)) ["kcal","protein","carbs","fat","fiber"].forEach(k=>{ if(t[k] < 0) t[k] = 0; });
     m.kcal = Math.round(t.kcal); m.protein = r1m(t.protein); m.carbs = r1m(t.carbs); m.fat = r1m(t.fat);
     if(t.fiberKnown) m.fiber = r1m(t.fiber); else delete m.fiber;
+    if(m.kcal < 0) m.minus = true; else delete m.minus;
     m.items = mealDraftItems.map(it=> it.custom
-      ? { custom: true, name: (it.name || "Custom food").trim(), kcal: Math.round(+it.kcal || 0), protein: r1m(+it.protein || 0), carbs: r1m(+it.carbs || 0), fat: r1m(+it.fat || 0), ...(it.fiber != null ? { fiber: r1m(+it.fiber) } : {}) }
+      ? { custom: true, ...(it.minus ? { minus: true } : {}), name: (it.name || "Custom food").trim(), kcal: Math.round(+it.kcal || 0), protein: r1m(+it.protein || 0), carbs: r1m(+it.carbs || 0), fat: r1m(+it.fat || 0), ...(it.fiber != null ? { fiber: r1m(+it.fiber) } : {}) }
       : { name: it.name, grams: r1m(it.grams) });
     delete m.portion; delete m.original; delete m.baseName;
     // Name: keep what you typed; an automatic single-food name follows its amount.
@@ -5978,7 +6277,7 @@
       row.innerHTML = `
         <div class="builder-ingredient-main">
           <div class="builder-ingredient-name">${wEsc(ing.name)}${ing.grams ? ` <span class="builder-ingredient-macros">· ${ing.label || `${Math.round(ing.grams)} g`}</span>` : ""}</div>
-          <div class="builder-ingredient-macros">${Math.round(ing.kcal)} kcal · ${Math.round(ing.protein)}P ${Math.round(ing.carbs)}C ${Math.round(ing.fat)}F</div>
+          <div class="builder-ingredient-macros">${ing.kcal < 0 ? `<span class="minus-chip">Take off</span>` : ""}${sgn(ing.kcal)} kcal · ${sgn(ing.protein)}P ${sgn(ing.carbs)}C ${sgn(ing.fat)}F</div>
         </div>
         <button class="icon-btn" data-remove-ing="${i}" aria-label="Remove">✕</button>
       `;
@@ -6012,7 +6311,7 @@
     const name = nameInput || builderIngredients.map(i=>i.name).join(" + ");
     const fiber = builderIngredients.reduce((a,i)=> a + (i.fiber || 0), 0);
     addMeal({ name, kcal: Math.round(totals.kcal), protein: Math.round(totals.protein), carbs: Math.round(totals.carbs), fat: Math.round(totals.fat), fiber: Math.round(fiber*10)/10,
-      items: builderIngredients.map(i=> i.grams ? ({ name: i.name, grams: Math.round(i.grams*10)/10 }) : ({ custom: true, name: i.name, kcal: Math.round(i.kcal), protein: Math.round(i.protein*10)/10, carbs: Math.round(i.carbs*10)/10, fat: Math.round(i.fat*10)/10 })) });
+      items: builderIngredients.map(i=> i.grams ? ({ name: i.name, grams: Math.round(i.grams*10)/10 }) : ({ custom: true, ...(i.kcal < 0 ? { minus: true } : {}), name: i.name, kcal: Math.round(i.kcal), protein: Math.round(i.protein*10)/10, carbs: Math.round(i.carbs*10)/10, fat: Math.round(i.fat*10)/10 })) });
     builderIngredients = [];
     document.getElementById("builderMealName").value = "";
     renderBuilderIngredients();
@@ -6179,6 +6478,7 @@
     const seen = new Set();
     const recent = [];
     state.meals.slice().sort((a,b)=> b.date.localeCompare(a.date)).forEach(m=>{
+      if((m.kcal || 0) < 0) return;
       const key = m.name.toLowerCase();
       if(!seen.has(key)){ seen.add(key); recent.push(m); }
     });
@@ -6468,8 +6768,8 @@
         <div class="swipe-content">
           <div class="meal-row">
             <div class="meal-row-main" data-open-meal="${m.id}" role="button" tabindex="0">
-              <span class="meal-row-name">${m.planned ? `<button class="planned-chip" data-eaten="${m.id}" type="button">${m.date > todayISO() ? "Planned" : "Planned · tap when eaten"}</button>` : ""}${m.name}</span>
-              <span class="meal-row-macros tabular">${Math.round(m.kcal)} kcal · ${Math.round(m.protein)}P ${Math.round(m.carbs)}C ${Math.round(m.fat)}F${m.fiber ? ` · ${Math.round(m.fiber)}g fiber` : ""}${m.t ? ` · ${new Date(m.t).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}` : ""}</span>
+              <span class="meal-row-name">${m.planned ? `<button class="planned-chip" data-eaten="${m.id}" type="button">${m.date > todayISO() ? "Planned" : "Planned · tap when eaten"}</button>` : ""}${minusChip(m)}${m.name}</span>
+              <span class="meal-row-macros tabular">${sgn(m.kcal)} kcal · ${sgn(m.protein)}P ${sgn(m.carbs)}C ${sgn(m.fat)}F${m.fiber ? ` · ${sgn(m.fiber)}g fiber` : ""}${m.t ? ` · ${new Date(m.t).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}` : ""}</span>
             </div>
             <div class="meal-row-actions">
               <span class="chevron" aria-hidden="true">›</span>
@@ -7666,7 +7966,7 @@
       let kcal = parsed.kcal;
       if(kcal === null) kcal = Math.round((parsed.protein||0)*4 + (parsed.carbs||0)*4 + (parsed.fat||0)*9);
       addMeal({ name: parsed.name, kcal, protein: parsed.protein||0, carbs: parsed.carbs||0, fat: parsed.fat||0, ...(parsed.fiber != null ? { fiber: parsed.fiber } : {}) });
-      showToast(`Logged ${parsed.name}`);
+      showToast(parsed.minus ? `Took off ${Math.abs(Math.round(kcal))} kcal` : `Logged ${parsed.name}`);
       clearSmartInput();
       renderFoodView();
       renderDashboard();
